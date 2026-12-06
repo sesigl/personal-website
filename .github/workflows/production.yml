@@ -1,5 +1,8 @@
 name: Cloudflare Production Deployment
 on:
+  # Start it by hand after a secret of the Cloudflare project changed:
+  # a deployment only reads the secrets that existed when it was made.
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -15,6 +18,8 @@ concurrency:
 
 jobs:
   Deploy-Production:
+    # A manual run must not deploy another branch to production.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
