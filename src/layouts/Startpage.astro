@@ -92,6 +92,8 @@ const stats = [
 
 const tabLabel = (value: string) =>
 	content.categories[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
+// /tech and /leadership are pages of their own. /all is a copy of the home page.
+const isCategoryPage = category !== undefined && category !== ALL_CATEGORY;
 const articleCount = (count: number) => `${count} ${plural(count, t.articleCount)}`;
 
 // "All articles" is the home page. /all shows the same list, so it names the
@@ -117,13 +119,14 @@ const talks = [
 
 <Layout
 	active="home"
-	title={content.seo.title}
-	description={content.seo.description}
+	title={isCategoryPage ? content.seo.category.title(tabLabel(category)) : content.seo.title}
+	description={isCategoryPage ? content.seo.category.description(tabLabel(category)) : content.seo.description}
 	paths={categoryPaths(category)}
 	canonicalLink={canonicalLink}
 >
 	<Hero
 		kicker={content.hero.kicker}
+		kickerLang="en"
 		avatarSrc="/images/me_sesigl_2.png"
 		avatarAlt={content.hero.avatarAlt}
 		before={content.hero.before}

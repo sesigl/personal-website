@@ -7,13 +7,20 @@ import { toLocale } from "../../i18n/locales";
 import { routePaths } from "../../i18n/routes";
 import { useTranslations } from "../../i18n/ui";
 import { aboutContent } from "../../lib/content/about/aboutContent";
+import { buildProfilePageStructuredData } from "../../lib/content/person/personStructuredData";
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const content = aboutContent[locale];
 ---
 
-<Layout active="about" title={content.seo.title} description={content.seo.description} paths={routePaths("about")}>
+<Layout
+	active="about"
+	title={content.seo.title}
+	description={content.seo.description}
+	paths={routePaths("about")}
+	structuredData={buildProfilePageStructuredData(locale)}
+>
 	<div class="ss-page">
 		<div class="ss-page__col">
 			<div class="ss-stack-10">

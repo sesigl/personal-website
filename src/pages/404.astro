@@ -7,9 +7,10 @@ import { useTranslations } from "../i18n/ui";
 // One static page answers every unknown URL, so it cannot know the language
 // of the visitor. It shows the message in every language of the site.
 const en = useTranslations("en").notFound;
+const de = useTranslations("de").notFound;
 ---
 
-<Layout active={undefined} title={en.title} description={en.text}>
+<Layout active={undefined} title={`${en.title} · ${de.title}`} description={en.text} noindex>
 	<div class="ss-page ss-page--single">
 		<div class="ss-page__col">
 			<div class="ss-stack-10 ss-page__narrow">

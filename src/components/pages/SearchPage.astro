@@ -43,9 +43,10 @@ const heading = searchQuery
 <Layout
 	active="search"
 	title={seoMetaTitle}
-	description={content.seo.description(searchQuery)}
+	description={searchQuery ? content.seo.description(searchQuery) : content.seo.emptyDescription}
 	searchQuery={isCategoryOnly ? "" : searchQuery}
 	paths={routePaths("search")}
+	noindex
 >
 	<div class="ss-page">
 		<div class="ss-page__col">

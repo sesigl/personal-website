@@ -20,6 +20,7 @@ type Props = {
 	 */
 	paths?: LocalizedPaths;
 	structuredData?: Record<string, unknown>;
+	noindex?: boolean;
 };
 
 const {
@@ -31,6 +32,7 @@ const {
 	searchQuery,
 	paths,
 	structuredData,
+	noindex,
 } = Astro.props;
 
 const locale = toLocale(Astro.currentLocale);
@@ -56,6 +58,7 @@ const finalTitle = `${title} | Sebastian Sigl`;
 			canonicalLink={canonicalLink}
 			paths={paths}
 			structuredData={structuredData}
+			noindex={noindex}
 		/>
 		<script is:inline>
 			(function () {
@@ -76,7 +79,7 @@ const finalTitle = `${title} | Sebastian Sigl`;
 	<body>
 		<a class="ss-skip-link" href="#main">{t.skipToContent}</a>
 		<div class="ss-shell">
-			<TopBar active={active} query={searchQuery} switchHref={switchHref} />
+			<TopBar active={active} query={searchQuery} switchHref={switchHref} switchToSamePage={Boolean(paths)} />
 			<main id="main" tabindex="-1" class="ss-main">
 				<div class="ss-main__inner">
 					<slot />

@@ -33,7 +33,11 @@ export default defineConfig({
         // Show flowcharts at their natural size; the code block scrolls instead
         // of scaling a wide diagram down until the labels are unreadable.
         mermaidConfig: { flowchart: { useMaxWidth: false } },
-    }), mdx(), sitemap(), tailwind({ applyBaseStyles: false }), react()],
+    }), mdx(), sitemap({
+        // Not for search engines: the admin panel, search result pages, and /all,
+        // which shows the same list as the home page.
+        filter: (page) => !/\/(admin|all|search|suche)\/$/.test(page),
+    }), tailwind({ applyBaseStyles: false }), react()],
     adapter: vercel({
         // Optimize public-page images during the build, not on each new CDN image variant.
         // Astro's Sharp service emits content-hashed static files and reuses its build cache.

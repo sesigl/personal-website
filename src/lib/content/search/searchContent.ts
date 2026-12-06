@@ -5,6 +5,7 @@ export interface SearchContent {
 		empty: string;
 		results: (query: string) => string;
 		category: (query: string) => string;
+		emptyDescription: string;
 		description: (query: string) => string;
 	};
 	kicker: { search: string; category: string };
@@ -22,6 +23,7 @@ export const searchContent: Record<Locale, SearchContent> = {
 			empty: "Search the archive",
 			results: (query) => `Search results for “${query}”`,
 			category: (query) => `Articles in “${query}”`,
+			emptyDescription: "Search all articles on sebastiansigl.com about AI-augmented engineering, search and technical leadership.",
 			description: (query) =>
 				`Find the most relevant blog posts and resources covering “${query}” on sebastiansigl.com.`,
 		},
@@ -42,6 +44,8 @@ export const searchContent: Record<Locale, SearchContent> = {
 			empty: "Archiv durchsuchen",
 			results: (query) => `Suchergebnisse für „${query}“`,
 			category: (query) => `Artikel zum Thema „${query}“`,
+			emptyDescription:
+				"Durchsuche alle Artikel auf sebastiansigl.com zu KI-gestützter Entwicklung, Suche und technischer Führung. Die Artikel sind auf Englisch.",
 			description: (query) =>
 				`Die passendsten Artikel und Ressourcen zu „${query}“ auf sebastiansigl.com. Die Artikel sind auf Englisch.`,
 		},

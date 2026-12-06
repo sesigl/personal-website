@@ -1,7 +1,12 @@
 import type { Locale } from "../../../i18n/locales";
 
 export interface HomeContent {
-	seo: { title: string; description: string };
+	seo: {
+		title: string;
+		description: string;
+		/** Title and description of a category page, for example /tech. */
+		category: { title: (name: string) => string; description: (name: string) => string };
+	};
 	hero: { kicker: string; avatarAlt: string; before: string; highlight: string; after: string; lede: string };
 	stats: { articles: string; latest: string; withMedia: string; topics: string; topicsValue: string };
 	/** Locale for `toLocaleDateString`. */
@@ -23,6 +28,11 @@ export const homeContent: Record<Locale, HomeContent> = {
 			title: "Software Engineer who loves frontend, backend, architecture, data and machine-learning.",
 			description:
 				"Writer, Speaker and Developer. I write about coding, startups, and my journey as a full-time software engineer.",
+			category: {
+				title: (name) => `${name} articles`,
+				description: (name) =>
+					`Articles in the topic ${name} by Sebastian Sigl, Staff Engineer: notes on building software, systems and teams.`,
+			},
 		},
 		hero: {
 			kicker: "Staff Engineer · Adevinta",
@@ -65,9 +75,14 @@ export const homeContent: Record<Locale, HomeContent> = {
 	},
 	de: {
 		seo: {
-			title: "Software Engineer mit Leidenschaft für Frontend, Backend, Architektur, Daten und Machine Learning",
+			title: "Artikel über Software, KI, Suche und Führung",
 			description:
 				"Autor, Speaker und Entwickler. Ich schreibe über Softwareentwicklung, KI, Suche und technische Führung. Die Artikel sind auf Englisch.",
+			category: {
+				title: (name) => `Artikel zum Thema ${name}`,
+				description: (name) =>
+					`Artikel zum Thema ${name} von Sebastian Sigl, Staff Engineer: Notizen über Software, Systeme und Teams. Die Artikel sind auf Englisch.`,
+			},
 		},
 		hero: {
 			kicker: "Staff Engineer · Adevinta",

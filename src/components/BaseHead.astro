@@ -15,6 +15,8 @@ interface Props {
 	paths?: LocalizedPaths;
 	/** schema.org data, rendered as JSON-LD. */
 	structuredData?: Record<string, unknown>;
+	/** Keeps the page out of search engines, for example search result pages. */
+	noindex?: boolean;
 }
 
 const {
@@ -24,6 +26,7 @@ const {
 	canonicalLink,
 	paths,
 	structuredData,
+	noindex = false,
 } = Astro.props;
 
 const locale = toLocale(Astro.currentLocale);
@@ -33,7 +36,8 @@ const locale = toLocale(Astro.currentLocale);
 const withTrailingSlash = Astro.url.pathname.endsWith('/');
 const toCanonicalUrl = (path: string) =>
 	new URL(withTrailingSlash && !path.endsWith('/') ? `${path}/` : path, Astro.site);
-const alternates = paths
+// A page that is not indexed has no language versions to announce.
+const alternates = paths && !noindex
 	? alternateLinks(paths).map((alternate) => ({ ...alternate, href: toCanonicalUrl(alternate.href) }))
 	: [];
 
@@ -71,6 +75,7 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 />
 
 <!-- Canonical URL -->
+{noindex ? <meta name="robots" content="noindex,follow" /> : null}
 <link rel="canonical" href={canonicalURL} />
 {alternates.map((alternate) => (
 	<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
@@ -85,14 +90,14 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 <meta property="og:type" content="website" />
 <meta property="og:locale" content={OG_LOCALES[locale]} />
 {paths ? <meta property="og:locale:alternate" content={OG_LOCALES[otherLocale(locale)]} /> : null}
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={socialImageFullPath} />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:url" content={Astro.url} />
+<meta name="twitter:url" content={canonicalURL} />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={socialImageFullPath} />

@@ -1,5 +1,6 @@
-import { BASE_URL, SOCIAL_LINKS } from "../../../consts";
+import { BASE_URL } from "../../../consts";
 import { localizedPath } from "../../../i18n/routes";
+import { PERSON_ID, buildPerson } from "../person/personStructuredData";
 import type { TrainingContent } from "./trainingContent";
 
 /**
@@ -9,22 +10,11 @@ import type { TrainingContent } from "./trainingContent";
 export function buildTrainingStructuredData(content: TrainingContent): Record<string, unknown> {
 	// The canonical URLs of the built site end with a slash.
 	const pageUrl = `${BASE_URL}${localizedPath("training", content.locale)}/`;
-	const aboutUrl = `${BASE_URL}${localizedPath("about", content.locale)}/`;
-	// One id for the person in every language, so both pages describe the same entity.
-	const personId = `${BASE_URL}${localizedPath("about", "en")}/#person`;
 
 	return {
 		"@context": "https://schema.org",
 		"@graph": [
-			{
-				"@type": "Person",
-				"@id": personId,
-				name: "Sebastian Sigl",
-				url: aboutUrl,
-				jobTitle: "Staff Engineer",
-				sameAs: [SOCIAL_LINKS.linkedIn, SOCIAL_LINKS.github, SOCIAL_LINKS.x],
-				knowsAbout: content.topics.items.map((topic) => topic.title),
-			},
+			buildPerson(),
 			{
 				"@type": "Service",
 				"@id": `${pageUrl}#service`,
@@ -32,10 +22,8 @@ export function buildTrainingStructuredData(content: TrainingContent): Record<st
 				serviceType: content.seo.serviceType,
 				description: content.seo.description,
 				url: pageUrl,
-				inLanguage: content.locale,
-				provider: { "@id": personId },
+				provider: { "@id": PERSON_ID },
 				areaServed: ["Germany", "Austria", "Switzerland"].map((name) => ({ "@type": "Country", name })),
-				availableLanguage: ["de", "en"],
 				availableChannel: {
 					"@type": "ServiceChannel",
 					serviceUrl: `${pageUrl}#inquiry`,
