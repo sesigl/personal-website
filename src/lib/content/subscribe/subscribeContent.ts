@@ -62,7 +62,7 @@ export const subscribeContent: Record<Locale, SubscribeContent> = {
 		title: "Verpasse kein Update.",
 		lede: "Diesen Newsletter schreibt Sebastian Sigl. Er arbeitet bei Adevinta und war davor bei eBay und anderen erfolgreichen Unternehmen. Der Newsletter erscheint auf Englisch. Das erwartet dich, wenn du abonnierst:",
 		placeholder: "du@firma.de",
-		proof: "Über 100.000 Entwickler lesen mit. Jederzeit abbestellbar.",
+		proof: "Schließ dich über 100.000 Entwicklerinnen und Entwicklern an. Jederzeit abbestellbar.",
 		benefits: {
 			title: "Was du bekommst",
 			items: [

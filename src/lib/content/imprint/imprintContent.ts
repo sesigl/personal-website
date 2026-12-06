@@ -14,11 +14,11 @@ export const imprintContent: Record<Locale, ImprintContent> = {
 		seo: {
 			title: "Imprint",
 			description:
-				"Imprint of sebastiansigl.com: the responsible person within the meaning of § 5 of the German Digital Services Act (DDG).",
+				"Imprint of sebastiansigl.com: information pursuant to § 5 of the German Digital Services Act (DDG).",
 		},
-		kicker: "Legal · Published 3.3.2023",
+		kicker: "Legal · Last updated 6 December 2026",
 		title: "Imprint",
-		intro: "The responsible person within the meaning of § 5 of the German Digital Services Act (Digitale-Dienste-Gesetz, DDG) for the website sebastiansigl.com is:",
+		intro: "Information pursuant to § 5 of the German Digital Services Act (Digitale-Dienste-Gesetz, DDG). Responsible for the website sebastiansigl.com:",
 		country: "Germany",
 		editorial:
 			"Sebastian Sigl, at the address above, is also responsible for the editorial content within the meaning of § 18 (2) of the German Interstate Media Treaty (Medienstaatsvertrag, MStV).",
@@ -29,7 +29,7 @@ export const imprintContent: Record<Locale, ImprintContent> = {
 			description:
 				"Impressum von sebastiansigl.com: Angaben gemäß § 5 des Digitale-Dienste-Gesetzes (DDG).",
 		},
-		kicker: "Rechtliches · Veröffentlicht am 3.3.2023",
+		kicker: "Rechtliches · Stand: 6. Dezember 2026",
 		title: "Impressum",
 		intro: "Angaben gemäß § 5 des Digitale-Dienste-Gesetzes (DDG). Verantwortlich für die Website sebastiansigl.com ist:",
 		country: "Deutschland",

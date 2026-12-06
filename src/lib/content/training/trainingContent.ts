@@ -12,12 +12,18 @@ export interface TrainingContent {
 	hero: { kicker: string; before: string; highlight: string; after: string; lede: string; cta: string };
 	audiences: { title: string; items: { kicker: string; title: string; text: string }[] };
 	topics: { title: string; intro: string; items: { title: string; text: string }[] };
-	formats: { title: string; items: { id: InquiryFormat; title: string; audience: string; text: string }[] };
+	formats: {
+		title: string;
+		items: { id: InquiryFormat; title: string; audience: string; text: string }[];
+		/** A second way to the form, for readers who stop after the formats. */
+		cta: { text: string; link: string };
+	};
 	start: { title: string; steps: string[] };
 	about: {
 		title: string;
 		paragraphs: string[];
 		writingIntro: string;
+		talksLink: string;
 		aboutLink: string;
 	};
 	faq: { title: string; items: { question: string; answer: string }[] };
@@ -63,18 +69,18 @@ export interface InquiryFormCopy {
 const en: TrainingContent = {
 	locale: "en",
 	seo: {
-		title: "AI Training & Coaching for Teams and Individuals",
+		title: "AI Training, Workshops & Coaching for Teams",
 		description:
-			"Hands-on AI training, workshops and 1:1 coaching by Staff Engineer Sebastian Sigl: personal agents, agentic coding, team practices. Remote or on-site in DACH.",
+			"Hands-on AI training, workshops and 1:1 AI coaching with Staff Engineer Sebastian Sigl: personal agents, agentic coding, team practices. Remote or on-site.",
 		serviceName: "AI Training & Coaching",
 		serviceType: "AI training, workshops and coaching",
 	},
 	hero: {
 		kicker: "Training · Workshops · Coaching",
-		before: "AI training and coaching for",
-		highlight: "engineers, teams and individuals",
+		before: "AI training, workshops and coaching for",
+		highlight: "teams, companies and individuals",
 		after: ".",
-		lede: "I teach you how to get real work done with today's AI: personal agents, state-of-the-art models, coding harnesses and the team practices around them. We work hands-on with your own tasks, so what you learn keeps working after the session ends.",
+		lede: "I teach you how to get real work done with today's AI: personal agents, current models, coding harnesses and the team practices around them. You practice hands-on with your own tasks, so what you learn keeps working after the session ends.",
 		cta: "Send an inquiry",
 	},
 	audiences: {
@@ -83,18 +89,18 @@ const en: TrainingContent = {
 			{
 				kicker: "Individuals",
 				title: "You want AI to take work off your plate",
-				text: "You have tried ChatGPT or Grok and you sense there is more in it. In 1:1 coaching we set up a personal agent that knows your context, and you build the habits that save you time every week, at work and in your private life.",
+				text: "You have tried ChatGPT or Grok and you sense there is more in it. In 1:1 AI coaching you set up a personal agent that knows your context, with my guidance, and you build the habits that save you time every week, at work and in your private life.",
 			},
 			{
 				kicker: "Companies and teams",
 				title: "Your team has the licenses, but the way of working hasn't changed",
-				text: "Many teams get access to AI tools and then use them as a better autocomplete. In workshops and programs your engineers learn agentic workflows on their own codebase, and your leadership learns how to guide the adoption with clear expectations.",
+				text: "Many teams get access to AI tools and then use them as a better autocomplete. In AI workshops and team programs your engineers learn agentic workflows on their own codebase, and your leadership learns how to guide the adoption with clear expectations.",
 			},
 		],
 	},
 	topics: {
 		title: "What can you learn?",
-		intro: "We pick the topics that match your goals. The aim is the same in every format: you get more done in less time, and you grow while you do it.",
+		intro: "We pick the topics that match your goals. The aim is the same in every format: you get more done in less time, and you build skills that keep paying off when the tools change.",
 		items: [
 			{
 				title: "Personal agents that work for you",
@@ -110,11 +116,11 @@ const en: TrainingContent = {
 			},
 			{
 				title: "Routines that run without you",
-				text: "Turn recurring work into scheduled routines: a morning brief, a dependency update, a pull request that is watched until it is green. We start with one routine you really need and make it reliable before we add the next.",
+				text: "Turn recurring work into scheduled routines: a morning brief, a dependency update, a pull request that is watched until it is green. You start with one routine you really need and learn to make it reliable before you add the next.",
 			},
 			{
 				title: "Team practices for AI-assisted development",
-				text: "Shared instructions, review rules, security and data boundaries, and a way to measure whether AI makes the team faster. These practices turn individual tricks into a team habit, and they help junior engineers keep learning while agents write more of the code.",
+				text: "Shared instructions, review rules, clear rules for security and data, and a way to measure whether AI makes the team faster. These practices turn individual tricks into a team habit, and they help junior engineers keep learning while agents write more of the code.",
 			},
 			{
 				title: "Evaluation, search and retrieval",
@@ -133,33 +139,37 @@ const en: TrainingContent = {
 				id: "individual-coaching",
 				title: "1:1 coaching",
 				audience: "Individuals",
-				text: "Remote sessions of 60 to 90 minutes on your own tasks. We set up your tools together, you practice between the sessions, and we review what worked. A good fit for professionals, founders and engineers who want a personal sparring partner.",
+				text: "Remote sessions of 60 to 90 minutes on your own tasks. You set up your tools with my guidance, practice between the sessions, and we review what worked. The content comes from the topics above, for example personal agents, routines or agentic coding. Suited for professionals, founders and engineers who want to learn with personal guidance.",
 			},
 			{
 				id: "team-workshop",
 				title: "Team workshop",
 				audience: "Teams",
-				text: "Half a day or a full day, remote or on-site. Short inputs are followed by hands-on exercises in your own codebase and toolchain. Your engineers leave with a working setup and practices they can use the next morning.",
+				text: "Half a day or a full day, remote or on-site. Short explanations are followed by hands-on exercises in your own codebase and toolchain. By the end, everyone has set up their own environment and knows practices they can use the next morning.",
 			},
 			{
 				id: "team-program",
 				title: "Multi-week team program",
 				audience: "Teams",
-				text: "Weekly sessions over several weeks, with practice in between. New habits need repetition, so we introduce one practice at a time, look at real pull requests and adjust to what your team struggles with.",
+				text: "Weekly sessions over several weeks, with practice in between. New habits need repetition, so your team learns one practice at a time, we look at real pull requests together, and I adjust the content to what the team struggles with.",
 			},
 			{
 				id: "adoption-coaching",
 				title: "AI adoption coaching for leadership",
 				audience: "Companies",
-				text: "I teach your leadership team how AI works and coach you while you figure out your own way toward successful adoption: where to start, what to expect, how to bring people along and how to see if it pays off. You make the decisions, and you make them well informed.",
+				text: "I teach your leadership team how AI works and the methods for planning a successful adoption: choosing the first use cases, setting expectations, bringing people along and measuring the effect. You apply them to your company and make the decisions yourselves.",
 			},
 			{
 				id: "talk",
 				title: "Talks and keynotes",
 				audience: "Events",
-				text: "Talks for conferences, meetups and company events on AI engineering, agentic coding and search. A talk gives a larger group a shared starting point.",
+				text: "Talks for conferences, meetups and company events on AI engineering, agentic coding and search.",
 			},
 		],
+		cta: {
+			text: "Not sure which format fits? We find out in a free intro call.",
+			link: "Send an inquiry",
+		},
 	},
 	start: {
 		title: "How do we start?",
@@ -172,11 +182,12 @@ const en: TrainingContent = {
 	about: {
 		title: "Why learn this from me?",
 		paragraphs: [
-			"I am a Staff Engineer with 18+ years of experience, and I work on search for Kleinanzeigen, Germany's largest marketplace. AI-assisted development is part of my daily work there: I build the tooling and run the training that help our engineers ship faster.",
-			"I co-ran AI workshops for around 30 engineers, and the format later scaled to the whole engineering organization. What I teach comes from practice with real teams, real codebases and real deadlines.",
-			"I offer training and coaching as an independent freelance trainer. My work is teaching: you and your team build and own the results, and I don't sell tools or licenses, so my recommendations stay independent.",
+			"I am a Staff Engineer with 18+ years of experience, and I work on search for Kleinanzeigen, Germany's largest classifieds marketplace. AI-assisted development is part of my daily work there: I build the tooling and run the training that help our engineers ship faster.",
+			"I co-ran AI workshops for around 30 engineers, and the format later scaled to the whole engineering organization. What I teach is what worked in those workshops and in my daily work.",
+			"I offer training and coaching as a freelance trainer. My work is teaching: you and your team build and own the results. I don't sell tools or licenses, so what I teach isn't tied to a vendor.",
 		],
 		writingIntro: "I also write about these topics. A few places to start:",
+		talksLink: "Watch my talks",
 		aboutLink: "More about me",
 	},
 	faq: {
@@ -203,8 +214,8 @@ const en: TrainingContent = {
 				answer: "We work inside your company's rules for tools and data. If you need a non-disclosure agreement, we sign it before the first session.",
 			},
 			{
-				question: "Does training help with the AI literacy duty in the EU AI Act?",
-				answer: "Article 4 of the EU AI Act asks companies that use AI systems to make sure their people have enough AI literacy. Hands-on training is a practical way to build that literacy and to document it. I am not a lawyer, so please check your legal questions with one.",
+				question: "Does training help with AI literacy under the EU AI Act?",
+				answer: "Article 4 of the EU AI Act is about AI literacy: people who work with AI systems should know enough about them. Hands-on training is a practical way to build that literacy. The rules around the AI Act are still changing, and I am not a lawyer, so please check your legal questions with one.",
 			},
 		],
 	},
@@ -227,7 +238,7 @@ const en: TrainingContent = {
 				"individual-coaching": "1:1 coaching",
 				"team-workshop": "Team workshop",
 				"team-program": "Multi-week team program",
-				"adoption-coaching": "AI adoption coaching for leadership",
+				"adoption-coaching": "AI adoption coaching",
 				talk: "Talk or keynote",
 				"not-sure": "Not sure yet",
 			},
@@ -278,18 +289,18 @@ const en: TrainingContent = {
 const de: TrainingContent = {
 	locale: "de",
 	seo: {
-		title: "KI-Training & Coaching: Schulungen und Workshops",
+		title: "KI-Schulung, KI-Workshop & Coaching für Teams",
 		description:
-			"KI-Schulungen, Workshops und 1:1-Coaching mit Staff Engineer Sebastian Sigl: persönliche KI-Agenten, agentisches Programmieren, Team-Praktiken. Auch remote.",
+			"KI-Schulungen, KI-Workshops und 1:1-KI-Coaching mit Staff Engineer Sebastian Sigl: persönliche KI-Agenten, agentisches Programmieren, Team-Praktiken.",
 		serviceName: "KI-Training & Coaching",
 		serviceType: "KI-Schulungen, Workshops und Coaching",
 	},
 	hero: {
 		kicker: "Training · Workshops · Coaching",
-		before: "KI-Training und Coaching für",
+		before: "KI-Schulungen, Workshops und Coaching für",
 		highlight: "Teams, Unternehmen und Einzelpersonen",
 		after: ".",
-		lede: "Ich bringe dir bei, wie du mit aktueller KI echte Arbeit erledigst: mit persönlichen Agenten, den besten Modellen, Coding-Harnesses und den passenden Team-Praktiken. Wir arbeiten praktisch an deinen eigenen Aufgaben, damit das Gelernte auch nach dem Termin weiter funktioniert.",
+		lede: "Ich bringe dir bei, wie du mit heutiger KI echte Arbeit erledigst: mit persönlichen Agenten, aktuellen Spitzenmodellen, Coding-Harnesses und den passenden Team-Praktiken. Du übst praktisch an deinen eigenen Aufgaben, damit das Gelernte auch nach dem Termin weiter funktioniert.",
 		cta: "Anfrage senden",
 	},
 	audiences: {
@@ -298,25 +309,25 @@ const de: TrainingContent = {
 			{
 				kicker: "Einzelpersonen",
 				title: "Du möchtest, dass KI dir Arbeit abnimmt",
-				text: "Du hast ChatGPT oder Grok ausprobiert und merkst, dass mehr darin steckt. Im 1:1-Coaching richten wir einen persönlichen Agenten ein, der deinen Kontext kennt, und du baust die Gewohnheiten auf, die dir jede Woche Zeit sparen, im Beruf und privat.",
+				text: "Du hast ChatGPT oder Grok ausprobiert und merkst, dass mehr darin steckt. Im 1:1-KI-Coaching richtest du unter meiner Anleitung einen persönlichen Agenten ein, der deinen Kontext kennt, und baust die Gewohnheiten auf, die dir jede Woche Zeit sparen, im Beruf und privat.",
 			},
 			{
 				kicker: "Unternehmen und Teams",
 				title: "Euer Team hat die Lizenzen, aber die Arbeitsweise ist dieselbe geblieben",
-				text: "Viele Teams bekommen Zugang zu KI-Werkzeugen und nutzen sie dann als bessere Autovervollständigung. In Workshops und Programmen lernen eure Entwicklerinnen und Entwickler agentische Arbeitsweisen an ihrer eigenen Codebasis, und eure Führungskräfte lernen, wie sie die Einführung mit klaren Erwartungen begleiten.",
+				text: "Viele Teams bekommen Zugang zu KI-Tools und nutzen sie dann als bessere Autovervollständigung. In KI-Workshops und Team-Programmen lernen eure Entwicklerinnen und Entwickler agentische Arbeitsweisen an ihrer eigenen Codebasis, und eure Führungskräfte lernen, wie sie die Einführung mit klaren Erwartungen begleiten.",
 			},
 		],
 	},
 	topics: {
 		title: "Was kannst du lernen?",
-		intro: "Wir wählen die Themen, die zu deinen Zielen passen. Das Ziel ist in jedem Format dasselbe: Du schaffst mehr in weniger Zeit und wächst dabei.",
+		intro: "Wir wählen die Themen, die zu deinen Zielen passen. Das Ziel ist in jedem Format dasselbe: Du schaffst mehr in weniger Zeit und baust Fähigkeiten auf, die sich auch dann noch auszahlen, wenn die Tools wechseln.",
 		items: [
 			{
 				title: "Persönliche Agenten, die für dich arbeiten",
 				text: "Richte einen persönlichen Agenten wie Hermes Agent, Grok, Claude oder ChatGPT so ein, dass er deinen Kontext kennt, sich das Wichtige merkt und wiederkehrende Arbeit übernimmt: Recherche, Planung, Texte und dein Postfach. Du lernst auch, wo ein Mensch die Kontrolle behalten muss.",
 			},
 			{
-				title: "AI Engineering mit den besten Modellen",
+				title: "AI Engineering mit aktuellen Spitzenmodellen",
 				text: "Arbeite mit Coding-Agenten und Harnesses wie Claude Code, Codex und Cursor so, wie erfahrene Teams es tun: erst planen, dem Agenten den richtigen Kontext geben, Tests und Typen als Leitplanken nutzen und das Ergebnis prüfen.",
 			},
 			{
@@ -325,11 +336,11 @@ const de: TrainingContent = {
 			},
 			{
 				title: "Routinen, die ohne dich laufen",
-				text: "Mach aus wiederkehrender Arbeit geplante Routinen: ein Morgen-Briefing, ein Dependency-Update, ein Pull Request, der beobachtet wird, bis er grün ist. Wir beginnen mit einer Routine, die du wirklich brauchst, und machen sie zuverlässig, bevor die nächste dazukommt.",
+				text: "Mach aus wiederkehrender Arbeit zeitgesteuerte Routinen: ein Morgen-Briefing, ein Dependency-Update, ein Pull Request, der beobachtet wird, bis er grün ist. Du beginnst mit einer Routine, die du wirklich brauchst, und lernst, sie zuverlässig zu machen, bevor die nächste dazukommt.",
 			},
 			{
 				title: "Team-Praktiken für KI-gestützte Entwicklung",
-				text: "Gemeinsame Anweisungen, Review-Regeln, Grenzen für Sicherheit und Daten und ein Weg zu messen, ob KI das Team schneller macht. Mit diesen Praktiken werden aus einzelnen Tricks Gewohnheiten im Team, und Junior-Entwickler lernen weiter, auch wenn Agenten mehr Code schreiben.",
+				text: "Gemeinsame Anweisungen, Review-Regeln, klare Regeln für Sicherheit und Daten und eine Methode, mit der ihr messt, ob KI das Team schneller macht. Mit diesen Praktiken werden aus einzelnen Tricks Gewohnheiten im Team, und Juniors lernen weiter, auch wenn Agenten mehr Code schreiben.",
 			},
 			{
 				title: "Evaluation, Suche und Retrieval",
@@ -337,7 +348,7 @@ const de: TrainingContent = {
 			},
 			{
 				title: "KI-Kompetenz für Führungskräfte",
-				text: "Wie Modelle funktionieren, was sie heute können und was nicht, was sie kosten und wie man die ersten Anwendungsfälle auswählt. Euer Führungsteam geht mit einer gemeinsamen Sprache und einem realistischen Bild aus dem Termin, und das ist die Grundlage für jede Entscheidung zur Einführung.",
+				text: "Wie Modelle funktionieren, was sie heute können und was nicht, was sie kosten und wie man die ersten Anwendungsfälle auswählt. Euer Führungsteam geht mit einer gemeinsamen Sprache und einem realistischen Bild aus dem Termin. Das ist die Grundlage für jede Entscheidung zur Einführung.",
 			},
 		],
 	},
@@ -348,33 +359,37 @@ const de: TrainingContent = {
 				id: "individual-coaching",
 				title: "1:1-Coaching",
 				audience: "Einzelpersonen",
-				text: "Remote-Termine von 60 bis 90 Minuten an deinen eigenen Aufgaben. Wir richten deine Werkzeuge gemeinsam ein, du übst zwischen den Terminen, und wir besprechen, was funktioniert hat. Passt für Berufstätige, Gründerinnen und Gründer und für Entwickler, die einen persönlichen Sparringspartner suchen.",
+				text: "Remote-Termine von 60 bis 90 Minuten an deinen eigenen Aufgaben. Du richtest deine Tools unter meiner Anleitung ein, übst zwischen den Terminen, und wir besprechen, was funktioniert hat. Die Inhalte kommen aus den Themen oben, zum Beispiel persönliche Agenten, Routinen oder agentisches Programmieren. Geeignet für Berufstätige, Gründerinnen und Gründer sowie Entwicklerinnen und Entwickler, die mit persönlicher Anleitung lernen möchten.",
 			},
 			{
 				id: "team-workshop",
 				title: "Team-Workshop",
 				audience: "Teams",
-				text: "Ein halber oder ein ganzer Tag, remote oder vor Ort. Auf kurze Impulse folgen praktische Übungen in eurer eigenen Codebasis und Toolchain. Euer Team geht mit einem funktionierenden Setup und mit Praktiken nach Hause, die es am nächsten Morgen anwenden kann.",
+				text: "Ein halber oder ein ganzer Tag, remote oder vor Ort. Auf kurze Erklärungen folgen praktische Übungen in eurer eigenen Codebasis und Toolchain. Am Ende haben alle ihre eigene Umgebung eingerichtet und kennen Praktiken, die sie am nächsten Morgen anwenden können.",
 			},
 			{
 				id: "team-program",
 				title: "Mehrwöchiges Team-Programm",
 				audience: "Teams",
-				text: "Wöchentliche Termine über mehrere Wochen, mit Praxis dazwischen. Neue Gewohnheiten brauchen Wiederholung. Deshalb führen wir eine Praktik nach der anderen ein, schauen auf echte Pull Requests und gehen auf das ein, womit sich euer Team schwertut.",
+				text: "Wöchentliche Termine über mehrere Wochen, mit Praxis dazwischen. Neue Gewohnheiten brauchen Wiederholung. Deshalb lernt euer Team eine Arbeitsweise nach der anderen, wir sehen uns gemeinsam echte Pull Requests an, und ich passe die Inhalte an das an, womit sich das Team schwertut.",
 			},
 			{
 				id: "adoption-coaching",
 				title: "Coaching zur KI-Einführung für Führungskräfte",
 				audience: "Unternehmen",
-				text: "Ich vermittle eurem Führungsteam, wie KI funktioniert, und begleite euch als Coach, während ihr euren eigenen Weg zu einer erfolgreichen Einführung findet: wo ihr anfangt, was ihr erwarten könnt, wie ihr die Menschen mitnehmt und woran ihr erkennt, ob es sich auszahlt. Die Entscheidungen trefft ihr selbst, und ihr trefft sie gut informiert.",
+				text: "Ich vermittle eurem Führungsteam, wie KI funktioniert, und die Methoden, mit denen ihr eine erfolgreiche Einführung plant: die ersten Anwendungsfälle auswählen, Erwartungen klären, die Menschen mitnehmen und die Wirkung messen. Ihr wendet sie auf euer Unternehmen an und trefft die Entscheidungen selbst.",
 			},
 			{
 				id: "talk",
 				title: "Vorträge und Keynotes",
 				audience: "Events",
-				text: "Vorträge für Konferenzen, Meetups und Firmenveranstaltungen zu AI Engineering, agentischem Programmieren und Suche. Ein Vortrag gibt einer größeren Gruppe einen gemeinsamen Ausgangspunkt.",
+				text: "Vorträge für Konferenzen, Meetups und Firmenveranstaltungen zu AI Engineering, agentischem Programmieren und Suche.",
 			},
 		],
+		cta: {
+			text: "Unsicher, welches Format passt? Das klären wir in einem kostenlosen Erstgespräch.",
+			link: "Anfrage senden",
+		},
 	},
 	start: {
 		title: "Wie fangen wir an?",
@@ -387,11 +402,12 @@ const de: TrainingContent = {
 	about: {
 		title: "Warum bei mir lernen?",
 		paragraphs: [
-			"Ich bin Staff Engineer mit über 18 Jahren Erfahrung und arbeite an der Suche von Kleinanzeigen, Deutschlands größtem Online-Marktplatz. KI-gestützte Entwicklung gehört dort zu meiner täglichen Arbeit: Ich baue die Werkzeuge und gebe die Schulungen, mit denen unsere Entwicklerinnen und Entwickler schneller liefern.",
-			"Ich habe KI-Workshops für rund 30 Entwicklerinnen und Entwickler mitgeleitet, und das Format wurde später auf die gesamte Engineering-Organisation ausgeweitet. Was ich vermittle, kommt aus der Praxis mit echten Teams, echten Codebasen und echten Deadlines.",
-			"Training und Coaching biete ich als unabhängiger, freiberuflicher Trainer an. Meine Arbeit ist das Unterrichten: Du und dein Team bauen die Ergebnisse selbst und behalten sie, und ich verkaufe keine Tools oder Lizenzen. So bleiben meine Empfehlungen unabhängig.",
+			"Ich bin Staff Engineer mit über 18 Jahren Erfahrung und arbeite an der Suche von Kleinanzeigen, Deutschlands größtem Kleinanzeigenportal. KI-gestützte Entwicklung gehört dort zu meiner täglichen Arbeit: Ich baue die Tools und gebe die Schulungen, mit denen unsere Entwicklerinnen und Entwickler schneller liefern.",
+			"Ich habe KI-Workshops für rund 30 Entwicklerinnen und Entwickler mitgeleitet, und das Format wurde später auf die gesamte Engineering-Organisation ausgeweitet. Ich unterrichte, was sich dort und in meiner täglichen Arbeit bewährt hat.",
+			"Training und Coaching biete ich als freiberuflicher Trainer an. Meine Arbeit ist das Unterrichten: Was dabei entsteht, erarbeitet ihr selbst, und es gehört euch. Ich verkaufe keine Tools oder Lizenzen. Was ich unterrichte, ist deshalb herstellerunabhängig.",
 		],
 		writingIntro: "Ich schreibe auch über diese Themen (auf Englisch). Ein paar Einstiege:",
+		talksLink: "Meine Vorträge ansehen",
 		aboutLink: "Mehr über mich",
 	},
 	faq: {
@@ -399,7 +415,7 @@ const de: TrainingContent = {
 		items: [
 			{
 				question: "Muss ich programmieren können?",
-				answer: "Nein. Für persönliche Agenten, Routinen und KI-Kompetenz brauchst du keinen Programmierhintergrund. Die Themen rund um AI Engineering richten sich an Softwareentwickler und technische Führungskräfte.",
+				answer: "Nein. Für persönliche Agenten, Routinen und KI-Kompetenz brauchst du keinen Programmierhintergrund. Die Themen rund um AI Engineering richten sich an Softwareentwicklerinnen und -entwickler und an technische Führungskräfte.",
 			},
 			{
 				question: "Mit welchen Tools und Modellen arbeitest du?",
@@ -418,14 +434,14 @@ const de: TrainingContent = {
 				answer: "Wir arbeiten innerhalb der Regeln, die in eurem Unternehmen für Tools und Daten gelten. Wenn ihr eine Vertraulichkeitsvereinbarung braucht, unterschreiben wir sie vor dem ersten Termin.",
 			},
 			{
-				question: "Hilft eine Schulung bei der Pflicht zur KI-Kompetenz aus der KI-Verordnung?",
-				answer: "Artikel 4 der KI-Verordnung (EU AI Act) verlangt von Unternehmen, die KI-Systeme einsetzen, dass ihre Mitarbeitenden über ausreichende KI-Kompetenz verfügen. Eine praxisnahe Schulung ist ein guter Weg, diese Kompetenz aufzubauen und zu dokumentieren. Ich bin kein Jurist, rechtliche Fragen klärst du bitte mit einer Anwältin oder einem Anwalt.",
+				question: "Hilft eine KI-Schulung bei der KI-Kompetenz nach der KI-Verordnung?",
+				answer: "In Artikel 4 der KI-Verordnung (EU AI Act) geht es um KI-Kompetenz: Wer mit KI-Systemen arbeitet, soll genug über sie wissen. Eine praxisnahe KI-Schulung ist ein guter Weg, diese Kompetenz aufzubauen. Die Regeln rund um die KI-Verordnung ändern sich noch, und ich bin kein Jurist. Rechtliche Fragen klärst du bitte mit einer Anwältin oder einem Anwalt.",
 			},
 		],
 	},
 	inquiry: {
 		title: "Schreib mir, was du lernen möchtest",
-		intro: "Schreib ein paar Zeilen über dich oder dein Team und darüber, was ihr erreichen wollt. Ich antworte in der Regel innerhalb weniger Werktage.",
+		intro: "Schreib ein paar Zeilen über dich oder dein Team und darüber, was du erreichen möchtest. Ich antworte in der Regel innerhalb weniger Werktage.",
 		form: {
 			locale: "de",
 			name: "Name",
@@ -442,7 +458,7 @@ const de: TrainingContent = {
 				"individual-coaching": "1:1-Coaching",
 				"team-workshop": "Team-Workshop",
 				"team-program": "Mehrwöchiges Team-Programm",
-				"adoption-coaching": "Coaching zur KI-Einführung für Führungskräfte",
+				"adoption-coaching": "Coaching zur KI-Einführung",
 				talk: "Vortrag oder Keynote",
 				"not-sure": "Weiß ich noch nicht",
 			},
@@ -484,7 +500,7 @@ const de: TrainingContent = {
 		cta: "Anfrage senden",
 		facts: [
 			{ label: "Formate", value: "1:1-Coaching, Workshops, Programme, Vorträge" },
-			{ label: "Ort", value: "Remote, vor Ort in DACH" },
+			{ label: "Ort", value: "Remote, vor Ort im DACH-Raum" },
 			{ label: "Sprachen", value: "Deutsch, Englisch" },
 		],
 	},
