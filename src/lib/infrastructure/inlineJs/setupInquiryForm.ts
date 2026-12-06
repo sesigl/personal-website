@@ -55,7 +55,7 @@ export function setupInquiryForm(root: HTMLElement) {
                 format: read("format"),
                 message: read("message"),
                 locale: read("locale"),
-                website: read("website"),
+                honeypot: read("inquiry_subtitle"),
             });
 
             if (!error) {

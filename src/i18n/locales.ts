@@ -5,7 +5,7 @@
 export const LOCALES = ["en", "de"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "en";
+const DEFAULT_LOCALE: Locale = "en";
 
 /** Open Graph locale codes. */
 export const OG_LOCALES: Record<Locale, string> = { en: "en_US", de: "de_DE" };

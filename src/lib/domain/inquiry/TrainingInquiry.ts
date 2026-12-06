@@ -13,7 +13,7 @@ export const INQUIRY_FORMATS = [
 ] as const;
 export type InquiryFormat = (typeof INQUIRY_FORMATS)[number];
 
-export const INQUIRY_LOCALES = ["en", "de"] as const;
+const INQUIRY_LOCALES = ["en", "de"] as const;
 export type InquiryLocale = (typeof INQUIRY_LOCALES)[number];
 
 export const INQUIRY_LIMITS = {
@@ -48,7 +48,7 @@ export interface TrainingInquiryDraft {
   locale: string;
 }
 
-export interface TrainingInquiryState {
+interface TrainingInquiryState {
   id: string;
   name: string;
   email: string;
@@ -61,8 +61,10 @@ export interface TrainingInquiryState {
   notifiedAt: Date | null;
 }
 
-// One "@", no whitespace or control characters, a dot in the domain.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// One plain ASCII address with a dot in the domain. This is stricter than the
+// RFC on purpose: the address becomes the reply-to of the notification email,
+// and a list of addresses or an exotic form would make that email fail.
+const EMAIL_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
 /**
  * A request for training or coaching, sent through the inquiry form.
@@ -129,10 +131,6 @@ export default class TrainingInquiry {
 
   markNotified(now: Date = new Date()): void {
     this.state.notifiedAt = now;
-  }
-
-  isNotified(): boolean {
-    return this.state.notifiedAt !== null;
   }
 
   get id(): string {

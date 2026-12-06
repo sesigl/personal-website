@@ -52,7 +52,7 @@ export function articlePath(slug: string): string {
 	return `/blog/${slug}`;
 }
 
-export interface AlternateLink {
+interface AlternateLink {
 	hreflang: Locale | "x-default";
 	href: string;
 }

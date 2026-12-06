@@ -40,7 +40,7 @@ describe('AwsSesInquiryNotifier', () => {
       locale: 'de',
     });
 
-    await notifier.notify(inquiry);
+    await notifier.notify(inquiry, []);
 
     expect(mockSend).toHaveBeenCalledTimes(1);
     const email = mockSend.mock.calls[0][0].input;
@@ -64,13 +64,63 @@ describe('AwsSesInquiryNotifier', () => {
       locale: 'en',
     });
 
-    await notifier.notify(inquiry);
+    await notifier.notify(inquiry, []);
 
     const email = mockSend.mock.calls[0][0].input;
 
     expect(email.Message.Subject.Data).toBe('New training inquiry from Eve Bcc: victim@example.com');
     expect(email.Message.Body.Html.Data).not.toContain('<script>');
     expect(email.Message.Body.Html.Data).toContain('&lt;script&gt;alert(&quot;hi&quot;)&lt;/script&gt;');
+  });
+
+  it('should add earlier inquiries without a notification to the same email', async () => {
+    const earlier = TrainingInquiry.submit({
+      name: 'Grace Hopper',
+      email: 'grace@example.com',
+      audience: 'individual',
+      format: 'individual-coaching',
+      message: 'My first message never reached you.',
+      locale: 'en',
+    });
+    const inquiry = TrainingInquiry.submit({
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      audience: 'individual',
+      format: 'talk',
+      message: 'Can you speak at our meetup?',
+      locale: 'en',
+    });
+
+    await notifier.notify(inquiry, [earlier]);
+
+    expect(mockSend).toHaveBeenCalledTimes(1);
+    const email = mockSend.mock.calls[0][0].input;
+
+    expect(email.Message.Subject.Data).toBe('New training inquiry from Ada Lovelace (+1 earlier)');
+    expect(email.ReplyToAddresses).toEqual(['ada@example.com']);
+    expect(email.Message.Body.Text.Data).toContain('Can you speak at our meetup?');
+    expect(email.Message.Body.Text.Data).toContain('Email: grace@example.com');
+    expect(email.Message.Body.Text.Data).toContain('My first message never reached you.');
+    expect(email.Message.Body.Html.Data).toContain('My first message never reached you.');
+  });
+
+  it('should retry without reply-to when SES refuses the first attempt', async () => {
+    mockSend.mockRejectedValueOnce(new Error('Illegal address'));
+
+    const inquiry = TrainingInquiry.submit({
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      audience: 'individual',
+      format: 'individual-coaching',
+      message: 'I want a personal agent.',
+      locale: 'en',
+    });
+
+    await notifier.notify(inquiry, []);
+
+    expect(mockSend).toHaveBeenCalledTimes(2);
+    expect(mockSend.mock.calls[1][0].input.ReplyToAddresses).toBeUndefined();
+    expect(mockSend.mock.calls[1][0].input.Message.Body.Text.Data).toContain('Email: ada@example.com');
   });
 
   it('should surface SES failures to the caller', async () => {
@@ -85,6 +135,6 @@ describe('AwsSesInquiryNotifier', () => {
       locale: 'en',
     });
 
-    await expect(notifier.notify(inquiry)).rejects.toThrow('SES is down');
+    await expect(notifier.notify(inquiry, [])).rejects.toThrow('SES is down');
   });
 });

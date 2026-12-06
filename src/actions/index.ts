@@ -4,7 +4,7 @@ import { subscribeToNewsletter } from './subscribeToNewsletter';
 import { sendNewsletter } from './admin/sendNewsletter';
 import { getNewsletterProgress } from './admin/getNewsletterProgress';
 import { submitTrainingInquiry } from './submitTrainingInquiry';
-import { InvalidTrainingInquiryError, TooManyInquiriesError } from '../lib/domain/inquiry/TrainingInquiry';
+import { INQUIRY_LIMITS, InvalidTrainingInquiryError, TooManyInquiriesError } from '../lib/domain/inquiry/TrainingInquiry';
 
 /**
  * Reports whether the error, or any error in its cause chain, is a PostgreSQL
@@ -61,25 +61,22 @@ export const server = {
     }),
 
     submitTrainingInquiry: defineAction({
+        // The domain validates the content. The schema only bounds the size of the
+        // request; the limits leave room for whitespace that the domain trims.
         input: z.object({
-            name: z.string(),
-            email: z.string(),
-            organization: z.string().optional(),
-            audience: z.string(),
-            format: z.string(),
-            message: z.string(),
-            locale: z.string(),
-            // Honeypot: the field is hidden from people, so only bots fill it.
-            website: z.string().optional(),
+            name: z.string().max(2 * INQUIRY_LIMITS.nameMaxLength),
+            email: z.string().max(2 * INQUIRY_LIMITS.emailMaxLength),
+            organization: z.string().max(2 * INQUIRY_LIMITS.organizationMaxLength).optional(),
+            audience: z.string().max(40),
+            format: z.string().max(40),
+            message: z.string().max(2 * INQUIRY_LIMITS.messageMaxLength),
+            locale: z.string().max(10),
+            // Hidden from people, so only bots fill it. A bot gets the same answer as a person.
+            honeypot: z.string().max(200).optional(),
         }),
-        handler: async ({ website, ...inquiry }) => {
-            if (website) {
-                console.log('Training inquiry dropped: honeypot field was filled');
-                return { success: true };
-            }
-
+        handler: async (input) => {
             try {
-                await submitTrainingInquiry(inquiry);
+                await submitTrainingInquiry(input);
 
                 return { success: true };
             } catch (error) {

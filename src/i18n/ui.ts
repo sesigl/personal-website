@@ -103,7 +103,7 @@ const en = {
 	},
 };
 
-export type UiCopy = typeof en;
+type UiCopy = typeof en;
 
 const de: UiCopy = {
 	skipToContent: "Zum Inhalt springen",

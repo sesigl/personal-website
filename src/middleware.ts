@@ -3,8 +3,9 @@ import { ADMIN_PASSWORD } from "astro:env/server";
 
 export const onRequest = defineMiddleware((context, next) => {
 
+    // Match the path only, so a query such as ?q=/admin does not ask for a password.
     if (
-        !context.request.url.includes("/admin")
+        !context.url.pathname.includes("/admin")
     ) {
         console.log("Public route", context.request.url);
         return next();

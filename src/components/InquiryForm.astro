@@ -89,10 +89,13 @@ const { copy, id = "training-inquiry" } = Astro.props;
 				maxlength={INQUIRY_LIMITS.messageMaxLength}
 				required></textarea>
 		</div>
-		<!-- Honeypot: hidden from people and from screen readers, so only bots fill it. -->
+		<!--
+			Honeypot: hidden from people and from screen readers, so only bots fill it.
+			The name is one that browser autofill does not know, so a real visitor never fills it by accident.
+		-->
 		<div class="ss-inquiry__trap" aria-hidden="true">
-			<label for={`${id}-website`}>Website</label>
-			<input id={`${id}-website`} type="text" name="website" tabindex="-1" autocomplete="off" />
+			<label for={`${id}-subtitle`}>Subtitle</label>
+			<input id={`${id}-subtitle`} type="text" name="inquiry_subtitle" tabindex="-1" autocomplete="off" />
 		</div>
 		<div class="ss-inquiry__actions">
 			<button class="ss-btn ss-btn--primary ss-btn--lg" type="submit">{copy.submit}</button>

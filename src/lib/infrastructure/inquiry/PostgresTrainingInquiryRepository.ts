@@ -1,4 +1,4 @@
-import { count, eq, gte } from "drizzle-orm";
+import { asc, count, gte, inArray, isNull } from "drizzle-orm";
 import TrainingInquiry, {
   type InquiryAudience,
   type InquiryFormat,
@@ -26,38 +26,42 @@ export default class PostgresTrainingInquiryRepository implements TrainingInquir
     });
   }
 
-  async updateNotification(inquiry: TrainingInquiry): Promise<void> {
+  async updateNotification(inquiries: TrainingInquiry[]): Promise<void> {
+    // Inquiries that are notified together share one timestamp, so one statement is enough.
+    const notifiedAt = inquiries[0]?.notifiedAt;
+
+    if (!notifiedAt) {
+      return;
+    }
+
     await this.db
       .update(trainingInquiriesTable)
-      .set({ notifiedAt: inquiry.notifiedAt })
-      .where(eq(trainingInquiriesTable.id, inquiry.id));
+      .set({ notifiedAt })
+      .where(inArray(trainingInquiriesTable.id, inquiries.map((inquiry) => inquiry.id)));
   }
 
-  async findById(id: string): Promise<TrainingInquiry | null> {
+  async findWithoutNotification(limit: number): Promise<TrainingInquiry[]> {
     const rows = await this.db
       .select()
       .from(trainingInquiriesTable)
-      .where(eq(trainingInquiriesTable.id, id))
-      .limit(1);
+      .where(isNull(trainingInquiriesTable.notifiedAt))
+      .orderBy(asc(trainingInquiriesTable.createdAt))
+      .limit(limit);
 
-    if (rows.length === 0) {
-      return null;
-    }
-
-    const row = rows[0];
-
-    return TrainingInquiry.fromState({
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      organization: row.organization,
-      audience: row.audience as InquiryAudience,
-      format: row.format as InquiryFormat,
-      message: row.message,
-      locale: row.locale as InquiryLocale,
-      createdAt: row.createdAt,
-      notifiedAt: row.notifiedAt,
-    });
+    return rows.map((row) =>
+      TrainingInquiry.fromState({
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        organization: row.organization,
+        audience: row.audience as InquiryAudience,
+        format: row.format as InquiryFormat,
+        message: row.message,
+        locale: row.locale as InquiryLocale,
+        createdAt: row.createdAt,
+        notifiedAt: row.notifiedAt,
+      })
+    );
   }
 
   async countCreatedSince(since: Date): Promise<number> {

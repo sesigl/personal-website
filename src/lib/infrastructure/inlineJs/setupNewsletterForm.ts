@@ -77,7 +77,7 @@ export function setupNewsletterForm(root: HTMLElement) {
         const copy = statusCopy[kind];
 
         title.textContent = copy.title;
-        detail.textContent = copy.text.replace("{email}", email);
+        detail.textContent = copy.text.replace("{email}", () => email);
         panel.dataset.state = kind;
         panel.setAttribute("role", kind === "error" ? "alert" : "status");
         newsletterForm.hidden = kind !== "error";
