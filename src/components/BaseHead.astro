@@ -4,6 +4,7 @@
 import { getImage } from 'astro:assets';
 import { OG_LOCALES, otherLocale, toLocale } from '../i18n/locales';
 import { alternateLinks, type LocalizedPaths } from '../i18n/routes';
+import { buildArticleStructuredData, type ArticleSeo } from '../lib/content/article/articleStructuredData';
 import '../styles/style.css';
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
 	paths?: LocalizedPaths;
 	/** schema.org data, rendered as JSON-LD. */
 	structuredData?: Record<string, unknown>;
+	/** Set on article pages: adds the article's structured data and social tags. */
+	article?: ArticleSeo;
 	/** Keeps the page out of search engines, for example search result pages. */
 	noindex?: boolean;
 }
@@ -26,6 +29,7 @@ const {
 	canonicalLink,
 	paths,
 	structuredData,
+	article,
 	noindex = false,
 } = Astro.props;
 
@@ -52,7 +56,9 @@ if (!heroImagePath || !images[heroImagePath]) throw new Error(`"${heroImagePath}
 const heroImagePathResolved = (images[heroImagePath]())
 
 const socialImage = (await getImage({src: heroImagePathResolved, width: 1024})).src
-const socialImageFullPath = new URL(socialImage, Astro.url);
+const socialImageFullPath = new URL(socialImage, Astro.site);
+
+const jsonLd = article ? buildArticleStructuredData(article, socialImageFullPath.href) : structuredData;
 
 ---
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -89,7 +95,18 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
+<meta property="og:type" content={article ? "article" : "website"} />
+<meta property="og:site_name" content="Sebastian Sigl" />
+{article ? (
+	<>
+		<meta property="article:published_time" content={article.publishedAt.toISOString()} />
+		<meta property="article:modified_time" content={(article.updatedAt ?? article.publishedAt).toISOString()} />
+		<meta property="article:author" content="Sebastian Sigl" />
+		<meta property="article:section" content={article.category} />
+		<meta name="author" content="Sebastian Sigl" />
+		<link rel="alternate" type="text/markdown" href={new URL(`/blog/${article.slug}.md`, Astro.site)} />
+	</>
+) : null}
 <meta property="og:locale" content={OG_LOCALES[locale]} />
 {paths && !noindex ? <meta property="og:locale:alternate" content={OG_LOCALES[otherLocale(locale)]} /> : null}
 <meta property="og:url" content={canonicalURL} />
@@ -104,6 +121,6 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={socialImageFullPath} />
 
-{structuredData ? (
-	<script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
+{jsonLd ? (
+	<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
 ) : null}
