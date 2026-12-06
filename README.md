@@ -50,6 +50,8 @@ One-time setup:
 2. In the project settings, add the secrets `DATABASE_URL`, `USER_SECRET_KEY`,
    `ADMIN_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION`
    for production (and for preview, if previews should reach a database).
+   Store them with the type "Secret", not "Text": a deployment replaces text
+   variables with the ones in `wrangler.jsonc`, and their values stay readable.
 3. Add the custom domain `www.sebastiansigl.com` to the project. The DNS record
    is in `infrastructure/route53.tf`.
 4. In GitHub, add the repository secrets `CLOUDFLARE_API_TOKEN` (permission
