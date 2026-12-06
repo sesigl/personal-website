@@ -11,6 +11,11 @@ import react from '@astrojs/react';
 
 import cloudflare from '@astrojs/cloudflare';
 import legacyImageUrls from './src/integrations/legacyImageUrls.mjs';
+import { allRoutePaths, categoryPaths } from './src/i18n/routes.ts';
+import { createSitemapSerializer, readSitemapArticles } from './src/seo/sitemap.ts';
+
+const sitemapArticles = readSitemapArticles('./src/content/blog');
+const articleCategories = [...new Set(sitemapArticles.flatMap((article) => article.category ?? []))];
 
 // https://astro.build/config
 export default defineConfig({
@@ -37,6 +42,11 @@ export default defineConfig({
         // Not for search engines: the admin panel, search result pages, and /all,
         // which shows the same list as the home page.
         filter: (page) => !/\/(admin|all|search|suche)\/$/.test(page),
+        // Adds the language versions (hreflang) and the dates of the last change.
+        serialize: createSitemapSerializer({
+            bilingualPaths: [...allRoutePaths(), ...articleCategories.map((category) => categoryPaths(category))],
+            articles: sitemapArticles,
+        }),
     }), tailwind({ applyBaseStyles: false }), react(), legacyImageUrls()],
     adapter: cloudflare({
         // Optimize images during the build with Sharp. The result is content-hashed

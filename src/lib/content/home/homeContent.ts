@@ -25,9 +25,9 @@ export interface HomeContent {
 export const homeContent: Record<Locale, HomeContent> = {
 	en: {
 		seo: {
-			title: "Software Engineer who loves frontend, backend, architecture, data and machine-learning.",
+			title: "AI Engineering, Search and Technical Leadership",
 			description:
-				"Writer, Speaker and Developer. I write about coding, startups, and my journey as a full-time software engineer.",
+				"Sebastian Sigl, Staff Engineer, writes about AI-augmented engineering, search and technical leadership, and offers AI training and coaching for teams.",
 			category: {
 				title: (name) => `${name} articles`,
 				description: (name) =>
@@ -75,9 +75,9 @@ export const homeContent: Record<Locale, HomeContent> = {
 	},
 	de: {
 		seo: {
-			title: "Artikel über Software, KI, Suche und Führung",
+			title: "AI Engineering, Suche und technische Führung",
 			description:
-				"Autor, Speaker und Entwickler. Ich schreibe über Softwareentwicklung, KI, Suche und technische Führung. Die Artikel sind auf Englisch.",
+				"Sebastian Sigl, Staff Engineer, schreibt über KI-gestützte Softwareentwicklung, Suche und technische Führung und bietet KI-Training und Coaching für Teams. Die Artikel sind auf Englisch.",
 			category: {
 				title: (name) => `Artikel zum Thema ${name}`,
 				description: (name) =>

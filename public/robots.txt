@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.sebastiansigl.com/sitemap-index.xml
+
+# A map of the site for AI agents: https://www.sebastiansigl.com/llms.txt

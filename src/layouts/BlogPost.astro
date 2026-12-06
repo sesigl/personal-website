@@ -9,7 +9,7 @@ import TableOfContents from "../components/TableOfContents.astro";
 import Tag from "../components/Tag.astro";
 import WidgetNewsletter from "../components/WidgetNewsletter.astro";
 import WidgetPosts from "../components/WidgetPosts.astro";
-import { BASE_URL } from "../consts";
+import { articleUrl } from "../lib/content/article/articleStructuredData";
 import PostRepository from "../lib/domain/article/PostRepository";
 import StudyRepository from "../lib/domain/study/StudyRepository";
 import "../components/study/study.css";
@@ -19,10 +19,8 @@ type Props = CollectionEntry<"blog">;
 
 const { data, id } = Astro.props;
 
-let canonicalLink: string | null = null;
-if (data.slugAlternative === id) {
-	canonicalLink = `/posts/${data.slug}`;
-}
+// An article can have a second URL (slugAlternative). Both name the same canonical URL.
+const canonicalLink = articleUrl(id);
 
 const { Content, headings } = await render({
 	...Astro.props,
@@ -45,7 +43,7 @@ const toc = tocHeadings.map((heading) => ({ id: heading.slug, label: heading.tex
 
 const readingTime = data.readingTimeInMinutes ?? 10;
 const studyLinks = await new StudyRepository().findLinks(data.slug);
-const postUrl = `${BASE_URL}/posts/${data.slug}`;
+const postUrl = canonicalLink;
 
 // "Next article" walks the internal archive only, newest to oldest, and wraps.
 const allPosts = await new PostRepository().findPosts();
@@ -63,6 +61,15 @@ const nextPost =
 	description={data.description}
 	previewImage={data.heroImage}
 	canonicalLink={canonicalLink}
+	article={{
+		slug: id,
+		title: data.title,
+		description: data.description,
+		publishedAt: data.pubDate,
+		updatedAt: data.updatedDate,
+		category: data.category,
+		readingTimeInMinutes: data.readingTimeInMinutes,
+	}}
 >
 	<ReadingProgress targetId="article" />
 	<div class="ss-page">

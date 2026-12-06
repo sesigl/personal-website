@@ -25,6 +25,11 @@ export function routePaths(route: RouteId): LocalizedPaths {
 	return ROUTES[route];
 }
 
+/** The paths of every page that exists in all locales. */
+export function allRoutePaths(): LocalizedPaths[] {
+	return Object.values(ROUTES);
+}
+
 export function localizedPath(route: RouteId, locale: Locale): string {
 	return ROUTES[route][locale];
 }

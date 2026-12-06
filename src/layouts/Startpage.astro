@@ -13,6 +13,7 @@ import { toLocale } from "../i18n/locales";
 import { ALL_CATEGORY, articlePath, categoryPath, categoryPaths } from "../i18n/routes";
 import { plural, useTranslations } from "../i18n/ui";
 import { homeContent } from "../lib/content/home/homeContent";
+import { buildHomeStructuredData } from "../lib/content/home/homeStructuredData";
 import Layout from "./Layout.astro";
 
 const postRepository = new PostRepository();
@@ -123,6 +124,7 @@ const talks = [
 	description={isCategoryPage ? content.seo.category.description(tabLabel(category)) : content.seo.description}
 	paths={categoryPaths(category)}
 	canonicalLink={canonicalLink}
+	structuredData={isCategoryPage ? undefined : buildHomeStructuredData(locale, content.seo.description)}
 >
 	<Hero
 		kicker={content.hero.kicker}
