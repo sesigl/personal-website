@@ -44,6 +44,7 @@ jobs:
           AWS_ACCESS_KEY_ID: build-placeholder
           AWS_SECRET_ACCESS_KEY: build-placeholder
           AWS_REGION: eu-central-1
+          TURNSTILE_SECRET_KEY: build-placeholder
         run: npm run build
       # Runs before the deployment, so new code never meets an old database.
       # Migrations must stay backward compatible: the old code keeps running until the deployment is live.

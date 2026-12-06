@@ -1,7 +1,42 @@
 import { actions, isActionError } from "astro:actions";
 
-type StatusKind = "success" | "invalid" | "busy" | "error";
+type StatusKind = "success" | "invalid" | "busy" | "check" | "error";
 type StatusCopy = Record<StatusKind, { title: string; text: string }>;
+
+/** The part of Cloudflare Turnstile's browser API that the form uses. */
+interface Turnstile {
+    render(container: HTMLElement, options: Record<string, unknown>): string;
+    reset(widgetId: string): void;
+}
+
+declare global {
+    interface Window {
+        turnstile?: Turnstile;
+    }
+}
+
+const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+/** How long a submit waits for the check. Most visitors pass within a second or two. */
+const HUMAN_CHECK_TIMEOUT_IN_MS = 20_000;
+
+let turnstileLoading: Promise<Turnstile | null> | null = null;
+
+/** Loads the Turnstile script once per page. Resolves with `null` when it cannot be loaded. */
+function loadTurnstile(): Promise<Turnstile | null> {
+    turnstileLoading ??= new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = TURNSTILE_SCRIPT;
+        script.async = true;
+        script.onload = () => resolve(window.turnstile ?? null);
+        script.onerror = () => {
+            turnstileLoading = null;
+            resolve(null);
+        };
+        document.head.append(script);
+    });
+
+    return turnstileLoading;
+}
 
 /**
  * Wires one inquiry form root (see InquiryForm.astro) to the
@@ -15,6 +50,8 @@ export function setupInquiryForm(root: HTMLElement) {
     const statusTitle = root.querySelector<HTMLElement>(".js-inquiry-status-title");
     const statusText = root.querySelector<HTMLElement>(".js-inquiry-status-text");
     const progress = root.querySelector<HTMLElement>(".js-inquiry-progress");
+    const checkContainer = root.querySelector<HTMLElement>(".js-inquiry-check");
+    const siteKey = root.dataset.humanCheckSiteKey;
     const rawCopy = root.dataset.statusCopy;
 
     if (!formElement || !submitButton || !status || !statusTitle || !statusText || !rawCopy) {
@@ -36,6 +73,74 @@ export function setupInquiryForm(root: HTMLElement) {
     // own validation stays active.
     form.noValidate = true;
     form.addEventListener("submit", handleSubmit);
+
+    // The human check starts when the visitor begins to use the form, so it is
+    // usually done before the form is sent. Visitors who only read the page
+    // never load it.
+    form.addEventListener("focusin", () => void startHumanCheck(), { once: true });
+
+    let checkStarted: Promise<void> | null = null;
+    let widget: { turnstile: Turnstile; id: string } | null = null;
+    let humanToken = "";
+    let tokenWaiter: ((token: string) => void) | null = null;
+
+    function startHumanCheck(): Promise<void> {
+        checkStarted ??= loadTurnstile().then((turnstile) => {
+            if (!turnstile || !checkContainer || !siteKey) {
+                checkStarted = null;
+                return;
+            }
+
+            const id = turnstile.render(checkContainer, {
+                sitekey: siteKey,
+                action: root.dataset.humanCheckAction,
+                language: root.dataset.locale,
+                theme: "auto",
+                // Shows nothing unless the visitor has to confirm something.
+                appearance: "interaction-only",
+                callback: (token: string) => {
+                    humanToken = token;
+                    tokenWaiter?.(token);
+                },
+                "expired-callback": () => {
+                    humanToken = "";
+                },
+                "error-callback": () => {
+                    tokenWaiter?.("");
+                    // Handled here: the form shows its own message.
+                    return true;
+                },
+            });
+            widget = { turnstile, id };
+        });
+
+        return checkStarted;
+    }
+
+    /** The token of the passed check, or an empty text when the check did not complete in time. */
+    async function waitForHumanToken(): Promise<string> {
+        await startHumanCheck();
+
+        if (humanToken || !widget) {
+            return humanToken;
+        }
+
+        return new Promise((resolve) => {
+            const timeout = window.setTimeout(() => finish(""), HUMAN_CHECK_TIMEOUT_IN_MS);
+            const finish = (token: string) => {
+                window.clearTimeout(timeout);
+                tokenWaiter = null;
+                resolve(token);
+            };
+            tokenWaiter = finish;
+        });
+    }
+
+    /** A token is valid once. Every further attempt needs a new one. */
+    function renewHumanCheck() {
+        humanToken = "";
+        widget?.turnstile.reset(widget.id);
+    }
 
     async function handleSubmit(event: Event) {
         event.preventDefault();
@@ -72,6 +177,14 @@ export function setupInquiryForm(root: HTMLElement) {
         announce(submittingLabel);
 
         try {
+            const token = await waitForHumanToken();
+
+            if (!token) {
+                renewHumanCheck();
+                showStatus("check");
+                return;
+            }
+
             const { error } = await actions.submitTrainingInquiry({
                 name: read("name"),
                 email: read("email"),
@@ -81,7 +194,10 @@ export function setupInquiryForm(root: HTMLElement) {
                 message: read("message"),
                 locale: read("locale"),
                 honeypot: read("inquiry_subtitle"),
+                humanToken: token,
             });
+
+            renewHumanCheck();
 
             if (!error) {
                 showStatus("success");
@@ -96,6 +212,7 @@ export function setupInquiryForm(root: HTMLElement) {
             }
         } catch {
             // The request never reached the server, for example when the visitor is offline.
+            renewHumanCheck();
             showStatus("error");
         }
     }
@@ -165,6 +282,10 @@ function toStatusKind(error: { code?: string }): StatusKind {
 
     if (isActionError(error) && error.code === "TOO_MANY_REQUESTS") {
         return "busy";
+    }
+
+    if (isActionError(error) && error.code === "FORBIDDEN") {
+        return "check";
     }
 
     return "error";

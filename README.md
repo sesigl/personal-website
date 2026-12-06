@@ -48,7 +48,8 @@ One-time setup:
 
 1. Create the Pages project: `npx wrangler pages project create sebastiansigl-com --production-branch=main`.
 2. In the project settings, add the secrets `DATABASE_URL`, `USER_SECRET_KEY`,
-   `ADMIN_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION`
+   `ADMIN_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` and
+   `TURNSTILE_SECRET_KEY`
    for production (and for preview, if previews should reach a database).
    Store them with the type "Secret", not "Text": a deployment replaces text
    variables with the ones in `wrangler.jsonc`, and their values stay readable.
@@ -57,7 +58,7 @@ One-time setup:
 4. In GitHub, add the repository secrets `CLOUDFLARE_API_TOKEN` (permission
    "Cloudflare Pages: Edit"), `CLOUDFLARE_ACCOUNT_ID` and `DATABASE_URL_PROD`.
 
-To run the production build locally, put the six variables into `.dev.vars`
+To run the production build locally, put the seven variables into `.dev.vars`
 (ignored by git) and run `npm run build && npx wrangler pages dev`.
 
 ## Testing

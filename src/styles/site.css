@@ -265,6 +265,11 @@ select.ss-input {
 	background-repeat: no-repeat;
 	text-overflow: ellipsis;
 }
+/* The Turnstile widget. It only takes space when it has something to show. */
+.ss-inquiry__check:empty {
+  display: none;
+}
+
 .ss-inquiry__trap {
 	position: absolute;
 	left: -9999px;
