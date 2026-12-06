@@ -2,15 +2,17 @@ resource "aws_route53_zone" "primary" {
   name = "sebastiansigl.com"
 }
 
-# The apex still points to the former host. Cloudflare Pages serves an apex domain
-# only when the DNS zone is on Cloudflare, so sebastiansigl.com (without www) has
-# no working target until the zone moves or another redirect is set up.
+# The apex redirects to www, see apex_redirect.tf.
 resource "aws_route53_record" "verify" {
   zone_id = aws_route53_zone.primary.zone_id
   name    = ""
   type    = "A"
-  ttl     = 300
-  records = ["76.76.21.21"]
+
+  alias {
+    name                   = aws_cloudfront_distribution.apex_redirect.domain_name
+    zone_id                = aws_cloudfront_distribution.apex_redirect.hosted_zone_id
+    evaluate_target_health = false
+  }
 }
 
 resource "aws_route53_record" "cname" {
