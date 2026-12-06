@@ -18,6 +18,8 @@ vi.mock('@aws-sdk/client-ses', () => {
 import AwsSesInquiryNotifier from './AwsSesInquiryNotifier';
 import TrainingInquiry from '../../domain/inquiry/TrainingInquiry';
 
+const RECEIVED_AT = new Date('2026-12-06T10:00:00Z');
+
 describe('AwsSesInquiryNotifier', () => {
   const notifier = new AwsSesInquiryNotifier({
     sourceEmail: 'Sebastian Sigl <newsletter@sebastiansigl.com>',
@@ -38,7 +40,7 @@ describe('AwsSesInquiryNotifier', () => {
       format: 'team-workshop',
       message: 'We want to learn agentic coding.',
       locale: 'de',
-    });
+    }, RECEIVED_AT);
 
     await notifier.notify(inquiry, []);
 
@@ -55,13 +57,19 @@ describe('AwsSesInquiryNotifier', () => {
   });
 
   it('should escape HTML and keep the subject on one line', async () => {
-    const inquiry = TrainingInquiry.submit({
+    // The aggregate rejects line breaks in a name. The notifier still guards
+    // the subject on its own, so this inquiry is built from stored state.
+    const inquiry = TrainingInquiry.fromState({
+      id: '0b0b4c56-5f0c-4b61-9d39-3c3c8b0d1a11',
       name: 'Eve\nBcc: victim@example.com',
       email: 'eve@example.com',
+      organization: null,
       audience: 'individual',
       format: 'not-sure',
       message: '<script>alert("hi")</script> and a long enough text',
       locale: 'en',
+      createdAt: RECEIVED_AT,
+      notifiedAt: null,
     });
 
     await notifier.notify(inquiry, []);
@@ -81,7 +89,7 @@ describe('AwsSesInquiryNotifier', () => {
       format: 'individual-coaching',
       message: 'My first message never reached you.',
       locale: 'en',
-    });
+    }, RECEIVED_AT);
     const inquiry = TrainingInquiry.submit({
       name: 'Ada Lovelace',
       email: 'ada@example.com',
@@ -89,7 +97,7 @@ describe('AwsSesInquiryNotifier', () => {
       format: 'talk',
       message: 'Can you speak at our meetup?',
       locale: 'en',
-    });
+    }, RECEIVED_AT);
 
     await notifier.notify(inquiry, [earlier]);
 
@@ -114,7 +122,7 @@ describe('AwsSesInquiryNotifier', () => {
       format: 'individual-coaching',
       message: 'I want a personal agent.',
       locale: 'en',
-    });
+    }, RECEIVED_AT);
 
     await notifier.notify(inquiry, []);
 
@@ -133,7 +141,7 @@ describe('AwsSesInquiryNotifier', () => {
       format: 'individual-coaching',
       message: 'I want a personal agent.',
       locale: 'en',
-    });
+    }, RECEIVED_AT);
 
     await expect(notifier.notify(inquiry, [])).rejects.toThrow('SES is down');
   });

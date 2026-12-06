@@ -1,5 +1,6 @@
 import type InquiryNotifier from "../domain/inquiry/InquiryNotifier";
 import TrainingInquiry, {
+  InquiryNotDeliveredError,
   TooManyInquiriesError,
   type TrainingInquiryDraft,
 } from "../domain/inquiry/TrainingInquiry";
@@ -12,10 +13,10 @@ export type SubmitInquiryInput = TrainingInquiryDraft & {
   honeypot?: string;
 };
 
-export interface InquiryLimits {
-  /** Above this number of inquiries in an hour, new ones are stored without an email. */
+interface InquiryLimits {
+  /** The first inquiries of an hour send an email. Later ones are stored without one. */
   maxNotificationsPerHour: number;
-  /** Above this number of inquiries in an hour, new ones are rejected. */
+  /** Above this number of inquiries in an hour, new ones are not stored. */
   maxInquiriesPerHour: number;
 }
 
@@ -37,11 +38,21 @@ export default class TrainingInquiryApplicationService {
       recipientEmail: "support@sebastiansigl.com",
     }),
     // The form is public. The limits keep a flood of requests away from the inbox and the database.
-    private readonly limits: InquiryLimits = DEFAULT_LIMITS
+    private readonly limits: InquiryLimits = DEFAULT_LIMITS,
+    private readonly now: () => Date = () => new Date()
   ) {}
 
   /**
    * Stores the inquiry and tells the site owner about it.
+   *
+   * The call only succeeds when the owner was told. Otherwise it throws, so the
+   * form can ask the visitor to write an email instead:
+   * - `TooManyInquiriesError` when an hourly limit is reached,
+   * - `InquiryNotDeliveredError` when the notification email failed.
+   * In both cases, except above the storage limit, the inquiry is stored and
+   * travels with a later notification. A visitor who sends the form again
+   * stores a second inquiry, which is the smaller problem.
+   *
    * @returns the id of the stored inquiry, or `null` when a bot submission was dropped
    */
   async submitInquiry({ honeypot, ...draft }: SubmitInquiryInput): Promise<{ id: string | null }> {
@@ -50,25 +61,26 @@ export default class TrainingInquiryApplicationService {
       return { id: null };
     }
 
-    const inquiry = TrainingInquiry.submit(draft);
-    const oneHourAgo = new Date(Date.now() - ONE_HOUR_IN_MS);
+    const inquiry = TrainingInquiry.submit(draft, this.now());
+    const oneHourAgo = new Date(inquiry.createdAt.getTime() - ONE_HOUR_IN_MS);
 
+    // Requests that arrive at the same moment do not see each other here, so
+    // the storage limit can be passed by the number of requests in flight.
     if ((await this.inquiryRepository.countCreatedSince(oneHourAgo)) >= this.limits.maxInquiriesPerHour) {
-      throw new TooManyInquiriesError();
+      throw new TooManyInquiriesError("The hourly storage limit is reached, the inquiry is not stored");
     }
 
     // Store first: the database is the source of truth, the email is a hint.
     await this.inquiryRepository.save(inquiry);
 
-    // Count after the insert. Requests that arrive at the same time each see their
-    // own row, so together they cannot send more emails than the limit allows.
-    const inquiriesThisHour = await this.inquiryRepository.countCreatedSince(oneHourAgo);
+    // The position decides, not the total: when many requests arrive at the
+    // same moment, the first ones still send their email.
+    const position = await this.inquiryRepository.findPositionSince(inquiry, oneHourAgo);
 
-    if (inquiriesThisHour > this.limits.maxNotificationsPerHour) {
-      console.warn(
-        `Inquiry ${inquiry.id} is stored without a notification: ${inquiriesThisHour} inquiries in the last hour. It will be delivered with a later notification.`
+    if (position > this.limits.maxNotificationsPerHour) {
+      throw new TooManyInquiriesError(
+        `Inquiry ${inquiry.id} is stored without a notification: it is number ${position} in the last hour`
       );
-      return { id: inquiry.id };
     }
 
     await this.notifyOwner(inquiry);
@@ -94,18 +106,13 @@ export default class TrainingInquiryApplicationService {
       await this.inquiryNotifier.notify(inquiry, earlierInquiries);
       delivered = [inquiry, ...earlierInquiries];
     } catch (error) {
-      console.error(
-        `Inquiry ${inquiry.id} is stored, but the notification email failed. It will be delivered with the next notification:`,
-        error
-      );
-      return;
+      throw new InquiryNotDeliveredError(inquiry.id, error);
     }
 
     try {
-      const notifiedAt = new Date();
-      delivered.forEach((deliveredInquiry) => deliveredInquiry.markNotified(notifiedAt));
-      await this.inquiryRepository.updateNotification(delivered);
+      await this.inquiryRepository.markNotified(delivered, this.now());
     } catch (error) {
+      // The owner has the email, so the visitor gets a success.
       console.error(
         `The notification for inquiry ${inquiry.id} was sent, but it could not be marked as sent. The inquiry will appear again in a later notification:`,
         error

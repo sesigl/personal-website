@@ -53,9 +53,14 @@ export function setupNewsletterForm(root: HTMLElement) {
         button.disabled = true;
         button.textContent = submittingLabel;
 
-        const { error } = await actions.subscribeToNewsletter({
-            email: email,
-        });
+        let error;
+
+        try {
+            ({ error } = await actions.subscribeToNewsletter({ email }));
+        } catch {
+            // The request never reached the server, for example when the visitor is offline.
+            error = {};
+        }
 
         if (!error) {
             showStatus("success", email);

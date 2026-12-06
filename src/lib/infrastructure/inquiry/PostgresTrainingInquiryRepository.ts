@@ -1,4 +1,4 @@
-import { asc, count, gte, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 import TrainingInquiry, {
   type InquiryAudience,
   type InquiryFormat,
@@ -26,11 +26,8 @@ export default class PostgresTrainingInquiryRepository implements TrainingInquir
     });
   }
 
-  async updateNotification(inquiries: TrainingInquiry[]): Promise<void> {
-    // Inquiries that are notified together share one timestamp, so one statement is enough.
-    const notifiedAt = inquiries[0]?.notifiedAt;
-
-    if (!notifiedAt) {
+  async markNotified(inquiries: TrainingInquiry[], notifiedAt: Date): Promise<void> {
+    if (inquiries.length === 0) {
       return;
     }
 
@@ -69,6 +66,20 @@ export default class PostgresTrainingInquiryRepository implements TrainingInquir
       .select({ value: count() })
       .from(trainingInquiriesTable)
       .where(gte(trainingInquiriesTable.createdAt, since));
+
+    return rows[0]?.value ?? 0;
+  }
+
+  async findPositionSince(inquiry: TrainingInquiry, since: Date): Promise<number> {
+    const createdBeforeOrIsInquiry = or(
+      lt(trainingInquiriesTable.createdAt, inquiry.createdAt),
+      and(eq(trainingInquiriesTable.createdAt, inquiry.createdAt), lte(trainingInquiriesTable.id, inquiry.id))
+    );
+
+    const rows = await this.db
+      .select({ value: count() })
+      .from(trainingInquiriesTable)
+      .where(and(gte(trainingInquiriesTable.createdAt, since), createdBeforeOrIsInquiry));
 
     return rows[0]?.value ?? 0;
   }

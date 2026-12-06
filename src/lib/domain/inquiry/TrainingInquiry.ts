@@ -31,10 +31,19 @@ export class InvalidTrainingInquiryError extends Error {
   }
 }
 
+/** The hourly limit is reached. The visitor is asked to try later or to write an email. */
 export class TooManyInquiriesError extends Error {
-  constructor() {
-    super("Too many inquiries in the last hour");
+  constructor(message = "Too many inquiries in the last hour") {
+    super(message);
     this.name = "TooManyInquiriesError";
+  }
+}
+
+/** The inquiry is stored, but the site owner could not be told about it. */
+export class InquiryNotDeliveredError extends Error {
+  constructor(inquiryId: string, cause: unknown) {
+    super(`Inquiry ${inquiryId} is stored, but the notification email failed`, { cause });
+    this.name = "InquiryNotDeliveredError";
   }
 }
 
@@ -66,6 +75,11 @@ interface TrainingInquiryState {
 // and a list of addresses or an exotic form would make that email fail.
 const EMAIL_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
+// Control characters have no place in a form field, and PostgreSQL cannot store a NUL byte.
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
+// A message has lines, so line breaks and tabs are fine there.
+const CONTROL_CHARACTERS_EXCEPT_WHITESPACE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+
 /**
  * A request for training or coaching, sent through the inquiry form.
  * The aggregate validates its own input, so an invalid inquiry never
@@ -74,11 +88,19 @@ const EMAIL_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$
 export default class TrainingInquiry {
   private constructor(private readonly state: TrainingInquiryState) {}
 
-  static submit(draft: TrainingInquiryDraft, now: Date = new Date()): TrainingInquiry {
+  static submit(draft: TrainingInquiryDraft, now: Date): TrainingInquiry {
     const name = draft.name.trim();
     const email = draft.email.trim().toLowerCase();
     const organization = draft.organization?.trim() || null;
     const message = draft.message.trim();
+
+    if (
+      CONTROL_CHARACTERS.test(name) ||
+      CONTROL_CHARACTERS.test(organization ?? "") ||
+      CONTROL_CHARACTERS_EXCEPT_WHITESPACE.test(message)
+    ) {
+      throw new InvalidTrainingInquiryError("A field contains control characters");
+    }
 
     if (name.length === 0 || name.length > INQUIRY_LIMITS.nameMaxLength) {
       throw new InvalidTrainingInquiryError("Name is missing or too long");
@@ -127,10 +149,6 @@ export default class TrainingInquiry {
 
   static fromState(state: TrainingInquiryState): TrainingInquiry {
     return new TrainingInquiry({ ...state });
-  }
-
-  markNotified(now: Date = new Date()): void {
-    this.state.notifiedAt = now;
   }
 
   get id(): string {
