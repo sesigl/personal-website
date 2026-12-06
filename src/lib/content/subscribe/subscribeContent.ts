@@ -67,7 +67,7 @@ export const subscribeContent: Record<Locale, SubscribeContent> = {
 			title: "Was du bekommst",
 			items: [
 				"Big Tech von innen.",
-				"Umsetzbare Tipps für Engineering Manager, Softwareentwickler und alle, die in Tech arbeiten.",
+				"Umsetzbare Tipps für Engineering Manager, Softwareentwicklerinnen und -entwickler und alle, die in Tech arbeiten.",
 				"Ein Gespür für den Tech-Markt und Neuigkeiten, die man kennen sollte.",
 				"Eine unabhängige Sichtweise.",
 			],

@@ -109,7 +109,7 @@ export const homeContent: Record<Locale, HomeContent> = {
 			items: [
 				{
 					title: "Skill Match",
-					description: "Finde und buche Experten, Coaches und Trainer basierend auf Skills.",
+					description: "Finde und buche Expertinnen und Experten, Coaches sowie Trainerinnen und Trainer nach ihren Skills.",
 					logo: "/images/logos/skillmatch.svg",
 					href: "https://skillmatch.de/",
 				},

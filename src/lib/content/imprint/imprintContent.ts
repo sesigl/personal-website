@@ -16,7 +16,7 @@ export const imprintContent: Record<Locale, ImprintContent> = {
 			description:
 				"Imprint of sebastiansigl.com: information pursuant to § 5 of the German Digital Services Act (DDG).",
 		},
-		kicker: "Legal · Last updated 6 December 2026",
+		kicker: "Legal · Last updated December 6, 2026",
 		title: "Imprint",
 		intro: "Information pursuant to § 5 of the German Digital Services Act (Digitale-Dienste-Gesetz, DDG). Responsible for the website sebastiansigl.com:",
 		country: "Germany",

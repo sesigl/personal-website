@@ -278,6 +278,15 @@ select.ss-input {
 	align-items: center;
 	gap: 12px 20px;
 }
+.ss-subscribe__privacy {
+	margin: 8px 0 0;
+	font-size: var(--fs-xs);
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+.ss-subscribe__form[hidden] + .ss-subscribe__privacy {
+	display: none;
+}
 .ss-inquiry__privacy {
 	flex: 1 1 240px;
 	margin: 0;

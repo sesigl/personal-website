@@ -40,7 +40,7 @@ const en: AboutContent = {
 	},
 	kicker: "About",
 	heading: { before: "Hi. I'm Sebastian", highlight: "@sesigl", after: "Sigl." },
-	lede: "Staff Engineer at Adevinta, working on search and relevance for Kleinanzeigen, Germany's largest marketplace. 18+ years building high-load systems, data products and platforms.",
+	lede: "Staff Engineer at Adevinta, working on search and relevance for Kleinanzeigen, Germany's largest classifieds marketplace. 18+ years building high-load systems, data products and platforms.",
 	imageAlt: "Sebastian Sigl speaking on stage",
 	bio: {
 		title: "Short Bio",
@@ -52,7 +52,7 @@ const en: AboutContent = {
 	career: {
 		title: "Career",
 		paragraphsHtml: [
-			`At Adevinta, I work on search for ${linkEn("https://www.kleinanzeigen.de/", "Kleinanzeigen")}, Germany's largest marketplace. My focus is search relevance. I lead the migration from Elasticsearch to Vespa together with multiple teams, from relevance and architecture through to production.`,
+			`At Adevinta, I work on search for ${linkEn("https://www.kleinanzeigen.de/", "Kleinanzeigen")}, Germany's largest classifieds marketplace. My focus is search relevance. I lead the migration from Elasticsearch to Vespa together with multiple teams, from relevance and architecture through to production.`,
 			"I joined Core Ad Search in May 2026. Before that, I led multiple teams in advertising and built a greenfield retail media system for first-party ads. In both roles, I also work on making AI a practical part of how our engineers build software.",
 			`Kleinanzeigen is part of ${linkEn("https://www.adevinta.com", "Adevinta")}, a group of classifieds marketplaces across Europe.`,
 			`I believe anyone with a passion for technology can learn to code. That is why I create ${linkEn("https://x.com/sesigl", "content")}: I write, give talks, and mentor engineers earlier in their careers. It also keeps me sharp and connected to the wider engineering community.`,
@@ -70,7 +70,7 @@ const en: AboutContent = {
 				logo: "/images/logos/kleinanzeigen.png",
 				logoFill: true,
 				description:
-					"I work on Kleinanzeigen Search, the search behind Germany's largest marketplace. My focus is search relevance. I lead the migration from Elasticsearch to Vespa, from relevance and architecture through to production. I also drive AI-assisted development: I build the tooling and run the training that help our engineers ship faster.",
+					"I work on Kleinanzeigen Search, the search behind Germany's largest classifieds marketplace. My focus is search relevance. I lead the migration from Elasticsearch to Vespa, from relevance and architecture through to production. I also drive AI-assisted development: I build the tooling and run the training that help our engineers ship faster.",
 			},
 			{
 				start: "Dec 2022",
@@ -135,22 +135,22 @@ const de: AboutContent = {
 	},
 	kicker: "Über mich",
 	heading: { before: "Hi. Ich bin Sebastian", highlight: "@sesigl", after: "Sigl." },
-	lede: "Staff Engineer bei Adevinta. Ich arbeite an Suche und Relevanz für Kleinanzeigen, Deutschlands größten Online-Marktplatz. Über 18 Jahre Erfahrung mit Hochlastsystemen, Datenprodukten und Plattformen.",
+	lede: "Staff Engineer bei Adevinta. Ich arbeite an Suche und Relevanz für Kleinanzeigen, Deutschlands größtes Kleinanzeigenportal. Über 18 Jahre Erfahrung mit Hochlastsystemen, Datenprodukten und Plattformen.",
 	imageAlt: "Sebastian Sigl bei einem Vortrag auf der Bühne",
 	bio: {
 		title: "Kurzbiografie",
 		paragraphs: [
-			"Ich bin Softwareentwickler mit über 18 Jahren Erfahrung. Ich mag Probleme, bei denen Skalierung zählt: Suchplattformen, serverseitige Hochlastsysteme und daten- und ML-getriebene Produkte. Ich arbeite gern nah an der Infrastruktur, mit Containern und Cloud-nativen Technologien. In letzter Zeit beschäftigt mich vor allem, wie KI die Art verändert, wie wir Software bauen.",
-			"Ich schreibe und spreche über Suche, Platform Engineering und KI-gestützte Entwicklung. Diese Website sammelt, was ich baue und was ich dabei lerne.",
+			"Ich bin Softwareentwickler mit über 18 Jahren Erfahrung. Ich mag Probleme, bei denen Skalierung zählt: Suchplattformen, serverseitige Hochlastsysteme und daten- und ML-getriebene Produkte. Ich arbeite gern nah an der Infrastruktur, mit Containern und Cloud-nativen Technologien. In letzter Zeit beschäftigt mich vor allem, wie KI verändert, wie wir Software entwickeln.",
+			"Ich schreibe und spreche über Suche, Platform Engineering und KI-gestützte Entwicklung. Auf dieser Website sammle ich, was ich baue und was ich dabei lerne.",
 		],
 	},
 	career: {
 		title: "Werdegang",
 		paragraphsHtml: [
-			`Bei Adevinta arbeite ich an der Suche von ${linkDe("https://www.kleinanzeigen.de/", "Kleinanzeigen")}, Deutschlands größtem Online-Marktplatz. Mein Schwerpunkt ist die Suchrelevanz. Ich leite die Migration von Elasticsearch zu Vespa gemeinsam mit mehreren Teams, von Relevanz und Architektur bis in die Produktion.`,
+			`Bei Adevinta arbeite ich an der Suche von ${linkDe("https://www.kleinanzeigen.de/", "Kleinanzeigen")}, Deutschlands größtem Kleinanzeigenportal. Mein Schwerpunkt ist die Suchrelevanz. Ich leite die Migration von Elasticsearch zu Vespa gemeinsam mit mehreren Teams, von Relevanz und Architektur bis in die Produktion.`,
 			"Im Mai 2026 bin ich zu Core Ad Search gewechselt. Davor habe ich mehrere Teams im Bereich Advertising geführt und ein neues Retail-Media-System für First-Party-Anzeigen aufgebaut. In beiden Rollen arbeite ich auch daran, KI zu einem praktischen Teil der täglichen Arbeit unserer Entwicklerinnen und Entwickler zu machen.",
 			`Kleinanzeigen gehört zu ${linkDe("https://www.adevinta.com", "Adevinta")}, einer Gruppe von Kleinanzeigen-Marktplätzen in ganz Europa.`,
-			`Ich bin überzeugt, dass jeder mit Begeisterung für Technologie programmieren lernen kann. Deshalb erstelle ich ${linkDe("https://x.com/sesigl", "Inhalte")}: Ich schreibe, halte Vorträge und begleite Entwicklerinnen und Entwickler am Anfang ihrer Laufbahn als Mentor. Das hält mich außerdem fit und in Kontakt mit der Engineering-Community.`,
+			`Ich bin überzeugt, dass alle, die sich für Technologie begeistern, programmieren lernen können. Deshalb erstelle ich ${linkDe("https://x.com/sesigl", "Inhalte")}: Ich schreibe, halte Vorträge und begleite Entwicklerinnen und Entwickler am Anfang ihrer Laufbahn als Mentor. Das hält mich außerdem fit und in Kontakt mit der Engineering-Community.`,
 		],
 	},
 	experience: {
@@ -165,7 +165,7 @@ const de: AboutContent = {
 				logo: "/images/logos/kleinanzeigen.png",
 				logoFill: true,
 				description:
-					"Ich arbeite an der Kleinanzeigen-Suche, der Suche hinter Deutschlands größtem Online-Marktplatz. Mein Schwerpunkt ist die Suchrelevanz. Ich leite die Migration von Elasticsearch zu Vespa, von Relevanz und Architektur bis in die Produktion. Außerdem treibe ich die KI-gestützte Entwicklung voran: Ich baue die Werkzeuge und gebe die Schulungen, mit denen unsere Entwicklerinnen und Entwickler schneller liefern.",
+					"Ich arbeite an der Kleinanzeigen-Suche, der Suche hinter Deutschlands größtem Kleinanzeigenportal. Mein Schwerpunkt ist die Suchrelevanz. Ich leite die Migration von Elasticsearch zu Vespa, von Relevanz und Architektur bis in die Produktion. Außerdem treibe ich die KI-gestützte Entwicklung voran: Ich baue die Tools und gebe die Schulungen, mit denen unsere Entwicklerinnen und Entwickler schneller liefern.",
 			},
 			{
 				start: "Dez. 2022",
@@ -183,11 +183,11 @@ const de: AboutContent = {
 				org: "eBay",
 				logo: "/images/logos/ebay.png",
 				description:
-					"Zuerst als Senior Full-Stack Engineer, später als Tech Lead für Advertising. Ich habe die Aufteilung eines Java-Monolithen in Microservices mit Domain-Driven Design geleitet und die Konfigurationsplattform für Werbung aufgebaut, für First-Party-Inhalte und Third-Party-Anzeigen. Sie lieferte Konfigurationen bei 50.000 Anfragen pro Sekunde aus, auf Cassandra und Google Spanner mit einem React-Frontend, und trug zu einem Wachstum der Werbeumsätze von über 10 % pro Jahr bei. Außerdem habe ich das Team um Backend- und Frontend-Entwickler erweitert.",
+					"Zuerst als Senior Full-Stack Engineer, später als Tech Lead für Advertising. Ich habe die Aufteilung eines Java-Monolithen in Microservices mit Domain-Driven Design geleitet und die Konfigurationsplattform für Werbung aufgebaut, für First-Party-Inhalte und Third-Party-Anzeigen. Sie lieferte Konfigurationen bei 50.000 Anfragen pro Sekunde aus, auf Cassandra und Google Spanner mit einem React-Frontend, und trug zu einem Wachstum der Werbeumsätze von über 10 % pro Jahr bei. Außerdem habe ich das Team um Entwicklerinnen und Entwickler für Backend und Frontend erweitert.",
 			},
 			{
 				start: "Okt. 2016",
-				end: "Sep. 2018",
+				end: "Sept. 2018",
 				role: "Senior Full-Stack Engineer",
 				org: "MisterSpex",
 				logo: "/images/logos/mister-spex.png",
@@ -196,7 +196,7 @@ const de: AboutContent = {
 			},
 			{
 				start: "Okt. 2014",
-				end: "Sep. 2016",
+				end: "Sept. 2016",
 				role: "Full-Stack Software Engineer",
 				org: "Sopra Steria",
 				logo: "/images/logos/sopra-steria.png",
@@ -205,7 +205,7 @@ const de: AboutContent = {
 			},
 			{
 				start: "Okt. 2005",
-				end: "Sep. 2014",
+				end: "Sept. 2014",
 				role: "Abitur, Informatik-Master & Freelancer",
 				org: "Selbstständig",
 				logo: "/images/logos/freelance.png",

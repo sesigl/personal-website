@@ -49,6 +49,7 @@ const en = {
 		placeholder: "Your email…",
 		submit: "Subscribe",
 		submitting: "Subscribing…",
+		privacy: { before: "I use your address only for the newsletter. See the", link: "privacy policy", after: "." },
 		status: {
 			success: {
 				title: "Thanks for subscribing.",
@@ -148,6 +149,11 @@ const de: UiCopy = {
 		placeholder: "Deine E-Mail…",
 		submit: "Abonnieren",
 		submitting: "Wird abonniert…",
+		privacy: {
+			before: "Ich verwende deine Adresse nur für den Newsletter. Mehr dazu in der",
+			link: "Datenschutzerklärung",
+			after: ".",
+		},
 		status: {
 			success: {
 				title: "Danke für dein Abo.",

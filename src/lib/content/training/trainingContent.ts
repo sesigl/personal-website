@@ -80,7 +80,7 @@ const en: TrainingContent = {
 		before: "AI training, workshops and coaching for",
 		highlight: "teams, companies and individuals",
 		after: ".",
-		lede: "I teach you how to get real work done with today's AI: personal agents, current models, coding harnesses and the team practices around them. You practice hands-on with your own tasks, so what you learn keeps working after the session ends.",
+		lede: "I teach you how to get real work done with today's AI: personal agents, current models, coding agents and the team practices around them. You practice hands-on with your own tasks, so what you learn keeps working after the session ends.",
 		cta: "Send an inquiry",
 	},
 	audiences: {
@@ -89,7 +89,7 @@ const en: TrainingContent = {
 			{
 				kicker: "Individuals",
 				title: "You want AI to take work off your plate",
-				text: "You have tried ChatGPT or Grok and you sense there is more in it. In 1:1 AI coaching you set up a personal agent that knows your context, with my guidance, and you build the habits that save you time every week, at work and in your private life.",
+				text: "You have tried ChatGPT or Grok and you sense there is more in it. In 1:1 AI coaching you set up, with my guidance, a personal agent that knows your context. You also build the habits that save you time every week, at work and in your private life.",
 			},
 			{
 				kicker: "Companies and teams",
@@ -124,22 +124,22 @@ const en: TrainingContent = {
 			},
 			{
 				title: "Evaluation, search and retrieval",
-				text: "When you build AI into your product, you need to know if it works. I teach evaluation with judged test sets and LLM-as-a-judge, and how search relevance and retrieval decide the quality of a RAG system.",
+				text: "When you build AI into your product, you need to know if it works. You learn to evaluate with judged test sets and LLM-as-a-judge, and you learn how search relevance and retrieval decide the quality of a RAG system.",
 			},
 			{
 				title: "AI literacy for leadership",
-				text: "How models work, what they can and cannot do today, what they cost, and how to pick the first use cases. Your leadership team leaves with a shared language and a realistic picture, which is the base for every adoption decision.",
+				text: "How models work, what they can and cannot do today, what they cost, and how to pick the first use cases. Your leadership team leaves with a shared language and a realistic picture, which is the basis for every adoption decision.",
 			},
 		],
 	},
 	formats: {
-		title: "How can we work together?",
+		title: "Which formats are there?",
 		items: [
 			{
 				id: "individual-coaching",
 				title: "1:1 coaching",
 				audience: "Individuals",
-				text: "Remote sessions of 60 to 90 minutes on your own tasks. You set up your tools with my guidance, practice between the sessions, and we review what worked. The content comes from the topics above, for example personal agents, routines or agentic coding. Suited for professionals, founders and engineers who want to learn with personal guidance.",
+				text: "Remote sessions of 60 to 90 minutes on your own tasks. You set up your tools with my guidance, practice between the sessions, and we review what worked. The content comes from the topics above, for example personal agents, routines or agentic coding. For professionals, founders and engineers who want to learn with personal guidance.",
 			},
 			{
 				id: "team-workshop",
@@ -157,7 +157,7 @@ const en: TrainingContent = {
 				id: "adoption-coaching",
 				title: "AI adoption coaching for leadership",
 				audience: "Companies",
-				text: "I teach your leadership team how AI works and the methods for planning a successful adoption: choosing the first use cases, setting expectations, bringing people along and measuring the effect. You apply them to your company and make the decisions yourselves.",
+				text: "I teach your leadership team how AI works and how to plan the adoption: choosing the first use cases, setting expectations, bringing people along and measuring the effect. You apply these methods to your company and make the decisions yourselves.",
 			},
 			{
 				id: "talk",
@@ -167,7 +167,7 @@ const en: TrainingContent = {
 			},
 		],
 		cta: {
-			text: "Not sure which format fits? We find out in a free intro call.",
+			text: "Not sure which format fits? We'll find out in a free intro call.",
 			link: "Send an inquiry",
 		},
 	},
@@ -199,7 +199,7 @@ const en: TrainingContent = {
 			},
 			{
 				question: "Which tools and models do you work with?",
-				answer: "I work with the current models from Anthropic, OpenAI, Google and xAI, with open models, and with the common coding harnesses. In a company we use the tools you already have approved, so nothing we practice breaks your rules.",
+				answer: "I work with the current models from Anthropic, OpenAI, Google and xAI, with open models, and with the common coding harnesses. In a company we use the tools you have already approved, so nothing we practice breaks your rules.",
 			},
 			{
 				question: "Is it remote or on-site, and in which language?",
@@ -215,7 +215,7 @@ const en: TrainingContent = {
 			},
 			{
 				question: "Does training help with AI literacy under the EU AI Act?",
-				answer: "Article 4 of the EU AI Act is about AI literacy: people who work with AI systems should know enough about them. Hands-on training is a practical way to build that literacy. The rules around the AI Act are still changing, and I am not a lawyer, so please check your legal questions with one.",
+				answer: "Article 4 of the EU AI Act is about AI literacy: companies should make sure that the people who work with AI systems know enough about them. Hands-on training is a practical way to build that literacy. The rules around the AI Act are still changing, and I am not a lawyer, so please check your legal questions with one.",
 			},
 		],
 	},
@@ -243,7 +243,7 @@ const en: TrainingContent = {
 				"not-sure": "Not sure yet",
 			},
 			message: "What do you want to learn?",
-			messagePlaceholder: "Where do you stand today, and what should be different after the training?",
+			messagePlaceholder: "Where are you with AI today, and what should be different after the training?",
 			messageHint: "A few sentences are enough.",
 			submit: "Send inquiry",
 			submitting: "Sending…",
@@ -276,11 +276,11 @@ const en: TrainingContent = {
 	aside: {
 		kicker: "Free intro call",
 		title: "Not sure what fits?",
-		text: "Tell me where you stand today. We find the right format in a short call.",
+		text: "Tell me where you are with AI today. We'll find the right format in a short call.",
 		cta: "Send an inquiry",
 		facts: [
 			{ label: "Formats", value: "1:1 coaching, workshops, programs, talks" },
-			{ label: "Where", value: "Remote, on-site in DACH" },
+			{ label: "Where", value: "Remote, or on-site in Germany, Austria and Switzerland" },
 			{ label: "Languages", value: "German, English" },
 		],
 	},
@@ -300,7 +300,7 @@ const de: TrainingContent = {
 		before: "KI-Schulungen, Workshops und Coaching für",
 		highlight: "Teams, Unternehmen und Einzelpersonen",
 		after: ".",
-		lede: "Ich bringe dir bei, wie du mit heutiger KI echte Arbeit erledigst: mit persönlichen Agenten, aktuellen Spitzenmodellen, Coding-Harnesses und den passenden Team-Praktiken. Du übst praktisch an deinen eigenen Aufgaben, damit das Gelernte auch nach dem Termin weiter funktioniert.",
+		lede: "Ich bringe dir bei, wie du mit der KI von heute deine Arbeit erledigst: mit persönlichen Agenten, aktuellen Modellen, Coding-Agenten und den passenden Team-Praktiken. Du übst an deinen eigenen Aufgaben. So kannst du das Gelernte auch nach dem Termin anwenden.",
 		cta: "Anfrage senden",
 	},
 	audiences: {
@@ -327,7 +327,7 @@ const de: TrainingContent = {
 				text: "Richte einen persönlichen Agenten wie Hermes Agent, Grok, Claude oder ChatGPT so ein, dass er deinen Kontext kennt, sich das Wichtige merkt und wiederkehrende Arbeit übernimmt: Recherche, Planung, Texte und dein Postfach. Du lernst auch, wo ein Mensch die Kontrolle behalten muss.",
 			},
 			{
-				title: "AI Engineering mit aktuellen Spitzenmodellen",
+				title: "AI Engineering mit State-of-the-Art-Modellen",
 				text: "Arbeite mit Coding-Agenten und Harnesses wie Claude Code, Codex und Cursor so, wie erfahrene Teams es tun: erst planen, dem Agenten den richtigen Kontext geben, Tests und Typen als Leitplanken nutzen und das Ergebnis prüfen.",
 			},
 			{
@@ -344,7 +344,7 @@ const de: TrainingContent = {
 			},
 			{
 				title: "Evaluation, Suche und Retrieval",
-				text: "Wer KI in sein Produkt einbaut, muss wissen, ob sie funktioniert. Ich vermittle Evaluation mit bewerteten Testsets und LLM-as-a-Judge, und wie Suchrelevanz und Retrieval die Qualität eines RAG-Systems bestimmen.",
+				text: "Wer KI in sein Produkt einbaut, muss wissen, ob sie funktioniert. Du lernst, mit bewerteten Testsets und LLM-as-a-Judge zu evaluieren, und du lernst, wie Suchrelevanz und Retrieval die Qualität eines RAG-Systems bestimmen.",
 			},
 			{
 				title: "KI-Kompetenz für Führungskräfte",
@@ -353,7 +353,7 @@ const de: TrainingContent = {
 		],
 	},
 	formats: {
-		title: "Wie können wir zusammenarbeiten?",
+		title: "Welche Formate gibt es?",
 		items: [
 			{
 				id: "individual-coaching",
@@ -371,13 +371,13 @@ const de: TrainingContent = {
 				id: "team-program",
 				title: "Mehrwöchiges Team-Programm",
 				audience: "Teams",
-				text: "Wöchentliche Termine über mehrere Wochen, mit Praxis dazwischen. Neue Gewohnheiten brauchen Wiederholung. Deshalb lernt euer Team eine Arbeitsweise nach der anderen, wir sehen uns gemeinsam echte Pull Requests an, und ich passe die Inhalte an das an, womit sich das Team schwertut.",
+				text: "Wöchentliche Termine über mehrere Wochen, mit Übungsphasen dazwischen. Neue Gewohnheiten brauchen Wiederholung. Deshalb lernt euer Team eine Arbeitsweise nach der anderen, wir sehen uns gemeinsam echte Pull Requests an, und ich passe die Inhalte an das an, womit sich das Team schwertut.",
 			},
 			{
 				id: "adoption-coaching",
 				title: "Coaching zur KI-Einführung für Führungskräfte",
 				audience: "Unternehmen",
-				text: "Ich vermittle eurem Führungsteam, wie KI funktioniert, und die Methoden, mit denen ihr eine erfolgreiche Einführung plant: die ersten Anwendungsfälle auswählen, Erwartungen klären, die Menschen mitnehmen und die Wirkung messen. Ihr wendet sie auf euer Unternehmen an und trefft die Entscheidungen selbst.",
+				text: "Euer Führungsteam lernt, wie KI funktioniert und mit welchen Methoden ihr die Einführung plant: die ersten Anwendungsfälle auswählen, Erwartungen klären, die Menschen mitnehmen und die Wirkung messen. Ihr wendet die Methoden auf euer Unternehmen an und trefft die Entscheidungen selbst.",
 			},
 			{
 				id: "talk",
@@ -406,7 +406,7 @@ const de: TrainingContent = {
 			"Ich habe KI-Workshops für rund 30 Entwicklerinnen und Entwickler mitgeleitet, und das Format wurde später auf die gesamte Engineering-Organisation ausgeweitet. Ich unterrichte, was sich dort und in meiner täglichen Arbeit bewährt hat.",
 			"Training und Coaching biete ich als freiberuflicher Trainer an. Meine Arbeit ist das Unterrichten: Was dabei entsteht, erarbeitet ihr selbst, und es gehört euch. Ich verkaufe keine Tools oder Lizenzen. Was ich unterrichte, ist deshalb herstellerunabhängig.",
 		],
-		writingIntro: "Ich schreibe auch über diese Themen (auf Englisch). Ein paar Einstiege:",
+		writingIntro: "Ich schreibe auch über diese Themen (auf Englisch). Ein paar Artikel zum Einstieg:",
 		talksLink: "Meine Vorträge ansehen",
 		aboutLink: "Mehr über mich",
 	},
@@ -415,7 +415,7 @@ const de: TrainingContent = {
 		items: [
 			{
 				question: "Muss ich programmieren können?",
-				answer: "Nein. Für persönliche Agenten, Routinen und KI-Kompetenz brauchst du keinen Programmierhintergrund. Die Themen rund um AI Engineering richten sich an Softwareentwicklerinnen und -entwickler und an technische Führungskräfte.",
+				answer: "Nein. Für persönliche Agenten, Routinen und KI-Kompetenz brauchst du keine Programmierkenntnisse. Die Themen rund um AI Engineering richten sich an Softwareentwicklerinnen und -entwickler und an technische Führungskräfte.",
 			},
 			{
 				question: "Mit welchen Tools und Modellen arbeitest du?",
@@ -435,7 +435,7 @@ const de: TrainingContent = {
 			},
 			{
 				question: "Hilft eine KI-Schulung bei der KI-Kompetenz nach der KI-Verordnung?",
-				answer: "In Artikel 4 der KI-Verordnung (EU AI Act) geht es um KI-Kompetenz: Wer mit KI-Systemen arbeitet, soll genug über sie wissen. Eine praxisnahe KI-Schulung ist ein guter Weg, diese Kompetenz aufzubauen. Die Regeln rund um die KI-Verordnung ändern sich noch, und ich bin kein Jurist. Rechtliche Fragen klärst du bitte mit einer Anwältin oder einem Anwalt.",
+				answer: "In Artikel 4 der KI-Verordnung (EU AI Act) geht es um KI-Kompetenz: Unternehmen sollen dafür sorgen, dass alle, die bei ihnen mit KI-Systemen arbeiten, genug darüber wissen. Eine praxisnahe KI-Schulung ist ein guter Weg, diese Kompetenz aufzubauen. Die Regeln rund um die KI-Verordnung ändern sich noch, und ich bin kein Jurist. Rechtliche Fragen klärst du bitte mit einer Anwältin oder einem Anwalt.",
 			},
 		],
 	},

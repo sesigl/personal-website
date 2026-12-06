@@ -1,4 +1,6 @@
 ---
+import { toLocale } from "../i18n/locales";
+import { localizedPath } from "../i18n/routes";
 import { useTranslations } from "../i18n/ui";
 
 interface Props {
@@ -10,7 +12,8 @@ interface Props {
 	class?: string;
 }
 
-const t = useTranslations(Astro.currentLocale).newsletterForm;
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale).newsletterForm;
 
 const {
 	id,
@@ -56,6 +59,9 @@ const buttonCls = inline ? 'ss-btn ss-btn--primary' : 'ss-btn ss-btn--primary ss
 			{buttonLabel}
 		</button>
 	</form>
+	<p class="ss-subscribe__privacy">
+		{t.privacy.before}{" "}<a href={localizedPath("privacy", locale)}>{t.privacy.link}</a>{t.privacy.after}
+	</p>
 	<div
 		class="ss-subscribe-note js-newsletter-status"
 		role="status"
