@@ -20,6 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Database
 - `npx drizzle-kit generate` - Generate migrations
 - `npx drizzle-kit migrate` - Run migrations
+- Production: the deployment workflow (`.github/workflows/production.yml`) runs the migrations on every push to `main`, before it deploys. Keep migrations backward compatible, because the old code runs until the deployment is live.
 - Database schema is in `src/lib/infrastructure/db/schema.ts`
 - Uses Neon Database (serverless Postgres) via Drizzle ORM
 

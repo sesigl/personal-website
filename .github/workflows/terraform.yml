@@ -13,7 +13,12 @@ on:
 jobs:
     terraform:
         name: "Terraform"
-        permissions: write-all
+        # A pull request from a fork gets no secrets, so the plan cannot run for it.
+        # Skip it instead of running code from a fork in this workflow.
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        permissions:
+            contents: read
+            pull-requests: write
         runs-on: ubuntu-latest
         defaults:
             run:

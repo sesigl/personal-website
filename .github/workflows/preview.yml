@@ -2,22 +2,32 @@ name: Vercel Preview Deployment
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 on:
   workflow_dispatch:
 
+  # Only pushes to this repository start a preview. A pull request from a fork
+  # does not, so code from a fork never runs with the deployment secrets.
   push:
     branches-ignore:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   Deploy-Preview:
-    if: github.actor!= 'dependabot-preview[bot]'
+    # Dependabot runs get no secrets, so a deployment cannot work for them.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -29,25 +39,33 @@ jobs:
       - name: Run Tests
         run: npm run test:ci
       - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
       - name: Build Project Artifacts
-        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
-#      - name: Migrate Database
-#        run: npm run db:migrate
-#        env:
-#          DB_URL: ${{ secrets.DB_URL_DEV }}
+        run: vercel build --token="$VERCEL_TOKEN"
       - name: Deploy Project Artifacts to Vercel
-        run: vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }}
-      - name: vercel-preview-url
-        uses: zentered/vercel-preview-url@v1.1.9
-        id: vercel_preview_url
+        id: deploy
+        # The Vercel CLI prints the URL of the deployment to stdout.
+        run: echo "url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+      - name: Comment the preview URL on the pull request
+        uses: actions/github-script@v7
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
         with:
-          vercel_project_id: ${{ secrets.VERCEL_PROJECT_ID }}
-      - uses: mshick/add-pr-comment@v2
-        with:
-          message: |
-            **Preview ready:**
-            
-            [${{ steps.vercel_preview_url.outputs.preview_url }}](https://${{ steps.vercel_preview_url.outputs.preview_url }})
+          script: |
+            const marker = "<!-- vercel-preview -->";
+            const body = `${marker}\n**Preview ready:**\n\n${process.env.PREVIEW_URL}`;
+            const { owner, repo } = context.repo;
+            const branch = context.ref.replace("refs/heads/", "");
+
+            const { data: pulls } = await github.rest.pulls.list({ owner, repo, state: "open", head: `${owner}:${branch}` });
+
+            for (const pull of pulls) {
+              const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number: pull.number, per_page: 100 });
+              const existing = comments.find((comment) => comment.body?.startsWith(marker));
+
+              if (existing) {
+                await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number: pull.number, body });
+              }
+            }

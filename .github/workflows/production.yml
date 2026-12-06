@@ -2,33 +2,53 @@ name: Vercel Production Deployment
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 on:
   push:
     branches:
       - main
+
+# The job only reads the repository. It never needs to write to it.
+permissions:
+  contents: read
+
+# One production deployment at a time, so two migrations never run side by side.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
 jobs:
   Deploy-Production:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
-      - name: npm Install
-        run: npm install
+      - name: npm ci
+        run: npm ci
       - name: Run Tests
         run: npm run test:ci
       - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
       - name: Build Project Artifacts
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-#      - name: Migrate Database
-#        run: npm run db:migrate
-#        env:
-#          DB_URL: ${{ secrets.DB_URL_PROD }}
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+      # Runs before the deployment, so new code never meets an old database.
+      # Migrations must stay backward compatible: the old code keeps running until the deployment is live.
+      - name: Migrate Database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_PROD }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            # No secret in GitHub: use the connection string that Vercel holds for production.
+            export DOTENV_CONFIG_PATH=.vercel/.env.production.local
+          fi
+          npx drizzle-kit migrate
       - name: Deploy Project Artifacts to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
