@@ -30,7 +30,7 @@ const TILT = 0.2;
 const VIEW_DISTANCE = 4.2;
 /** Time between two neurons that fire on their own, in ms. */
 const IDLE_FIRE_MS = 280;
-/** The same near the pointer. */
+/** The same near the pointer. A little slower in the light theme, where signals stand out more. */
 const POINTER_FIRE_MS = 120;
 const POINTER_REACH = 170;
 /** After it fired, a neuron rests for this long. This stops signals from running in circles. */
@@ -173,7 +173,7 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
             fire(Math.floor(Math.random() * brain.nodes.length), 1, -1, now);
         }
 
-        if (pointerTimer > POINTER_FIRE_MS) {
+        if (pointerTimer > (palette.dark ? POINTER_FIRE_MS : POINTER_FIRE_MS * 1.35)) {
             pointerTimer = 0;
 
             const near = excite.flatMap((value, index) => (value > 0.25 ? [index] : []));
@@ -202,7 +202,7 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
     function render(now: number, moving: boolean) {
         const elapsed = moving ? Math.min(now - lastFrameAt, 64) : 0;
         const intro = moving ? Math.min((now - startedAt) / INTRO_MS, 1) : 1;
-        const yaw = -0.5 + (moving ? 0.42 * Math.sin((now / SWAY_MS) * Math.PI * 2) : 0);
+        const yaw = -0.5 + (moving ? 0.34 * Math.sin((now / SWAY_MS) * Math.PI * 2) : 0);
         lastFrameAt = now;
 
         pointerStrength += ((pointer ? 1 : 0) - pointerStrength) * Math.min(elapsed / 260, 1);
