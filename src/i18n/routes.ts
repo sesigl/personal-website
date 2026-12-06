@@ -42,11 +42,6 @@ export function categoryPath(category: string, locale: Locale): string {
 	return categoryPaths(category)[locale];
 }
 
-/** Search for one category, as used by the tags of an article. */
-export function categorySearchPath(category: string, locale: Locale): string {
-	return `${ROUTES.search[locale]}?q=${encodeURIComponent(category)}&categoryOnly`;
-}
-
 /** Articles exist in English only, so their path is the same in every locale. */
 export function articlePath(slug: string): string {
 	return `/blog/${slug}`;

@@ -296,7 +296,7 @@ const de: TrainingContent = {
 		serviceType: "KI-Schulungen, Workshops und Coaching",
 	},
 	hero: {
-		kicker: "Training · Workshops · Coaching",
+		kicker: "KI-Training · Workshops · Coaching",
 		before: "KI-Schulungen, Workshops und Coaching für",
 		highlight: "Teams, Unternehmen und Einzelpersonen",
 		after: ".",

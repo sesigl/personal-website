@@ -31,7 +31,7 @@ export const homeContent: Record<Locale, HomeContent> = {
 			category: {
 				title: (name) => `${name} articles`,
 				description: (name) =>
-					`Articles in the topic ${name} by Sebastian Sigl, Staff Engineer: notes on building software, systems and teams.`,
+					`${name} articles by Sebastian Sigl, Staff Engineer: notes on building software, systems and teams.`,
 			},
 		},
 		hero: {

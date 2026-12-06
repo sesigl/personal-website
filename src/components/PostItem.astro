@@ -1,7 +1,7 @@
 ---
 import Tag from './Tag.astro';
 import { toLocale } from '../i18n/locales';
-import { categorySearchPath } from '../i18n/routes';
+import { categoryPath } from '../i18n/routes';
 import { useTranslations } from '../i18n/ui';
 
 const locale = toLocale(Astro.currentLocale);
@@ -71,7 +71,7 @@ const cls = ['ss-post', index == null && 'ss-post--no-index'].filter(Boolean).jo
 		{description ? <p class="ss-post__desc" lang={articleLang}>{description}</p> : null}
 		{showTags && (category || formats.length) ? (
 			<div class="ss-post__tags">
-				{category ? <Tag href={categorySearchPath(category, locale)}>{category}</Tag> : null}
+				{category ? <Tag href={categoryPath(category, locale)}>{category}</Tag> : null}
 				{formats.map((format) => <Tag variant="muted">{format}</Tag>)}
 			</div>
 		) : null}

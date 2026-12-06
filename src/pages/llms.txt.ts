@@ -41,6 +41,7 @@ export const GET: APIRoute = async () => {
 		`- [RSS feed](${BASE_URL}/rss.xml)`,
 		`- [Imprint](${url(localizedPath("imprint", "en"))})`,
 		`- [Privacy policy](${url(localizedPath("privacy", "en"))})`,
+		"- Contact by email: support@sebastiansigl.com",
 	];
 
 	return new Response(`${lines.join("\n")}\n`, {

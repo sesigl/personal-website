@@ -23,7 +23,6 @@ export function buildTrainingStructuredData(content: TrainingContent): Record<st
 				description: content.seo.description,
 				url: pageUrl,
 				provider: { "@id": PERSON_ID },
-				areaServed: ["Germany", "Austria", "Switzerland"].map((name) => ({ "@type": "Country", name })),
 				availableChannel: {
 					"@type": "ServiceChannel",
 					serviceUrl: `${pageUrl}#inquiry`,

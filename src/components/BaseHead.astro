@@ -42,6 +42,8 @@ const alternates = paths && !noindex
 	: [];
 
 const canonicalURL = canonicalLink ? canonicalLink : new URL(Astro.url.pathname, Astro.site);
+// "Do not index this page" and "this is the URL to index" contradict each other.
+const showCanonical = !noindex || Boolean(canonicalLink);
 
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/images/**/*.{jpeg,jpg,png,gif,webp}')
@@ -76,7 +78,7 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 
 <!-- Canonical URL -->
 {noindex ? <meta name="robots" content="noindex,follow" /> : null}
-<link rel="canonical" href={canonicalURL} />
+{showCanonical ? <link rel="canonical" href={canonicalURL} /> : null}
 {alternates.map((alternate) => (
 	<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
 ))}
@@ -89,7 +91,7 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
 <meta property="og:locale" content={OG_LOCALES[locale]} />
-{paths ? <meta property="og:locale:alternate" content={OG_LOCALES[otherLocale(locale)]} /> : null}
+{paths && !noindex ? <meta property="og:locale:alternate" content={OG_LOCALES[otherLocale(locale)]} /> : null}
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

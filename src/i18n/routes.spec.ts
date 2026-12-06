@@ -4,7 +4,6 @@ import {
   alternateLinks,
   categoryPath,
   categoryPaths,
-  categorySearchPath,
   localizedPath,
   routePaths,
   type RouteId,
@@ -38,11 +37,6 @@ describe('localized routes', () => {
     expect(categoryPaths('all')).toEqual(routePaths('home'));
     expect(categoryPath('tech', 'en')).toBe('/tech');
     expect(categoryPath('tech', 'de')).toBe('/de/tech');
-  });
-
-  it('should build the category search in the language of the page', () => {
-    expect(categorySearchPath('tech', 'en')).toBe('/search?q=tech&categoryOnly');
-    expect(categorySearchPath('tech', 'de')).toBe('/de/suche?q=tech&categoryOnly');
   });
 
   it('should list both languages and English as x-default in hreflang links', () => {
