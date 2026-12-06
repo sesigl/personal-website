@@ -1,12 +1,18 @@
 ---
 import Icon from './Icon.astro';
+import { toLocale } from '../i18n/locales';
+import { localizedPath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 
 interface Props {
 	href?: string;
 	label?: string;
 }
 
-const { href = '/', label = 'All articles' } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+const { href = localizedPath('home', locale), label = t.backToArticles } = Astro.props;
 ---
 
 <a class="ss-back" href={href}><Icon name="chevronLeft" size={12} />{label}</a>

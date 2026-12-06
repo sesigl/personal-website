@@ -1,0 +1,85 @@
+---
+import ExperienceTimeline from "../ExperienceTimeline.astro";
+import WidgetNewsletter from "../WidgetNewsletter.astro";
+import WidgetTraining from "../WidgetTraining.astro";
+import Layout from "../../layouts/Layout.astro";
+import { toLocale } from "../../i18n/locales";
+import { routePaths } from "../../i18n/routes";
+import { useTranslations } from "../../i18n/ui";
+import { aboutContent } from "../../lib/content/about/aboutContent";
+import { buildProfilePageStructuredData } from "../../lib/content/person/personStructuredData";
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const content = aboutContent[locale];
+---
+
+<Layout
+	active="about"
+	title={content.seo.title}
+	description={content.seo.description}
+	paths={routePaths("about")}
+	structuredData={buildProfilePageStructuredData(locale)}
+>
+	<div class="ss-page">
+		<div class="ss-page__col">
+			<div class="ss-stack-10">
+				<section class="ss-stack-6">
+					<div class="ss-kicker">{content.kicker}</div>
+					<h1 class="ss-display">
+						{content.heading.before}{" "}<span class="ss-hl">{content.heading.highlight}</span>{" "}{content.heading.after}
+					</h1>
+					<p class="ss-lede" style="max-width:60ch">{content.lede}</p>
+					<img
+						src="/images/about_v3.png"
+						alt={content.imageAlt}
+						style="width:100%;border-radius:4px;border:1px solid var(--border-default)"
+					/>
+				</section>
+
+				<section aria-labelledby="bio" class="ss-stack-4">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n">01</span>
+						<h2 id="bio" class="ss-section-title">{content.bio.title}</h2>
+					</div>
+					<div class="ss-muted ss-stack-4" style="max-width:68ch">
+						{content.bio.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+					</div>
+				</section>
+
+				<section aria-labelledby="career" class="ss-stack-4">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n">02</span>
+						<h2 id="career" class="ss-section-title">{content.career.title}</h2>
+					</div>
+					<div class="ss-muted ss-stack-4" style="max-width:68ch">
+						{content.career.paragraphsHtml.map((paragraph) => <p set:html={paragraph} />)}
+					</div>
+				</section>
+
+				<section aria-labelledby="exp">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n">03</span>
+						<h2 id="exp" class="ss-section-title">{content.experience.title}</h2>
+						<span class="ss-section-head__end">{content.experience.count(content.experience.items.length)}</span>
+					</div>
+					<ExperienceTimeline items={content.experience.items} />
+				</section>
+
+				<section aria-labelledby="connect" class="ss-stack-4">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n">04</span>
+						<h2 id="connect" class="ss-section-title">{content.connect.title}</h2>
+					</div>
+					<p class="ss-muted" style="max-width:68ch" set:html={content.connect.textHtml} />
+				</section>
+			</div>
+		</div>
+		<aside class="ss-page__aside" aria-label={t.sidebar}>
+			<div class="ss-page__sticky">
+				<WidgetTraining />
+				<WidgetNewsletter />
+			</div>
+		</aside>
+	</div>
+</Layout>

@@ -1,0 +1,17 @@
+---
+import { toLocale } from '../i18n/locales';
+import { localizedPath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale).trainingWidget;
+---
+
+<section class="ss-card" aria-labelledby="training-widget-title">
+	<div class="ss-widget">
+		<div class="ss-kicker">{t.kicker}</div>
+		<h2 id="training-widget-title" class="ss-widget__title">{t.title}</h2>
+		<p class="ss-widget__text">{t.text}</p>
+		<a class="ss-btn ss-btn--secondary ss-btn--sm ss-btn--block" href={localizedPath('training', locale)}>{t.cta}</a>
+	</div>
+</section>

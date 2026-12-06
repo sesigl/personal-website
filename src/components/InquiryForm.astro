@@ -1,0 +1,145 @@
+---
+import { INQUIRY_AUDIENCES, INQUIRY_FORMATS, INQUIRY_LIMITS } from "../lib/domain/inquiry/TrainingInquiry";
+import { localizedPath } from "../i18n/routes";
+import type { InquiryFormCopy } from "../lib/content/training/trainingContent";
+import { INQUIRY_HUMAN_CHECK_ACTION, TURNSTILE_SITE_KEY } from "../lib/infrastructure/inquiry/TurnstileHumanCheck";
+
+interface Props {
+	copy: InquiryFormCopy;
+	id?: string;
+}
+
+const { copy, id = "training-inquiry" } = Astro.props;
+
+// The browser accepts "name@company" as an email address, the server does not.
+// With this pattern the browser points to the field before the form is sent.
+const EMAIL_WITH_DOMAIN = String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`;
+---
+
+<div
+	class="js-inquiry-root ss-inquiry"
+	data-status-copy={JSON.stringify(copy.status)}
+	data-human-check-site-key={TURNSTILE_SITE_KEY}
+	data-human-check-action={INQUIRY_HUMAN_CHECK_ACTION}
+	data-locale={copy.locale}
+>
+	<form id={id} class="ss-inquiry__form" method="post" data-submitting-label={copy.submitting}>
+		<input type="hidden" name="locale" value={copy.locale} />
+		<div class="ss-inquiry__row">
+			<div class="ss-field">
+				<label class="ss-field__label" for={`${id}-name`}>{copy.name}</label>
+				<input
+					id={`${id}-name`}
+					class="ss-input ss-input--lg"
+					type="text"
+					name="name"
+					autocomplete="name"
+					maxlength={INQUIRY_LIMITS.nameMaxLength}
+					required
+				/>
+			</div>
+			<div class="ss-field">
+				<label class="ss-field__label" for={`${id}-email`}>{copy.email}</label>
+				<input
+					id={`${id}-email`}
+					class="ss-input ss-input--lg"
+					type="email"
+					name="email"
+					autocomplete="email"
+					maxlength={INQUIRY_LIMITS.emailMaxLength}
+					pattern={EMAIL_WITH_DOMAIN}
+					title={copy.emailFormat}
+					required
+				/>
+			</div>
+		</div>
+		<div class="ss-inquiry__row">
+			<div class="ss-field">
+				<label class="ss-field__label" for={`${id}-audience`}>{copy.audience}</label>
+				<select id={`${id}-audience`} class="ss-input ss-input--lg" name="audience" required>
+					{INQUIRY_AUDIENCES.map((audience) => <option value={audience}>{copy.audienceOptions[audience]}</option>)}
+				</select>
+			</div>
+			<div class="ss-field">
+				<div class="ss-field__row">
+					<label class="ss-field__label" for={`${id}-organization`}>{copy.organization}</label>
+					<span class="ss-field__hint" id={`${id}-organization-hint`}>{copy.optional}</span>
+				</div>
+				<input
+					id={`${id}-organization`}
+					aria-describedby={`${id}-organization-hint`}
+					class="ss-input ss-input--lg"
+					type="text"
+					name="organization"
+					autocomplete="organization"
+					maxlength={INQUIRY_LIMITS.organizationMaxLength}
+				/>
+			</div>
+		</div>
+		<div class="ss-field">
+			<label class="ss-field__label" for={`${id}-format`}>{copy.format}</label>
+			<select id={`${id}-format`} class="ss-input ss-input--lg" name="format" required>
+				{
+					INQUIRY_FORMATS.map((format) => (
+						<option value={format} selected={format === "not-sure"}>
+							{copy.formatOptions[format]}
+						</option>
+					))
+				}
+			</select>
+		</div>
+		<div class="ss-field">
+			<div class="ss-field__row">
+				<label class="ss-field__label" for={`${id}-message`}>{copy.message}</label>
+				<span class="ss-field__hint" id={`${id}-message-hint`}>{copy.messageHint}</span>
+			</div>
+			<textarea
+				id={`${id}-message`}
+				aria-describedby={`${id}-message-hint`}
+				class="ss-input"
+				name="message"
+				rows="6"
+				placeholder={copy.messagePlaceholder}
+				minlength={INQUIRY_LIMITS.messageMinLength}
+				maxlength={INQUIRY_LIMITS.messageMaxLength}
+				required></textarea>
+		</div>
+		<!--
+			Honeypot: hidden from people and from screen readers, so only bots fill it.
+			The name is one that browser autofill does not know, so a real visitor never fills it by accident.
+		-->
+		<div class="ss-inquiry__trap" aria-hidden="true">
+			<label for={`${id}-subtitle`}>Subtitle</label>
+			<input id={`${id}-subtitle`} type="text" name="inquiry_subtitle" tabindex="-1" autocomplete="off" />
+		</div>
+		<!--
+			Cloudflare Turnstile checks that a person sends the form. It stays invisible
+			unless it needs the visitor to confirm something. The script fills this element.
+		-->
+		<div class="ss-inquiry__check js-inquiry-check"></div>
+		<div class="ss-inquiry__actions">
+			<button class="ss-btn ss-btn--primary ss-btn--lg" type="submit">{copy.submit}</button>
+			<p class="ss-inquiry__privacy">
+				{copy.privacy.before}{" "}<a href={localizedPath("privacy", copy.locale)}>{copy.privacy.link}</a>{copy.privacy.after}
+			</p>
+		</div>
+		<noscript><p class="ss-inquiry__privacy">{copy.noScript}</p></noscript>
+		<!-- Tells screen readers that the form is being sent. -->
+		<p class="ss-sr-only js-inquiry-progress" role="status"></p>
+	</form>
+	<div class="ss-subscribe-note js-inquiry-status" role="status" tabindex="-1" hidden>
+		<span class="ss-subscribe-note__mark" aria-hidden="true"></span>
+		<div class="ss-subscribe-note__copy">
+			<p class="ss-subscribe-note__title js-inquiry-status-title"></p>
+			<p class="ss-subscribe-note__text js-inquiry-status-text"></p>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { setupInquiryForm } from "../lib/infrastructure/inlineJs/setupInquiryForm";
+
+	document.querySelectorAll<HTMLElement>(".js-inquiry-root").forEach((root) => {
+		setupInquiryForm(root);
+	});
+</script>

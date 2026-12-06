@@ -2,14 +2,18 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Check the artifact, not a config string: public pages must not request paid image transforms.
-const root = 'dist/client';
-const pages = readdirSync(root, { recursive: true }).filter((path) => path.endsWith('.html'));
+// Check the artifact, not a config string: public pages must not request image transforms at
+// request time. "/_image" is Astro's runtime endpoint, "/cdn-cgi/image" is Cloudflare's paid
+// service and "/_vercel/image" is the one of the former host.
+const root = 'dist';
+const runtimeImageUrl = /\/(_image\?|cdn-cgi\/image\/|_vercel\/image)/;
+const pages = readdirSync(root, { recursive: true })
+  .filter((path) => path.endsWith('.html') && !path.startsWith('_worker.js'));
 assert(pages.length > 0, 'No static pages were built.');
 let checkedImages = 0;
 for (const page of pages) {
   const html = readFileSync(join(root, page), 'utf8');
-  assert(!html.includes('/_vercel/image'), `Runtime Vercel image URL in ${page}`);
+  assert(!runtimeImageUrl.test(html), `Runtime image URL in ${page}`);
   for (const match of html.matchAll(/\b(src|srcset|content)\s*=\s*(["'])(.*?)\2/gs)) {
     const references = match[1] === 'srcset'
       ? match[3].split(',').map((candidate) => candidate.trim().split(/\s+/)[0])
@@ -25,4 +29,4 @@ for (const page of pages) {
   }
 }
 assert(checkedImages > 0, 'No optimized static images were referenced.');
-console.log(`Verified ${pages.length} static pages and ${checkedImages} static image references; no Vercel image URLs.`);
+console.log(`Verified ${pages.length} static pages and ${checkedImages} static image references; no runtime image URLs.`);

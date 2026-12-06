@@ -1,0 +1,16 @@
+---
+import { getCollection } from "astro:content";
+import Startpage from "../../layouts/Startpage.astro";
+
+const { category } = Astro.params;
+
+// One page per article category. "All articles" is the German home page (/de).
+export async function getStaticPaths() {
+	const posts = await getCollection("blog");
+	const categories = new Set(posts.map((post) => post.data.category).filter(Boolean));
+
+	return Array.from(categories).map((category) => ({ params: { category } }));
+}
+---
+
+<Startpage category={category} />

@@ -1,21 +1,28 @@
 ---
 import Icon from './Icon.astro';
+import { toLocale } from '../i18n/locales';
+import { localizedPath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 
 interface Props {
-	active?: 'home' | 'about' | 'subscribe' | 'search';
+	active?: 'home' | 'about' | 'training' | 'subscribe' | 'search';
 }
 
 const { active } = Astro.props;
 
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
 const items = [
-	{ id: 'home', label: 'Writing', icon: 'home', href: '/' },
-	{ id: 'search', label: 'Search', icon: 'search', href: '/search' },
-	{ id: 'about', label: 'About', icon: 'about', href: '/about' },
-	{ id: 'subscribe', label: 'Subscribe', icon: 'subscribe', href: '/subscribe' },
+	{ id: 'home', label: t.nav.writing, icon: 'home', href: localizedPath('home', locale) },
+	{ id: 'search', label: t.nav.search, icon: 'search', href: localizedPath('search', locale) },
+	{ id: 'about', label: t.nav.about, icon: 'about', href: localizedPath('about', locale) },
+	{ id: 'training', label: t.nav.training, icon: 'training', href: localizedPath('training', locale) },
+	{ id: 'subscribe', label: t.nav.subscribeShort, icon: 'subscribe', href: localizedPath('subscribe', locale) },
 ];
 ---
 
-<nav class="ss-rail" aria-label="Primary (mobile)">
+<nav class="ss-rail" aria-label={t.nav.primaryMobile}>
 	<ul class="ss-rail__list">
 		{items.map((item) => (
 			<li>

@@ -19,7 +19,7 @@
 .ss-brand__mark{width:10px;height:10px;background:var(--accent);transition:transform var(--duration-base) var(--ease-standard)}
 .ss-brand:hover .ss-brand__mark{transform:rotate(45deg)}
 .ss-topnav{display:flex;gap:2px;list-style:none;margin:0;padding:0}
-.ss-topnav a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:var(--radius-md);font:var(--fw-medium) var(--fs-sm)/1 var(--font-body);color:var(--text-muted)}
+.ss-topnav a{display:inline-flex;align-items:center;white-space:nowrap;height:36px;padding:0 12px;border-radius:var(--radius-md);font:var(--fw-medium) var(--fs-sm)/1 var(--font-body);color:var(--text-muted)}
 .ss-topnav a:hover{color:var(--text-strong);background:var(--bg-subtle);text-decoration:none}
 .ss-topnav a[aria-current="page"]{color:var(--text-strong);background:var(--bg-subtle)}
 .ss-topbar__search{width:100%;max-width:var(--layout-search-max);margin-left:auto}

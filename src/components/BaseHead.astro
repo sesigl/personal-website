@@ -2,6 +2,9 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import { getImage } from 'astro:assets';
+import { OG_LOCALES, otherLocale, toLocale } from '../i18n/locales';
+import { alternateLinks, type LocalizedPaths } from '../i18n/routes';
+import { buildArticleStructuredData, type ArticleSeo } from '../lib/content/article/articleStructuredData';
 import '../styles/style.css';
 
 interface Props {
@@ -9,11 +12,42 @@ interface Props {
 	description: string;
 	image?: string;
 	canonicalLink?: string;
+	/** Paths of this page in every locale. Omit for pages that exist in one language only. */
+	paths?: LocalizedPaths;
+	/** schema.org data, rendered as JSON-LD. */
+	structuredData?: Record<string, unknown>;
+	/** Set on article pages: adds the article's structured data and social tags. */
+	article?: ArticleSeo;
+	/** Keeps the page out of search engines, for example search result pages. */
+	noindex?: boolean;
 }
 
-const { title, description, image = "/src/images/about_v3.png", canonicalLink } = Astro.props;
+const {
+	title,
+	description,
+	image = "/src/images/about_v3.png",
+	canonicalLink,
+	paths,
+	structuredData,
+	article,
+	noindex = false,
+} = Astro.props;
+
+const locale = toLocale(Astro.currentLocale);
+
+// hreflang URLs must be the canonical URLs of the other versions. The build
+// serves pages with a trailing slash, so follow the form of the current path.
+const withTrailingSlash = Astro.url.pathname.endsWith('/');
+const toCanonicalUrl = (path: string) =>
+	new URL(withTrailingSlash && !path.endsWith('/') ? `${path}/` : path, Astro.site);
+// A page that is not indexed has no language versions to announce.
+const alternates = paths && !noindex
+	? alternateLinks(paths).map((alternate) => ({ ...alternate, href: toCanonicalUrl(alternate.href) }))
+	: [];
 
 const canonicalURL = canonicalLink ? canonicalLink : new URL(Astro.url.pathname, Astro.site);
+// "Do not index this page" and "this is the URL to index" contradict each other.
+const showCanonical = !noindex || Boolean(canonicalLink);
 
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/images/**/*.{jpeg,jpg,png,gif,webp}')
@@ -22,7 +56,9 @@ if (!heroImagePath || !images[heroImagePath]) throw new Error(`"${heroImagePath}
 const heroImagePathResolved = (images[heroImagePath]())
 
 const socialImage = (await getImage({src: heroImagePathResolved, width: 1024})).src
-const socialImageFullPath = new URL(socialImage, Astro.url);
+const socialImageFullPath = new URL(socialImage, Astro.site);
+
+const jsonLd = article ? buildArticleStructuredData(article, socialImageFullPath.href) : structuredData;
 
 ---
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -47,7 +83,11 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 />
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+{noindex ? <meta name="robots" content="noindex,follow" /> : null}
+{showCanonical ? <link rel="canonical" href={canonicalURL} /> : null}
+{alternates.map((alternate) => (
+	<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+))}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -55,15 +95,32 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:type" content={article ? "article" : "website"} />
+<meta property="og:site_name" content="Sebastian Sigl" />
+{article ? (
+	<>
+		<meta property="article:published_time" content={article.publishedAt.toISOString()} />
+		<meta property="article:modified_time" content={(article.updatedAt ?? article.publishedAt).toISOString()} />
+		<meta property="article:author" content="Sebastian Sigl" />
+		<meta property="article:section" content={article.category} />
+		<meta name="author" content="Sebastian Sigl" />
+		<link rel="alternate" type="text/markdown" href={new URL(`/blog/${article.slug}.md`, Astro.site)} />
+	</>
+) : null}
+<meta property="og:locale" content={OG_LOCALES[locale]} />
+{paths && !noindex ? <meta property="og:locale:alternate" content={OG_LOCALES[otherLocale(locale)]} /> : null}
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={socialImageFullPath} />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:url" content={Astro.url} />
+<meta name="twitter:url" content={canonicalURL} />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={socialImageFullPath} />
+
+{jsonLd ? (
+	<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+) : null}

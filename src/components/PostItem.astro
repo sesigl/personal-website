@@ -1,15 +1,25 @@
 ---
 import Tag from './Tag.astro';
+import { toLocale } from '../i18n/locales';
+import { categoryPath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale).post;
 
 const MEDIA: Record<string, string> = {
-	app: 'App',
-	spotify: 'Podcast',
-	podcast: 'Podcast',
-	youtube: 'Video',
-	infographic: 'Infographic',
-	flashcards: 'Flashcards',
-	quiz: 'Quiz',
+	app: t.media.app,
+	spotify: t.media.podcast,
+	podcast: t.media.podcast,
+	youtube: t.media.video,
+	infographic: t.media.infographic,
+	flashcards: t.media.flashcards,
+	quiz: t.media.quiz,
 };
+
+// Articles are written in English. On a page in another language, mark them so
+// screen readers and translators read the title and the description correctly.
+const articleLang = locale === 'en' ? undefined : 'en';
 
 interface Props {
 	title: string;
@@ -57,14 +67,14 @@ const cls = ['ss-post', index == null && 'ss-post--no-index'].filter(Boolean).jo
 	{index != null ? <span class="ss-post__n" aria-hidden="true">{String(index).padStart(3, '0')}</span> : null}
 	<time class="ss-post__date" datetime={iso}>{iso}</time>
 	<div class="ss-post__body">
-		<H class="ss-post__title"><a href={href}>{title}</a></H>
-		{description ? <p class="ss-post__desc">{description}</p> : null}
+		<H class="ss-post__title" lang={articleLang}><a href={href} hreflang="en">{title}</a></H>
+		{description ? <p class="ss-post__desc" lang={articleLang}>{description}</p> : null}
 		{showTags && (category || formats.length) ? (
 			<div class="ss-post__tags">
-				{category ? <Tag href={`/search?q=${category}&categoryOnly`}>{category}</Tag> : null}
+				{category ? <Tag href={categoryPath(category, locale)}>{category}</Tag> : null}
 				{formats.map((format) => <Tag variant="muted">{format}</Tag>)}
 			</div>
 		) : null}
 	</div>
-	<span class="ss-post__time">{readingTime ? `${readingTime} min` : ''}</span>
+	<span class="ss-post__time">{readingTime ? `${readingTime} ${t.minutes}` : ''}</span>
 </article>

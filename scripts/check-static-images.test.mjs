@@ -11,7 +11,7 @@ const checker = fileURLToPath(new URL('./check-static-images.mjs', import.meta.u
 function checkPage(t, html, files) {
   const directory = mkdtempSync(join(tmpdir(), 'static-images-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  const root = join(directory, 'dist/client');
+  const root = join(directory, 'dist');
   mkdirSync(join(root, '_astro'), { recursive: true });
   writeFileSync(join(root, 'index.html'), html);
   for (const file of files) writeFileSync(join(root, '_astro', file), 'image fixture');
@@ -36,10 +36,18 @@ test('checks single-quoted source sets and static image formats beyond WebP', (t
   assert.match(result.stdout, /4 static image references/);
 });
 
-test('rejects runtime Vercel image URLs in a source set', (t) => {
+test('rejects runtime image URLs in a source set', (t) => {
   const result = checkPage(t,
     '<img src="/_astro/fallback.webp" srcset="/_vercel/image?url=photo.jpg 2x">',
     ['fallback.webp']);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /Runtime Vercel image URL/);
+  assert.match(result.stderr, /Runtime image URL/);
+});
+
+test('rejects images that Astro or Cloudflare would transform at request time', (t) => {
+  for (const url of ['/_image?href=%2F_astro%2Fphoto.jpg&w=640', '/cdn-cgi/image/width=640/photo.jpg']) {
+    const result = checkPage(t, `<img src="${url}"><img src="/_astro/fallback.webp">`, ['fallback.webp']);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Runtime image URL/);
+  }
 });

@@ -1,0 +1,126 @@
+---
+import LegalPage from "../../components/LegalPage.astro";
+import { localizedPath } from "../../i18n/routes";
+
+const seoMetaDescription =
+	"Datenschutzerklärung von sebastiansigl.com: welche Daten die Website, der Newsletter und das Anfrageformular verarbeiten und welche Rechte du hast.";
+---
+
+<LegalPage
+	title="Datenschutzerklärung"
+	description={seoMetaDescription}
+	kicker="Rechtliches · Stand: 6. Dezember 2026"
+	route="privacy"
+>
+	<p>
+		Diese Seite erklärt, welche personenbezogenen Daten sebastiansigl.com verarbeitet, wozu das
+		geschieht und welche Rechte du nach der Datenschutz-Grundverordnung (DSGVO) hast.
+	</p>
+
+	<h2>Wer ist verantwortlich?</h2>
+	<p>
+		Sebastian Sigl<br />Roquettestr. 34<br />01157 Dresden<br />
+		<a href="mailto:support@sebastiansigl.com">support@sebastiansigl.com</a>
+	</p>
+
+	<h2>Hosting und Server-Logs</h2>
+	<p>
+		Die Website wird bei Cloudflare, Inc., USA, gehostet. Wenn du eine Seite aufrufst, verarbeitet Cloudflare
+		deine IP-Adresse und technische Daten zur Anfrage, zum Beispiel Zeitpunkt, aufgerufene Seite und
+		Browsertyp. Das ist nötig, um die Seite auszuliefern und die Website sicher zu betreiben.
+		Rechtsgrundlage ist mein berechtigtes Interesse an einer stabilen und sicheren Website (Art. 6
+		Abs. 1 lit. f DSGVO).
+	</p>
+
+	<h2>Spam-Schutz des Anfrageformulars</h2>
+	<p>
+		Das Anfrageformular nutzt Cloudflare Turnstile, einen Dienst der Cloudflare, Inc., USA, um
+		Menschen von automatisierten Programmen zu unterscheiden. Der Dienst wird geladen, sobald du
+		das Formular ausfüllst, nicht beim bloßen Lesen der Seite. Turnstile verarbeitet dann deine
+		IP-Adresse und technische Daten zu Browser und Gerät und setzt kein Cookie zum Tracking.
+		Rechtsgrundlage ist mein berechtigtes Interesse, das Formular vor Spam und Missbrauch zu
+		schützen (Art. 6 Abs. 1 lit. f DSGVO).
+	</p>
+
+	<h2>Schriftarten</h2>
+	<p>
+		Die Website lädt die Schriftarten Geist und Geist Mono von Google Fonts, einem Dienst der Google
+		Ireland Limited. Dafür verbindet sich dein Browser mit den Servern von Google, und Google erhält
+		deine IP-Adresse. Rechtsgrundlage ist mein berechtigtes Interesse an einer einheitlichen und gut
+		lesbaren Darstellung (Art. 6 Abs. 1 lit. f DSGVO).
+	</p>
+	<p>
+		Einige ältere Infografik-Seiten laden außerdem die Schriftart Inter von Google Fonts, ein Skript
+		von cdn.tailwindcss.com (Tailwind Labs Inc., USA) und auf einer Seite ein Skript von
+		cdnjs.cloudflare.com (Cloudflare Inc., USA). Diese Anbieter erhalten deine IP-Adresse, wenn du
+		eine solche Seite öffnest.
+	</p>
+
+	<h2>Newsletter</h2>
+	<p>
+		Wenn du den Newsletter abonnierst, speichere ich deine E-Mail-Adresse in meiner Datenbank und
+		schicke dir an diese Adresse neue Artikel. Die E-Mails werden mit Amazon Simple Email Service (Amazon Web
+		Services) versendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du
+		kannst sie jederzeit über den Abmeldelink in jeder E-Mail widerrufen. Ich streiche deine
+		Adresse dann aus der Empfängerliste. Im Versandprotokoll bereits verschickter Newsletter bleibt
+		sie gespeichert, bis ich das Protokoll lösche.
+	</p>
+
+	<h2>Anfrageformular für Training und Coaching</h2>
+	<p>
+		Wenn du auf der Seite <a href={localizedPath("training", "de")}>KI-Training & Coaching</a> eine Anfrage sendest,
+		verarbeite ich die Daten, die du eingibst: deinen Namen, deine E-Mail-Adresse, ob du für dich
+		selbst oder für ein Unternehmen schreibst, dein Unternehmen, falls du eines nennst, das Format,
+		das dich interessiert, und deine Nachricht. Außerdem speichere ich den Zeitpunkt der Anfrage und
+		die Sprache der Seite. Ich verwende diese Daten nur, um deine Anfrage zu beantworten und ein
+		Angebot vorzubereiten.
+	</p>
+	<p>
+		Die Anfrage wird in meiner Datenbank gespeichert, die bei Neon gehostet wird, und ich erhalte
+		eine Benachrichtigung per E-Mail, die mit Amazon Simple Email Service versendet wird.
+		Rechtsgrundlage ist die Anbahnung eines Vertrags auf deine Anfrage hin (Art. 6 Abs. 1 lit. b
+		DSGVO) und mein berechtigtes Interesse daran, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f
+		DSGVO).
+	</p>
+	<p>
+		Ich lösche deine Anfrage, wenn sie erledigt ist und nicht mehr gebraucht wird. Wenn wir
+		zusammenarbeiten, bewahre ich die Daten so lange auf, wie es der Vertrag und die gesetzlichen
+		Aufbewahrungspflichten verlangen.
+	</p>
+
+	<h2>Kontakt per E-Mail</h2>
+	<p>
+		Wenn du mir eine E-Mail schreibst, verarbeite ich deine Nachricht und deine Adresse, um dir zu
+		antworten. Rechtsgrundlage ist je nach Anliegen Art. 6 Abs. 1 lit. b oder lit. f DSGVO.
+	</p>
+
+	<h2>Cookies und Local Storage</h2>
+	<p>
+		Diese Website setzt keine Cookies. Dein Browser speichert zwei Dinge im Local Storage: deine
+		Wahl zwischen hellem und dunklem Design und deinen Fortschritt in den Lernkarten und Quizzen
+		eines Artikels, falls du sie nutzt. Diese Werte bleiben auf deinem Gerät und werden nicht an
+		mich übertragen.
+	</p>
+
+	<h2>Dienstleister und Übermittlung in die USA</h2>
+	<p>
+		Cloudflare, Neon, Amazon Web Services, Google und Tailwind Labs verarbeiten Daten in
+		meinem Auftrag oder wie oben beschrieben. Einige von ihnen haben ihren Sitz in den USA. Soweit personenbezogene Daten in die
+		USA übermittelt werden, stützt sich die Übermittlung auf das EU-US Data Privacy Framework oder
+		auf die Standardvertragsklauseln der Europäischen Kommission.
+	</p>
+
+	<h2>Deine Rechte</h2>
+	<p>
+		Du kannst Auskunft darüber verlangen, welche Daten ich über dich gespeichert habe, und du kannst
+		verlangen, dass ich sie berichtige, lösche oder ihre Verarbeitung einschränke. Du kannst einer
+		Verarbeitung widersprechen, die auf meinem berechtigten Interesse beruht, deine Daten in einem
+		übertragbaren Format erhalten und eine Einwilligung jederzeit widerrufen. Eine E-Mail an
+		<a href="mailto:support@sebastiansigl.com">support@sebastiansigl.com</a> genügt.
+	</p>
+	<p>
+		Außerdem hast du das Recht, dich bei einer Datenschutzaufsichtsbehörde zu beschweren, zum
+		Beispiel bei der Sächsischen Datenschutz- und Transparenzbeauftragten, die für meinen Wohnsitz
+		zuständig ist.
+	</p>
+</LegalPage>

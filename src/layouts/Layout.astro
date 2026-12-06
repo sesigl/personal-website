@@ -3,30 +3,67 @@ import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import SideNav from "../components/SideNav.astro";
 import TopBar from "../components/TopBar.astro";
+import { otherLocale, toLocale } from "../i18n/locales";
+import { localizedPath, type LocalizedPaths } from "../i18n/routes";
+import { useTranslations } from "../i18n/ui";
+import type { ArticleSeo } from "../lib/content/article/articleStructuredData";
 
 type Props = {
-	active?: "home" | "about" | "subscribe" | "search";
+	active?: "home" | "about" | "training" | "subscribe" | "search";
 	title: string;
 	description: string;
 	previewImage?: string;
 	canonicalLink?: string | null;
 	searchQuery?: string;
+	/**
+	 * Paths of this page in every locale (see src/i18n/routes.ts). They feed the
+	 * hreflang links and the language switch. Omit for English-only pages.
+	 */
+	paths?: LocalizedPaths;
+	structuredData?: Record<string, unknown>;
+	/** Set on article pages: adds the article's structured data and social tags. */
+	article?: ArticleSeo;
+	noindex?: boolean;
 };
 
-const { title, description, active, previewImage, canonicalLink, searchQuery } =
-	Astro.props;
+const {
+	title,
+	description,
+	active,
+	previewImage,
+	canonicalLink,
+	searchQuery,
+	paths,
+	structuredData,
+	article,
+	noindex,
+} = Astro.props;
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+// The language switch leads to the same page in the other language, and keeps
+// a search query. A page without a translation leads to the other home page.
+const switchLocale = otherLocale(locale);
+const switchHref = paths
+	? `${paths[switchLocale]}${Astro.url.search}`
+	: localizedPath("home", switchLocale);
 
 const finalTitle = `${title} | Sebastian Sigl`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
 	<head>
 		<BaseHead
 			title={finalTitle}
 			description={description}
 			image={previewImage}
 			canonicalLink={canonicalLink}
+			paths={paths}
+			structuredData={structuredData}
+			article={article}
+			noindex={noindex}
 		/>
 		<script is:inline>
 			(function () {
@@ -45,9 +82,9 @@ const finalTitle = `${title} | Sebastian Sigl`;
 	</head>
 
 	<body>
-		<a class="ss-skip-link" href="#main">Skip to content</a>
+		<a class="ss-skip-link" href="#main">{t.skipToContent}</a>
 		<div class="ss-shell">
-			<TopBar active={active} query={searchQuery} />
+			<TopBar active={active} query={searchQuery} switchHref={switchHref} switchToSamePage={Boolean(paths)} />
 			<main id="main" tabindex="-1" class="ss-main">
 				<div class="ss-main__inner">
 					<slot />

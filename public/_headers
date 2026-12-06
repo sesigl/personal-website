@@ -1,0 +1,13 @@
+# The Cloudflare address shows the same pages as www.sebastiansigl.com. Keep it out of search engines.
+https://sebastiansigl-com.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:preview.sebastiansigl-com.pages.dev/*
+  X-Robots-Tag: noindex
+
+# The Markdown versions of the articles are for AI agents. Search engines index the HTML pages.
+/blog/*.md
+  X-Robots-Tag: noindex
+
+/llms-full.txt
+  X-Robots-Tag: noindex

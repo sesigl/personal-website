@@ -1,27 +1,14 @@
 import { actions, isActionError } from "astro:actions";
 
+type StatusKind = "success" | "duplicate" | "error";
+type StatusCopy = Record<StatusKind, { title: string; text: string }>;
+
 /**
  * Wires one newsletter form root (see SubscribeForm.astro) to the
  * subscribeToNewsletter action. The root must contain a form, an email input,
- * a submit button, and a .js-newsletter-status panel.
+ * a submit button, and a .js-newsletter-status panel. The texts come from the
+ * page in its language; "{email}" in a text is replaced by the address.
  */
-const STATUS_COPY = {
-    success: {
-        title: "Thanks for subscribing.",
-        text: (email: string) => `${email} is on the list. New articles land in your inbox.`,
-    },
-    duplicate: {
-        title: "Already subscribed.",
-        text: (email: string) => `${email} is already on the list. No need to sign up again.`,
-    },
-    error: {
-        title: "Something went wrong.",
-        text: () => "Please try again.",
-    },
-} as const;
-
-type StatusKind = keyof typeof STATUS_COPY;
-
 export function setupNewsletterForm(root: HTMLElement) {
     const form = root.querySelector<HTMLFormElement>("form");
     const submitButton = root.querySelector<HTMLButtonElement>("button[type=submit]");
@@ -30,9 +17,13 @@ export function setupNewsletterForm(root: HTMLElement) {
     const statusTitle = root.querySelector<HTMLElement>(".js-newsletter-status-title");
     const statusText = root.querySelector<HTMLElement>(".js-newsletter-status-text");
 
-    if (!form || !submitButton || !emailField || !status || !statusTitle || !statusText) {
+    const rawCopy = root.dataset.statusCopy;
+
+    if (!form || !submitButton || !emailField || !status || !statusTitle || !statusText || !rawCopy) {
         return;
     }
+
+    const statusCopy = JSON.parse(rawCopy) as StatusCopy;
 
     const newsletterForm: HTMLFormElement = form;
     const emailInput: HTMLInputElement = emailField;
@@ -40,7 +31,8 @@ export function setupNewsletterForm(root: HTMLElement) {
     const panel: HTMLElement = status;
     const title: HTMLElement = statusTitle;
     const detail: HTMLElement = statusText;
-    const idleLabel = button.textContent ?? "Subscribe";
+    const idleLabel = button.textContent ?? "";
+    const submittingLabel = root.dataset.submittingLabel ?? idleLabel;
 
     button.addEventListener("click", handleNewsletterSignUp);
 
@@ -59,11 +51,16 @@ export function setupNewsletterForm(root: HTMLElement) {
 
         panel.hidden = true;
         button.disabled = true;
-        button.textContent = "Subscribing…";
+        button.textContent = submittingLabel;
 
-        const { error } = await actions.subscribeToNewsletter({
-            email: email,
-        });
+        let error;
+
+        try {
+            ({ error } = await actions.subscribeToNewsletter({ email }));
+        } catch {
+            // The request never reached the server, for example when the visitor is offline.
+            error = {};
+        }
 
         if (!error) {
             showStatus("success", email);
@@ -82,10 +79,10 @@ export function setupNewsletterForm(root: HTMLElement) {
     }
 
     function showStatus(kind: StatusKind, email: string) {
-        const copy = STATUS_COPY[kind];
+        const copy = statusCopy[kind];
 
         title.textContent = copy.title;
-        detail.textContent = copy.text(email);
+        detail.textContent = copy.text.replace("{email}", () => email);
         panel.dataset.state = kind;
         panel.setAttribute("role", kind === "error" ? "alert" : "status");
         newsletterForm.hidden = kind !== "error";

@@ -3,6 +3,20 @@ import { z } from 'astro:schema';
 import { subscribeToNewsletter } from './subscribeToNewsletter';
 import { sendNewsletter } from './admin/sendNewsletter';
 import { getNewsletterProgress } from './admin/getNewsletterProgress';
+import { HumanCheckFailedError, submitTrainingInquiry } from './submitTrainingInquiry';
+import { INQUIRY_LIMITS, InvalidTrainingInquiryError, TooManyInquiriesError } from '../lib/domain/inquiry/TrainingInquiry';
+import { hasAdminCredentials } from '../lib/infrastructure/http/adminAccess';
+import { ADMIN_PASSWORD } from 'astro:env/server';
+
+/**
+ * The middleware already asks for the admin password by path. The admin
+ * actions check it again, so their protection does not depend on how a URL is written.
+ */
+function requireAdmin(request: Request): void {
+    if (!hasAdminCredentials(request.headers.get('authorization'), ADMIN_PASSWORD)) {
+        throw new ActionError({ code: 'UNAUTHORIZED', message: 'Auth required' });
+    }
+}
 
 /**
  * Reports whether the error, or any error in its cause chain, is a PostgreSQL
@@ -25,6 +39,15 @@ function isDuplicateKeyError(error: unknown): boolean {
     }
 
     return false;
+}
+
+/** The address of the visitor, when the host knows it. */
+function clientAddressOf(context: { clientAddress: string }): string | undefined {
+    try {
+        return context.clientAddress;
+    } catch {
+        return undefined;
+    }
 }
 
 export const server = {
@@ -58,7 +81,60 @@ export const server = {
         }
     }),
 
-    
+    submitTrainingInquiry: defineAction({
+        // The domain validates the content. The schema only bounds the size of the
+        // request; the limits leave room for whitespace that the domain trims.
+        input: z.object({
+            name: z.string().max(2 * INQUIRY_LIMITS.nameMaxLength),
+            email: z.string().max(2 * INQUIRY_LIMITS.emailMaxLength),
+            organization: z.string().max(2 * INQUIRY_LIMITS.organizationMaxLength).optional(),
+            audience: z.string().max(40),
+            format: z.string().max(40),
+            message: z.string().max(2 * INQUIRY_LIMITS.messageMaxLength),
+            locale: z.string().max(10),
+            // Hidden from people, so only bots fill it. A bot gets the same answer as a person.
+            honeypot: z.string().max(200).optional(),
+            // Token of the Turnstile widget. It proves that a person sent the form.
+            humanToken: z.string().max(2048).optional(),
+        }),
+        handler: async ({ humanToken, ...input }, context) => {
+            try {
+                await submitTrainingInquiry(input, {
+                    humanToken,
+                    hostname: context.url.hostname,
+                    remoteIp: clientAddressOf(context),
+                });
+
+                return { success: true };
+            } catch (error) {
+                if (error instanceof InvalidTrainingInquiryError) {
+                    // The message is the name of the field that is wrong. The form
+                    // marks that field and shows its own text in the language of the page.
+                    throw new ActionError({ code: 'BAD_REQUEST', message: error.field });
+                }
+
+                if (error instanceof HumanCheckFailedError) {
+                    throw new ActionError({ code: 'FORBIDDEN', message: 'The human check was not passed.' });
+                }
+
+                if (error instanceof TooManyInquiriesError) {
+                    console.warn(`Training inquiry not delivered: ${error.message}`);
+                    throw new ActionError({
+                        code: 'TOO_MANY_REQUESTS',
+                        message: 'Too many inquiries right now. Please try again later.',
+                    });
+                }
+
+                console.error(error);
+
+                throw new ActionError({
+                    code: 'INTERNAL_SERVER_ERROR',
+                    message: 'Something went wrong. Please try again.',
+                });
+            }
+        }
+    }),
+
     admin: {
         sendNewsletter: defineAction({
             input: z.object({
@@ -68,7 +144,9 @@ export const server = {
                 html: z.string(),
                 test: z.boolean(),
             }),
-            handler: async (input) => {
+            handler: async (input, context) => {
+                requireAdmin(context.request);
+
                 try {
                     console.log('Sending newsletter');
                     return await sendNewsletter(input.campaignTitle, input.subject, input.previewHeadline, input.html, input.test);
@@ -82,7 +160,9 @@ export const server = {
             input: z.object({
                 campaignTitle: z.string(),
             }),
-            handler: async (input) => {
+            handler: async (input, context) => {
+                requireAdmin(context.request);
+
                 try {
                     return await getNewsletterProgress(input.campaignTitle);
                 } catch (error) {

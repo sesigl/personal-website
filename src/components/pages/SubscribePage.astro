@@ -1,0 +1,74 @@
+---
+import CheckList from "../CheckList.astro";
+import SubscribeForm from "../SubscribeForm.astro";
+import TestimonialCard from "../TestimonialCard.astro";
+import WidgetBook from "../WidgetBook.astro";
+import Layout from "../../layouts/Layout.astro";
+import { toLocale } from "../../i18n/locales";
+import { routePaths } from "../../i18n/routes";
+import { useTranslations } from "../../i18n/ui";
+import { subscribeContent, testimonials } from "../../lib/content/subscribe/subscribeContent";
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const content = subscribeContent[locale];
+
+const avatars = [
+	"/images/avatar-01.jpg",
+	"/images/avatar-02.jpg",
+	"/images/avatar-03.jpg",
+	"/images/avatar-04.jpg",
+	"/images/avatar-05.jpg",
+];
+---
+
+<Layout
+	active="subscribe"
+	title={content.seo.title}
+	description={content.seo.description}
+	paths={routePaths("subscribe")}
+>
+	<div class="ss-page">
+		<div class="ss-page__col">
+			<div class="ss-stack-10">
+				<section class="ss-stack-6">
+					<div class="ss-kicker">{content.kicker}</div>
+					<h1 class="ss-display">{content.title}</h1>
+					<p class="ss-lede" style="max-width:60ch">{content.lede}</p>
+					<div style="max-width:520px">
+						<SubscribeForm id="newsletterSignUpForm" layout="inline" testIds={true} placeholder={content.placeholder} />
+						<div class="ss-widget__foot" style="margin-top:16px">
+							<div class="ss-avatars" role="img" aria-label={t.newsletterWidget.readers}>
+								{avatars.map((src) => <img src={src} width="24" height="24" alt="" />)}
+							</div>
+							{content.proof}
+						</div>
+					</div>
+				</section>
+
+				<section aria-labelledby="expect">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n">01</span>
+						<h2 id="expect" class="ss-section-title">{content.benefits.title}</h2>
+					</div>
+					<CheckList items={content.benefits.items} />
+				</section>
+
+				<section aria-labelledby="readers">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n">02</span>
+						<h2 id="readers" class="ss-section-title">{content.testimonials.title}</h2>
+					</div>
+					<div class="ss-grid-2" lang="en">
+						{testimonials.map((testimonial) => <TestimonialCard {...testimonial} />)}
+					</div>
+				</section>
+			</div>
+		</div>
+		<aside class="ss-page__aside" aria-label={t.sidebar}>
+			<div class="ss-page__sticky">
+				<WidgetBook />
+			</div>
+		</aside>
+	</div>
+</Layout>

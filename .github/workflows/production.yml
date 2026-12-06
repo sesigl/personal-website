@@ -1,34 +1,65 @@
-name: Vercel Production Deployment
-env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+name: Cloudflare Production Deployment
 on:
+  # Start it by hand after a secret of the Cloudflare project changed:
+  # a deployment only reads the secrets that existed when it was made.
+  workflow_dispatch:
   push:
     branches:
       - main
+
+# The job only reads the repository. It never needs to write to it.
+permissions:
+  contents: read
+
+# One production deployment at a time, so two migrations never run side by side.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
 jobs:
   Deploy-Production:
+    # A manual run must not deploy another branch to production.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
-      - name: npm Install
-        run: npm install
+      - name: npm ci
+        run: npm ci
       - name: Run Tests
         run: npm run test:ci
-      - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
       - name: Build Project Artifacts
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-#      - name: Migrate Database
-#        run: npm run db:migrate
-#        env:
-#          DB_URL: ${{ secrets.DB_URL_PROD }}
-      - name: Deploy Project Artifacts to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+        # The build only checks that these variables exist; it does not use or store their
+        # values. The real values are secrets of the Cloudflare Pages project.
+        env:
+          DATABASE_URL: postgresql://build:build@build.invalid/build
+          USER_SECRET_KEY: build-placeholder
+          ADMIN_PASSWORD: build-placeholder
+          AWS_ACCESS_KEY_ID: build-placeholder
+          AWS_SECRET_ACCESS_KEY: build-placeholder
+          AWS_REGION: eu-central-1
+          TURNSTILE_SECRET_KEY: build-placeholder
+        run: npm run build
+      # Runs before the deployment, so new code never meets an old database.
+      # Migrations must stay backward compatible: the old code keeps running until the deployment is live.
+      - name: Migrate Database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_PROD }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::The repository secret DATABASE_URL_PROD is missing."
+            exit 1
+          fi
+          npx drizzle-kit migrate
+      - name: Deploy Project Artifacts to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # Project name and output folder come from wrangler.jsonc.
+        run: npx wrangler pages deploy --branch=main

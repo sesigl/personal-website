@@ -9,12 +9,26 @@ import tailwind from '@astrojs/tailwind';
 
 import react from '@astrojs/react';
 
-import vercel from '@astrojs/vercel';
-import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
+import legacyImageUrls from './src/integrations/legacyImageUrls.mjs';
+import { allRoutePaths, categoryPaths } from './src/i18n/routes.ts';
+import { createSitemapSerializer, readSitemapArticles } from './src/seo/sitemap.ts';
+
+const sitemapArticles = readSitemapArticles('./src/content/blog');
+const articleCategories = [...new Set(sitemapArticles.flatMap((article) => article.category ?? []))];
 
 // https://astro.build/config
 export default defineConfig({
     site: 'https://www.sebastiansigl.com',
+    // English pages have no prefix, German pages live under /de.
+    // Paths per locale are defined in src/i18n/routes.ts.
+    i18n: {
+        defaultLocale: 'en',
+        locales: ['en', 'de'],
+        routing: {
+            prefixDefaultLocale: false,
+        },
+    },
     markdown: {
         rehypePlugins: [rehypeLinksInNewTab],
     },
@@ -24,24 +38,21 @@ export default defineConfig({
         // Show flowcharts at their natural size; the code block scrolls instead
         // of scaling a wide diagram down until the labels are unreadable.
         mermaidConfig: { flowchart: { useMaxWidth: false } },
-    }), mdx(), sitemap(), tailwind({ applyBaseStyles: false }), react()],
-    adapter: vercel({
-        // Optimize public-page images during the build, not on each new CDN image variant.
-        // Astro's Sharp service emits content-hashed static files and reuses its build cache.
-        imageService: false,
-        // Keep old image URLs working in already-sent newsletters and shared links.
-        // This enables the legacy endpoint only; new pages use Sharp's static files.
-        imagesConfig: {
-            sizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-            domains: [],
-        },
-        webAnalytics: {
-            enabled: true,
-        },
+    }), mdx(), sitemap({
+        // Not for search engines: the admin panel, search result pages, and /all,
+        // which shows the same list as the home page.
+        filter: (page) => !/\/(admin|all|search|suche)\/$/.test(page),
+        // Adds the language versions (hreflang) and the dates of the last change.
+        serialize: createSitemapSerializer({
+            bilingualPaths: [...allRoutePaths(), ...articleCategories.map((category) => categoryPaths(category))],
+            articles: sitemapArticles,
+        }),
+    }), tailwind({ applyBaseStyles: false }), react(), legacyImageUrls()],
+    adapter: cloudflare({
+        // Optimize images during the build with Sharp. The result is content-hashed
+        // static files, so no image is transformed (or billed) at request time.
+        imageService: 'compile',
     }),
-    //adapter: node({
-    //    mode: 'standalone',
-    //}),
     vite: {
         resolve: {
             // The Yoopta email editor bundles its own React; keep one copy in
@@ -71,6 +82,8 @@ export default defineConfig({
             AWS_ACCESS_KEY_ID: envField.string({ context: "server", access: "secret", optional: false }),
             AWS_SECRET_ACCESS_KEY: envField.string({ context: "server", access: "secret", optional: false }),
             AWS_REGION: envField.string({ context: "server", access: "secret", optional: false }),
+            // Secret key of the Cloudflare Turnstile widget that protects the inquiry form.
+            TURNSTILE_SECRET_KEY: envField.string({ context: "server", access: "secret", optional: false }),
         }
     }
 });

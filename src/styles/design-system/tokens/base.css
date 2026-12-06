@@ -15,7 +15,7 @@ code,kbd,pre,samp{font-family:var(--font-mono)}
 .ss-skip-link{position:fixed;left:12px;top:-60px;z-index:100;padding:10px 14px;border-radius:var(--radius-md);background:var(--accent-solid);color:var(--white,#fff);font:var(--fw-medium) var(--fs-sm)/1 var(--font-body);transition:top var(--duration-base) var(--ease-standard)}
 .ss-skip-link:focus{top:12px;color:#fff;text-decoration:none}
 .ss-display{font-family:var(--font-display);font-weight:var(--fw-display);font-size:var(--type-display-size);line-height:1.04;letter-spacing:var(--tracking-display);color:var(--text-strong)}
-.ss-h1{font-family:var(--font-display);font-weight:var(--fw-display);font-size:var(--type-h1-size);line-height:var(--type-h1-lh);letter-spacing:-.03em;color:var(--text-strong)}
+.ss-h1{font-family:var(--font-display);font-weight:var(--fw-display);font-size:var(--type-h1-size);line-height:var(--type-h1-lh);letter-spacing:-.03em;color:var(--text-strong);overflow-wrap:break-word;hyphens:auto}
 .ss-h2{font-family:var(--font-display);font-weight:var(--fw-display);font-size:var(--type-h2-size);line-height:var(--type-h2-lh);letter-spacing:-.025em;color:var(--text-strong)}
 .ss-h3{font-family:var(--font-display);font-weight:var(--fw-display);font-size:var(--type-h3-size);line-height:var(--type-h3-lh);letter-spacing:var(--tracking-title);color:var(--text-strong)}
 .ss-h4{font-family:var(--font-display);font-weight:var(--fw-display);font-size:var(--type-h4-size);line-height:var(--type-h4-lh);letter-spacing:var(--tracking-title);color:var(--text-strong)}
