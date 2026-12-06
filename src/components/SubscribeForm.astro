@@ -1,4 +1,6 @@
 ---
+import { useTranslations } from "../i18n/ui";
+
 interface Props {
 	id?: string;
 	layout?: 'stacked' | 'inline';
@@ -8,11 +10,13 @@ interface Props {
 	class?: string;
 }
 
+const t = useTranslations(Astro.currentLocale).newsletterForm;
+
 const {
 	id,
 	layout = 'stacked',
-	placeholder = 'Your email…',
-	buttonLabel = 'Subscribe',
+	placeholder = t.placeholder,
+	buttonLabel = t.submit,
 	testIds = false,
 	class: className,
 } = Astro.props;
@@ -25,10 +29,14 @@ const inline = layout === 'inline';
 const buttonCls = inline ? 'ss-btn ss-btn--primary' : 'ss-btn ss-btn--primary ss-btn--sm ss-btn--block';
 ---
 
-<div class:list={['js-newsletter-root', 'ss-subscribe', inline && 'ss-subscribe--inline', className]}>
+<div
+	class:list={['js-newsletter-root', 'ss-subscribe', inline && 'ss-subscribe--inline', className]}
+	data-status-copy={JSON.stringify(t.status)}
+	data-submitting-label={t.submitting}
+>
 	<form id={uid} class="ss-subscribe__form">
 		<div class="ss-subscribe__field">
-			<label class="ss-sr-only" for={emailId}>Your email</label>
+			<label class="ss-sr-only" for={emailId}>{t.emailLabel}</label>
 			<input
 				id={emailId}
 				class="ss-input js-newsletter-email-input"
@@ -56,10 +64,8 @@ const buttonCls = inline ? 'ss-btn ss-btn--primary' : 'ss-btn ss-btn--primary ss
 	>
 		<span class="ss-subscribe-note__mark" aria-hidden="true"></span>
 		<div class="ss-subscribe-note__copy">
-			<p class="ss-subscribe-note__title js-newsletter-status-title">Thanks for subscribing.</p>
-			<p class="ss-subscribe-note__text js-newsletter-status-text">
-				You're on the list. New articles land in your inbox.
-			</p>
+			<p class="ss-subscribe-note__title js-newsletter-status-title"></p>
+			<p class="ss-subscribe-note__text js-newsletter-status-text"></p>
 		</div>
 	</div>
 </div>

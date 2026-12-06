@@ -1,4 +1,5 @@
 import { BASE_URL, SOCIAL_LINKS } from "../../../consts";
+import { localizedPath } from "../../../i18n/routes";
 import type { TrainingContent } from "./trainingContent";
 
 /**
@@ -7,8 +8,10 @@ import type { TrainingContent } from "./trainingContent";
  */
 export function buildTrainingStructuredData(content: TrainingContent): Record<string, unknown> {
 	// The canonical URLs of the built site end with a slash.
-	const pageUrl = `${BASE_URL}${content.path}/`;
-	const personId = `${BASE_URL}/about/#person`;
+	const pageUrl = `${BASE_URL}${localizedPath("training", content.locale)}/`;
+	const aboutUrl = `${BASE_URL}${localizedPath("about", content.locale)}/`;
+	// One id for the person in every language, so both pages describe the same entity.
+	const personId = `${BASE_URL}${localizedPath("about", "en")}/#person`;
 
 	return {
 		"@context": "https://schema.org",
@@ -17,7 +20,7 @@ export function buildTrainingStructuredData(content: TrainingContent): Record<st
 				"@type": "Person",
 				"@id": personId,
 				name: "Sebastian Sigl",
-				url: `${BASE_URL}/about/`,
+				url: aboutUrl,
 				jobTitle: "Staff Engineer",
 				sameAs: [SOCIAL_LINKS.linkedIn, SOCIAL_LINKS.github, SOCIAL_LINKS.x],
 				knowsAbout: content.topics.items.map((topic) => topic.title),

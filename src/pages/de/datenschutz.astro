@@ -1,6 +1,6 @@
 ---
 import LegalPage from "../../components/LegalPage.astro";
-import { privacyAlternates } from "../../lib/content/legal/privacyAlternates";
+import { localizedPath } from "../../i18n/routes";
 
 const seoMetaDescription =
 	"Datenschutzerklärung von sebastiansigl.com: welche personenbezogenen Daten die Website, der Newsletter und das Anfrageformular verarbeiten, wozu, und welche Rechte du hast.";
@@ -10,9 +10,7 @@ const seoMetaDescription =
 	title="Datenschutzerklärung"
 	description={seoMetaDescription}
 	kicker="Rechtliches · Stand 6.12.2026"
-	lang="de"
-	alternates={privacyAlternates}
-	otherLanguage={{ label: "This page in English", href: "/privacy", hreflang: "en" }}
+	route="privacy"
 >
 	<p>
 		Diese Seite erklärt, welche personenbezogenen Daten sebastiansigl.com verarbeitet, wozu das
@@ -60,7 +58,7 @@ const seoMetaDescription =
 
 	<h2>Anfrageformular für Training und Coaching</h2>
 	<p>
-		Wenn du auf der Seite <a href="/de/ki-training">KI-Training & Coaching</a> eine Anfrage sendest,
+		Wenn du auf der Seite <a href={localizedPath("training", "de")}>KI-Training & Coaching</a> eine Anfrage sendest,
 		verarbeite ich die Daten, die du eingibst: deinen Namen, deine E-Mail-Adresse, dein Unternehmen,
 		falls du eines nennst, das Format, das dich interessiert, und deine Nachricht. Ich verwende
 		diese Daten nur, um deine Anfrage zu beantworten und ein Angebot vorzubereiten.

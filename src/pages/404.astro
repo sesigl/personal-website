@@ -1,25 +1,41 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { LOCALES } from "../i18n/locales";
+import { localizedPath } from "../i18n/routes";
+import { useTranslations } from "../i18n/ui";
+
+// One static page answers every unknown URL, so it cannot know the language
+// of the visitor. It shows the message in every language of the site.
+const en = useTranslations("en").notFound;
 ---
 
-<Layout
-	active={undefined}
-	title="Page not found"
-	description="The page you are looking for doesn't exist or has moved."
->
+<Layout active={undefined} title={en.title} description={en.text}>
 	<div class="ss-page ss-page--single">
 		<div class="ss-page__col">
-			<section class="ss-stack-6 ss-page__narrow">
-				<div class="ss-kicker">Error 404</div>
-				<h1 class="ss-h1">Page not found</h1>
-				<p class="ss-muted">
-					The page you are looking for doesn't exist or has moved.
-				</p>
-				<div class="ss-row" style="gap:8px">
-					<a class="ss-btn ss-btn--primary" href="/">Back to articles</a>
-					<a class="ss-btn ss-btn--secondary" href="/search">Search</a>
-				</div>
-			</section>
+			<div class="ss-stack-10 ss-page__narrow">
+				{
+					LOCALES.map((locale, index) => {
+						const t = useTranslations(locale).notFound;
+						const Heading = index === 0 ? "h1" : "h2";
+
+						return (
+							<section class="ss-stack-6" lang={locale}>
+								<div class="ss-kicker">{t.kicker}</div>
+								<Heading class="ss-h1">{t.title}</Heading>
+								<p class="ss-muted">{t.text}</p>
+								<div class="ss-row" style="gap:8px">
+									<a class="ss-btn ss-btn--primary" href={localizedPath("home", locale)}>
+										{t.home}
+									</a>
+									<a class="ss-btn ss-btn--secondary" href={localizedPath("search", locale)}>
+										{t.search}
+									</a>
+								</div>
+							</section>
+						);
+					})
+				}
+			</div>
 		</div>
 	</div>
 </Layout>

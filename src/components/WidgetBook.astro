@@ -1,4 +1,6 @@
 ---
+import { useTranslations } from '../i18n/ui';
+
 interface Props {
 	title?: string;
 	text?: string;
@@ -6,22 +8,24 @@ interface Props {
 	href?: string;
 }
 
+const t = useTranslations(Astro.currentLocale).bookWidget;
+
 const {
-	title = 'Free Notion Templates',
-	text = 'The templates I use to plan work, write and run 1:1s.',
+	title = t.title,
+	text = t.text,
 	cover = '/images/book-2.png',
 	href = 'https://sesigl.gumroad.com/',
 } = Astro.props;
 ---
 
 <section class="ss-card">
-	<a class="ss-widget__book" href={href} target="_blank" rel="noopener noreferrer">
+	<a class="ss-widget__book" href={href} hreflang="en" target="_blank" rel="noopener noreferrer">
 		{cover ? <img class="ss-widget__cover" src={cover} width="72" height="92" alt="" /> : <span></span>}
 		<span class="ss-widget">
-			<span class="ss-kicker">Free · Gumroad ↗</span>
+			<span class="ss-kicker">{t.kicker}</span>
 			<span class="ss-widget__title" style="font-size:var(--fs-base)">{title}</span>
 			{text ? <span class="ss-widget__text">{text}</span> : null}
 		</span>
-		<span class="ss-sr-only">(opens Gumroad in a new tab)</span>
+		<span class="ss-sr-only">{t.newTab}</span>
 	</a>
 </section>

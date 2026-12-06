@@ -66,6 +66,15 @@ Required environment variables (defined in `astro.config.mjs`):
 - Testcontainers for PostgreSQL integration tests
 - 120s timeout for tests due to container startup time
 
+### Internationalization (i18n)
+- The site is bilingual: English (default, no prefix) and German (under `/de`, with German slugs). Astro's `i18n` routing is configured in `astro.config.mjs`.
+- **Rule**: every page and all UI text exists in both languages. Articles, study material (flashcards, quizzes), the newsletter and the admin panel are English only.
+- `src/i18n/locales.ts` - supported locales; `toLocale(Astro.currentLocale)` gives the locale of the current page.
+- `src/i18n/routes.ts` - the path of every page per locale. Link with `localizedPath("about", locale)`, never with a hard-coded path. A new bilingual page needs an entry here, an English page file and a German page file under `src/pages/de/`, and `paths={routePaths(...)}` on `<Layout>` (this renders the hreflang links and the language switch).
+- `src/i18n/ui.ts` - texts of the site chrome and shared components (`useTranslations`). `de` has the type of `en`, so a missing translation fails `tsc`.
+- `src/lib/content/<page>/` - longer page copy, one object per locale. Page markup lives once in `src/components/pages/` and is used by both route files.
+- German copy addresses the reader with "du".
+
 ### Content Management
 - Blog posts in `src/content/blog/` as MDX files
 - Images organized in `src/images/` and `public/images/`

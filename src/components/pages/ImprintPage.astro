@@ -1,0 +1,28 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { toLocale } from "../../i18n/locales";
+import { routePaths } from "../../i18n/routes";
+import { imprintContent } from "../../lib/content/imprint/imprintContent";
+
+const content = imprintContent[toLocale(Astro.currentLocale)];
+---
+
+<Layout active={undefined} title={content.seo.title} description={content.seo.description} paths={routePaths("imprint")}>
+	<div class="ss-page ss-page--single">
+		<div class="ss-page__col">
+			<section class="ss-stack-6 ss-page__narrow">
+				<div class="ss-kicker">{content.kicker}</div>
+				<h1 class="ss-h1">{content.title}</h1>
+				<p class="ss-muted">{content.intro}</p>
+				<address
+					class="ss-card"
+					style="font-style:normal;font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.8"
+				>
+					Sebastian Sigl<br />Roquettestr. 34<br />01157 Dresden<br />{content.country}<br />support [at]
+					sebastiansigl.com
+				</address>
+				<p class="ss-muted">{content.editorial}</p>
+			</section>
+		</div>
+	</div>
+</Layout>

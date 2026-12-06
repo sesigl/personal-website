@@ -9,6 +9,10 @@ import WidgetNewsletter from "../components/WidgetNewsletter.astro";
 import WidgetTraining from "../components/WidgetTraining.astro";
 import PostRepository from "../lib/domain/article/PostRepository";
 import StudyRepository from "../lib/domain/study/StudyRepository";
+import { toLocale } from "../i18n/locales";
+import { ALL_CATEGORY, articlePath, categoryPath, categoryPaths } from "../i18n/routes";
+import { plural, useTranslations } from "../i18n/ui";
+import { homeContent } from "../lib/content/home/homeContent";
 import Layout from "./Layout.astro";
 
 const postRepository = new PostRepository();
@@ -39,6 +43,10 @@ export function getUniqueCategories(
 
 const { category } = Astro.props;
 
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const content = homeContent[locale];
+
 const posts = await postRepository.findPosts();
 const studyLinksByPostSlug = await new StudyRepository().findLinksByPostSlug();
 
@@ -48,7 +56,7 @@ const categories: Set<string> = posts.reduce((acc, post) => {
 }, new Set<string>());
 
 const filteredPosts =
-	category !== "all"
+	category !== ALL_CATEGORY
 		? posts.filter((post) => post.data.category === category)
 		: posts;
 
@@ -65,7 +73,7 @@ const withMedia = posts.filter((post) => {
 }).length;
 
 const fmtLong = (date: Date) =>
-	date.toLocaleDateString("en-US", {
+	date.toLocaleDateString(content.dateLocale, {
 		month: "short",
 		day: "numeric",
 		year: "numeric",
@@ -73,16 +81,25 @@ const fmtLong = (date: Date) =>
 	});
 
 const stats = [
-	{ label: "Articles", value: String(posts.length).padStart(2, "0") },
-	{ label: "Latest", value: fmtLong(posts[0].data.pubDate) },
+	{ label: content.stats.articles, value: String(posts.length).padStart(2, "0") },
+	{ label: content.stats.latest, value: fmtLong(posts[0].data.pubDate) },
 	{
-		label: "With podcast / video",
+		label: content.stats.withMedia,
 		value: String(withMedia).padStart(2, "0"),
 	},
-	{ label: "Topics", value: "Tech · Leadership" },
+	{ label: content.stats.topics, value: content.stats.topicsValue },
 ];
 
-const tabLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+const tabLabel = (value: string) =>
+	content.categories[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
+const articleCount = (count: number) => `${count} ${plural(count, t.articleCount)}`;
+
+// "All articles" is the home page. /all shows the same list, so it names the
+// home page as its canonical URL.
+const canonicalLink =
+	category === ALL_CATEGORY
+		? new URL(`${categoryPath(ALL_CATEGORY, locale).replace(/\/$/, "")}/`, Astro.site).href
+		: undefined;
 
 const talks = [
 	{
@@ -96,49 +113,38 @@ const talks = [
 		href: "https://www.youtube.com/watch?v=GE1w8OORirA",
 	},
 ];
-
-const projects = [
-	{
-		title: "Skill Match",
-		description: "Finde und buche Experten, Coaches und Trainer basierend auf Skills",
-		logo: "/images/logos/skillmatch.svg",
-		href: "https://skillmatch.de/",
-	},
-	{
-		title: "DDD Template for GoLang projects",
-		description: "Domain Driven Design (DDD) template for Golang to properly organize a project with many useful tools set up.",
-		logo: "/images/logos/ddd_template_go_v2.png",
-		href: "https://github.com/sesigl/go-project-ddd-template",
-	},
-];
 ---
 
 <Layout
 	active="home"
-	title="Software Engineer who loves frontend, backend, architecture, data and machine-learning."
-	description="Writer, Speaker and Developer. I write about coding, startups, and my journey as a full-time software engineer."
+	title={content.seo.title}
+	description={content.seo.description}
+	paths={categoryPaths(category)}
+	canonicalLink={canonicalLink}
 >
 	<Hero
+		kicker={content.hero.kicker}
 		avatarSrc="/images/me_sesigl_2.png"
-		before="Notes on building software,"
-		highlight="systems"
-		after="and teams."
-		lede="Long-form articles on AI-augmented engineering, search, and technical leadership. Some come with a podcast, video or infographic."
+		avatarAlt={content.hero.avatarAlt}
+		before={content.hero.before}
+		highlight={content.hero.highlight}
+		after={content.hero.after}
+		lede={content.hero.lede}
 		stats={stats}
 	/>
 
 	<div class="ss-page ss-page--home">
 		<div class="ss-page__col">
 			<section aria-labelledby="latest">
-				<h2 id="latest" class="ss-sr-only">Articles</h2>
+				<h2 id="latest" class="ss-sr-only">{content.articles.title}</h2>
 				<div class="ss-toolbar">
-					<ul class="ss-tabs" aria-label="Filter articles by topic">
+					<ul class="ss-tabs" aria-label={content.articles.filter}>
 						<li>
 							<a
 								class="ss-tab"
-								href="/"
-								aria-current={category === "all" ? "page" : undefined}
-								>All<span class="ss-tab__count" aria-label={`(${counts.all} articles)`}
+								href={categoryPath(ALL_CATEGORY, locale)}
+								aria-current={category === ALL_CATEGORY ? "page" : undefined}
+								>{content.articles.all}<span class="ss-tab__count" aria-label={`(${articleCount(counts.all)})`}
 									>{counts.all}</span
 								></a
 							>
@@ -148,13 +154,13 @@ const projects = [
 								<li>
 									<a
 										class="ss-tab"
-										href={`/${currentCategory}`}
+										href={categoryPath(currentCategory, locale)}
 										aria-current={category === currentCategory
 											? "page"
 											: undefined}
 									>
 										{tabLabel(currentCategory)}
-										<span class="ss-tab__count" aria-label={`(${counts[currentCategory]} articles)`}>
+										<span class="ss-tab__count" aria-label={`(${articleCount(counts[currentCategory])})`}>
 											{counts[currentCategory]}
 										</span>
 									</a>
@@ -163,8 +169,7 @@ const projects = [
 						}
 					</ul>
 					<span class="ss-toolbar__end" aria-live="polite">
-						{filteredPosts.length}
-						{filteredPosts.length === 1 ? " article" : " articles"}
+						{articleCount(filteredPosts.length)}
 					</span>
 				</div>
 				<ol class="ss-post-list">
@@ -176,7 +181,7 @@ const projects = [
 									description={post.data.description}
 									date={post.data.pubDate}
 									readingTime={post.data.readingTimeInMinutes ?? 10}
-									href={post.data.link ?? `/blog/${post.data.slug}`}
+									href={post.data.link ?? articlePath(post.data.slug)}
 									category={post.data.link ? undefined : post.data.category}
 									media={
 										post.data.link
@@ -202,8 +207,8 @@ const projects = [
 			<section class="ss-section" aria-labelledby="talks">
 				<div class="ss-section-head">
 					<span class="ss-section-head__n">02</span>
-					<h2 id="talks" class="ss-section-title">Talks</h2>
-					<span class="ss-section-head__end">Video</span>
+					<h2 id="talks" class="ss-section-title">{content.talks.title}</h2>
+					<span class="ss-section-head__end">{content.talks.meta}</span>
 				</div>
 				<div class="ss-grid-2">
 					{talks.map((talk) => <TalkCard {...talk} />)}
@@ -213,16 +218,16 @@ const projects = [
 			<section class="ss-section" aria-labelledby="projects">
 				<div class="ss-section-head">
 					<span class="ss-section-head__n">03</span>
-					<h2 id="projects" class="ss-section-title">Projects</h2>
-					<span class="ss-section-head__end">Open source · Products</span>
+					<h2 id="projects" class="ss-section-title">{content.projects.title}</h2>
+					<span class="ss-section-head__end">{content.projects.meta}</span>
 				</div>
 				<div class="ss-grid-2">
-					{projects.map((project) => <ProjectCard {...project} />)}
+					{content.projects.items.map((project) => <ProjectCard {...project} />)}
 				</div>
 			</section>
 		</div>
 
-		<aside class="ss-page__aside" aria-label="Sidebar">
+		<aside class="ss-page__aside" aria-label={t.sidebar}>
 			<div class="ss-page__sticky">
 				<WidgetNewsletter />
 				<WidgetTraining />

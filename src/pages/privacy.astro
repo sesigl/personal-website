@@ -1,6 +1,6 @@
 ---
 import LegalPage from "../components/LegalPage.astro";
-import { privacyAlternates } from "../lib/content/legal/privacyAlternates";
+import { localizedPath } from "../i18n/routes";
 
 const seoMetaDescription =
 	"Privacy policy of sebastiansigl.com: which personal data the website, the newsletter and the training inquiry form process, why, and which rights you have.";
@@ -10,8 +10,7 @@ const seoMetaDescription =
 	title="Privacy Policy"
 	description={seoMetaDescription}
 	kicker="Legal · Last updated 6.12.2026"
-	alternates={privacyAlternates}
-	otherLanguage={{ label: "Diese Seite auf Deutsch", href: "/de/datenschutz", hreflang: "de" }}
+	route="privacy"
 >
 	<p>
 		This page explains which personal data sebastiansigl.com processes, why, and which rights you
@@ -57,7 +56,7 @@ const seoMetaDescription =
 
 	<h2>Training inquiry form</h2>
 	<p>
-		If you send an inquiry on the <a href="/ai-training">AI Training & Coaching</a> page, I process
+		If you send an inquiry on the <a href={localizedPath("training", "en")}>AI Training & Coaching</a> page, I process
 		the data you enter: your name, your email address, your company if you name one, the format you
 		are interested in and your message. I use this data only to answer your inquiry and to prepare a
 		proposal.

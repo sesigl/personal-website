@@ -8,7 +8,6 @@ import type { InquiryAudience, InquiryFormat, InquiryLocale } from "../../domain
  */
 export interface TrainingContent {
 	locale: InquiryLocale;
-	path: string;
 	seo: { title: string; description: string; serviceName: string; serviceType: string };
 	hero: { kicker: string; before: string; highlight: string; after: string; lede: string; cta: string };
 	audiences: { title: string; items: { kicker: string; title: string; text: string }[] };
@@ -19,7 +18,6 @@ export interface TrainingContent {
 		title: string;
 		paragraphs: string[];
 		writingIntro: string;
-		writing: { title: string; href: string }[];
 		aboutLink: string;
 	};
 	faq: { title: string; items: { question: string; answer: string }[] };
@@ -34,7 +32,6 @@ export interface TrainingContent {
 		text: string;
 		cta: string;
 		facts: { label: string; value: string }[];
-		otherLanguage: { label: string; href: string; hreflang: InquiryLocale };
 	};
 }
 
@@ -53,7 +50,7 @@ export interface InquiryFormCopy {
 	messageHint: string;
 	submit: string;
 	submitting: string;
-	privacy: { before: string; link: string; href: string; after: string };
+	privacy: { before: string; link: string; after: string };
 	noScript: string;
 	status: {
 		success: { title: string; text: string };
@@ -63,12 +60,8 @@ export interface InquiryFormCopy {
 	};
 }
 
-const EN_PATH = "/ai-training";
-const DE_PATH = "/de/ki-training";
-
 const en: TrainingContent = {
 	locale: "en",
-	path: EN_PATH,
 	seo: {
 		title: "AI Training & Coaching for Teams and Individuals",
 		description:
@@ -184,24 +177,6 @@ const en: TrainingContent = {
 			"I offer training and coaching as an independent freelance trainer. My work is teaching: you and your team build and own the results, and I don't sell tools or licenses, so my recommendations stay independent.",
 		],
 		writingIntro: "I also write about these topics. A few places to start:",
-		writing: [
-			{
-				title: "Why Most Teams Fail at AI Coding (And the Two Strategies That Actually Work)",
-				href: "/blog/disciplined-augmentation-augmented-coding-2",
-			},
-			{
-				title: "MCP Servers Have a Context Cost. Make Sure They Earn It.",
-				href: "/blog/mcp-servers-context-cost",
-			},
-			{
-				title: "Bounded Contexts as Cognitive Boundaries for AI and Humans",
-				href: "/blog/bounded-contexts-cognitive-boundaries-ai-humans",
-			},
-			{
-				title: "The 5 Biases That Can Silently Kill Your LLM Evaluations",
-				href: "/blog/llm-as-a-judge",
-			},
-		],
 		aboutLink: "More about me",
 	},
 	faq: {
@@ -264,7 +239,6 @@ const en: TrainingContent = {
 			privacy: {
 				before: "I use your details only to answer your inquiry. See the",
 				link: "privacy policy",
-				href: "/privacy",
 				after: ".",
 			},
 			noScript: "The form needs JavaScript. You can also write to support@sebastiansigl.com.",
@@ -298,13 +272,11 @@ const en: TrainingContent = {
 			{ label: "Where", value: "Remote, on-site in DACH" },
 			{ label: "Languages", value: "German, English" },
 		],
-		otherLanguage: { label: "Diese Seite auf Deutsch", href: DE_PATH, hreflang: "de" },
 	},
 };
 
 const de: TrainingContent = {
 	locale: "de",
-	path: DE_PATH,
 	seo: {
 		title: "KI-Training & Coaching: Schulungen und Workshops",
 		description:
@@ -420,8 +392,7 @@ const de: TrainingContent = {
 			"Training und Coaching biete ich als unabhängiger, freiberuflicher Trainer an. Meine Arbeit ist das Unterrichten: Du und dein Team bauen die Ergebnisse selbst und behalten sie, und ich verkaufe keine Tools oder Lizenzen. So bleiben meine Empfehlungen unabhängig.",
 		],
 		writingIntro: "Ich schreibe auch über diese Themen (auf Englisch). Ein paar Einstiege:",
-		writing: en.about.writing,
-		aboutLink: "Mehr über mich (auf Englisch)",
+		aboutLink: "Mehr über mich",
 	},
 	faq: {
 		title: "Häufige Fragen",
@@ -483,7 +454,6 @@ const de: TrainingContent = {
 			privacy: {
 				before: "Ich verwende deine Angaben nur, um deine Anfrage zu beantworten. Mehr dazu in der",
 				link: "Datenschutzerklärung",
-				href: "/de/datenschutz",
 				after: ".",
 			},
 			noScript: "Das Formular braucht JavaScript. Du kannst auch an support@sebastiansigl.com schreiben.",
@@ -517,15 +487,19 @@ const de: TrainingContent = {
 			{ label: "Ort", value: "Remote, vor Ort in DACH" },
 			{ label: "Sprachen", value: "Deutsch, Englisch" },
 		],
-		otherLanguage: { label: "This page in English", href: EN_PATH, hreflang: "en" },
 	},
 };
 
 export const trainingContent: Record<InquiryLocale, TrainingContent> = { en, de };
 
-/** hreflang alternates, shared by both language versions. */
-export const trainingAlternates = [
-	{ hreflang: "en", href: EN_PATH },
-	{ hreflang: "de", href: DE_PATH },
-	{ hreflang: "x-default", href: EN_PATH },
+/**
+ * Slugs of the articles the training page recommends. The page looks them up
+ * in the blog collection, so a renamed or removed article fails the build
+ * instead of leaving a dead link.
+ */
+export const TRAINING_ARTICLE_SLUGS = [
+	"why-teams-fail-ai-coding-strategies-that-work",
+	"mcp-servers-context-cost",
+	"bounded-contexts-cognitive-boundaries-ai-humans",
+	"llm-judge-biases-and-how-to-fix-them",
 ];

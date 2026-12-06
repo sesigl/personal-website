@@ -1,19 +1,19 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import type { RouteId } from "../i18n/routes";
+import { routePaths } from "../i18n/routes";
 
 interface Props {
 	title: string;
 	description: string;
 	kicker: string;
-	lang?: "en" | "de";
-	alternates?: { hreflang: string; href: string }[];
-	otherLanguage?: { label: string; href: string; hreflang: "en" | "de" };
+	route: RouteId;
 }
 
-const { title, description, kicker, lang = "en", alternates, otherLanguage } = Astro.props;
+const { title, description, kicker, route } = Astro.props;
 ---
 
-<Layout active={undefined} title={title} description={description} lang={lang} alternates={alternates}>
+<Layout active={undefined} title={title} description={description} paths={routePaths(route)}>
 	<div class="ss-page ss-page--single">
 		<div class="ss-page__col">
 			<section class="ss-stack-6 ss-page__narrow">
@@ -22,18 +22,6 @@ const { title, description, kicker, lang = "en", alternates, otherLanguage } = A
 				<div class="ss-prose">
 					<slot />
 				</div>
-				{
-					otherLanguage ? (
-						<a
-							class="ss-widget__foot"
-							href={otherLanguage.href}
-							hreflang={otherLanguage.hreflang}
-							lang={otherLanguage.hreflang}
-						>
-							{otherLanguage.label} →
-						</a>
-					) : null
-				}
 			</section>
 		</div>
 	</div>

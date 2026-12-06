@@ -1,8 +1,11 @@
 ---
+import { getEntry } from "astro:content";
 import CheckList from "../CheckList.astro";
 import InquiryForm from "../InquiryForm.astro";
 import Layout from "../../layouts/Layout.astro";
-import { trainingAlternates, type TrainingContent } from "../../lib/content/training/trainingContent";
+import { articlePath, localizedPath, routePaths } from "../../i18n/routes";
+import { useTranslations } from "../../i18n/ui";
+import { TRAINING_ARTICLE_SLUGS, type TrainingContent } from "../../lib/content/training/trainingContent";
 import { buildTrainingStructuredData } from "../../lib/content/training/trainingStructuredData";
 
 interface Props {
@@ -10,15 +13,27 @@ interface Props {
 }
 
 const { content } = Astro.props;
+const t = useTranslations(content.locale);
 const number = (index: number) => String(index + 1).padStart(2, "0");
+
+const articles = await Promise.all(
+	TRAINING_ARTICLE_SLUGS.map(async (slug) => {
+		const post = await getEntry("blog", slug);
+
+		if (!post) {
+			throw new Error(`The training page links to the article "${slug}", which does not exist.`);
+		}
+
+		return { title: post.data.title, href: articlePath(post.id) };
+	}),
+);
 ---
 
 <Layout
 	active="training"
 	title={content.seo.title}
 	description={content.seo.description}
-	lang={content.locale}
-	alternates={trainingAlternates}
+	paths={routePaths("training")}
 	structuredData={buildTrainingStructuredData(content)}
 >
 	<div class="ss-page">
@@ -117,16 +132,16 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 						<p>{content.about.writingIntro}</p>
 						<ul class="ss-training-links">
 							{
-								content.about.writing.map((post) => (
+								articles.map((post) => (
 									<li>
-										<a href={post.href} hreflang="en">
+										<a href={post.href} hreflang="en" lang="en">
 											{post.title}
 										</a>
 									</li>
 								))
 							}
 						</ul>
-						<p><a href="/about" hreflang="en">{content.about.aboutLink}</a></p>
+						<p><a href={localizedPath("about", content.locale)}>{content.about.aboutLink}</a></p>
 					</div>
 				</section>
 
@@ -157,7 +172,7 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 				</section>
 			</div>
 		</div>
-		<aside class="ss-page__aside" aria-label="Sidebar">
+		<aside class="ss-page__aside" aria-label={t.sidebar}>
 			<div class="ss-page__sticky">
 				<section class="ss-card" aria-labelledby="training-aside-title">
 					<div class="ss-widget">
@@ -177,14 +192,6 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 						</dl>
 					</div>
 				</section>
-				<a
-					class="ss-widget__foot"
-					href={content.aside.otherLanguage.href}
-					hreflang={content.aside.otherLanguage.hreflang}
-					lang={content.aside.otherLanguage.hreflang}
-				>
-					{content.aside.otherLanguage.label} →
-				</a>
 			</div>
 		</aside>
 	</div>

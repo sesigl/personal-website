@@ -1,27 +1,35 @@
 ---
 import Icon from './Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import { otherLocale, toLocale } from '../i18n/locales';
+import { localizedPath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 
 interface Props {
 	active?: 'home' | 'about' | 'training' | 'subscribe' | 'search';
 	query?: string;
+	/** Where the language switch leads: this page in the other language. */
+	switchHref: string;
 }
 
-const { active, query = '' } = Astro.props;
+const { active, query = '', switchHref } = Astro.props;
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
 
 const nav = [
-	{ id: 'home', label: 'Writing', href: '/' },
-	{ id: 'about', label: 'About', href: '/about' },
-	{ id: 'training', label: 'Training', href: '/ai-training' },
+	{ id: 'home', label: t.nav.writing, href: localizedPath('home', locale) },
+	{ id: 'about', label: t.nav.about, href: localizedPath('about', locale) },
+	{ id: 'training', label: t.nav.training, href: localizedPath('training', locale) },
 ];
 ---
 
 <header class="ss-topbar">
 	<div class="ss-topbar__inner">
-		<a class="ss-brand" href="/">
+		<a class="ss-brand" href={localizedPath('home', locale)}>
 			<span class="ss-brand__mark" aria-hidden="true"></span>sebastian.sigl
 		</a>
-		<nav aria-label="Primary">
+		<nav aria-label={t.nav.primary}>
 			<ul class="ss-topnav">
 				{nav.map((item) => (
 					<li>
@@ -30,9 +38,9 @@ const nav = [
 				))}
 			</ul>
 		</nav>
-		<form class="ss-topbar__search" role="search" method="get" action="/search">
+		<form class="ss-topbar__search" role="search" method="get" action={localizedPath('search', locale)}>
 			<div class="ss-field">
-				<label class="ss-sr-only" for="search">Search articles</label>
+				<label class="ss-sr-only" for="search">{t.search.label}</label>
 				<div class="ss-input-wrap">
 					<span class="ss-input-wrap__icon"><Icon name="search" size={14} /></span>
 					<input
@@ -40,7 +48,7 @@ const nav = [
 						class="ss-input"
 						type="search"
 						name="q"
-						placeholder="Search articles"
+						placeholder={t.search.placeholder}
 						value={query}
 						autocomplete="off"
 					/>
@@ -49,8 +57,18 @@ const nav = [
 			</div>
 		</form>
 		<div class="ss-topbar__actions">
+			<a
+				class="ss-icon-btn ss-lang-switch"
+				href={switchHref}
+				hreflang={otherLocale(locale)}
+				lang={otherLocale(locale)}
+				aria-label={t.languageSwitch.title}
+				title={t.languageSwitch.title}
+			>
+				{t.languageSwitch.label}
+			</a>
 			<ThemeToggle />
-			<a class="ss-btn ss-btn--primary ss-btn--sm ss-topbar__subscribe" href="/subscribe">Subscribe</a>
+			<a class="ss-btn ss-btn--primary ss-btn--sm ss-topbar__subscribe" href={localizedPath('subscribe', locale)}>{t.nav.subscribe}</a>
 		</div>
 	</div>
 </header>

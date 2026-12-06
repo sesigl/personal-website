@@ -376,3 +376,30 @@ select.ss-input {
 .ss-training-links ::marker {
 	color: var(--accent);
 }
+
+/* Language switch in the top bar: a two-letter code in the shape of an icon button. */
+.ss-lang-switch {
+	font: var(--fw-medium) var(--fs-xs) / 1 var(--font-mono);
+	letter-spacing: var(--tracking-caps);
+	text-decoration: none;
+}
+.ss-lang-switch:hover {
+	text-decoration: none;
+}
+
+/* Small screens: the switch takes less room, a long search placeholder ends
+   with an ellipsis, and the narrowest phones drop the top bar search, because
+   the bottom navigation has a search entry. */
+@media (max-width: 767px) {
+	.ss-lang-switch {
+		width: 30px;
+	}
+	.ss-topbar__search .ss-input {
+		text-overflow: ellipsis;
+	}
+}
+@media (max-width: 359px) {
+	.ss-topbar__search {
+		visibility: hidden;
+	}
+}

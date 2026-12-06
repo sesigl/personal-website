@@ -1,0 +1,126 @@
+---
+import BackButton from "../BackButton.astro";
+import Icon from "../Icon.astro";
+import PostItem from "../PostItem.astro";
+import WidgetBook from "../WidgetBook.astro";
+import Layout from "../../layouts/Layout.astro";
+import PostRepository, { type Post } from "../../lib/domain/article/PostRepository";
+import { toLocale } from "../../i18n/locales";
+import { articlePath, categoryPath, localizedPath, routePaths } from "../../i18n/routes";
+import { plural, useTranslations } from "../../i18n/ui";
+import { homeContent } from "../../lib/content/home/homeContent";
+import { searchContent } from "../../lib/content/search/searchContent";
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const content = searchContent[locale];
+const categories = homeContent[locale].categories;
+
+const postRepository = new PostRepository();
+
+const params = Astro.url.searchParams;
+const searchQuery = params.get("q")?.trim() ?? "";
+
+const isCategoryOnly = params.get("categoryOnly") !== null;
+let searchResultPosts: Post[] = [];
+
+if (searchQuery) {
+	searchResultPosts = await postRepository.findPostByQuery(searchQuery, isCategoryOnly);
+}
+
+const seoMetaTitle = searchQuery
+	? isCategoryOnly
+		? content.seo.category(searchQuery)
+		: content.seo.results(searchQuery)
+	: content.seo.empty;
+const heading = searchQuery
+	? isCategoryOnly
+		? content.title.category(searchQuery)
+		: content.title.results(searchQuery)
+	: content.title.empty;
+---
+
+<Layout
+	active="search"
+	title={seoMetaTitle}
+	description={content.seo.description(searchQuery)}
+	searchQuery={isCategoryOnly ? "" : searchQuery}
+	paths={routePaths("search")}
+>
+	<div class="ss-page">
+		<div class="ss-page__col">
+			<div class="ss-stack-6">
+				<div><BackButton /></div>
+				<div class="ss-stack-4">
+					<div class="ss-kicker">{isCategoryOnly ? content.kicker.category : content.kicker.search}</div>
+					<h1 class="ss-h1" aria-live="polite">{heading}</h1>
+					<form
+						role="search"
+						method="get"
+						action={localizedPath("search", locale)}
+						style="display:flex;gap:8px;max-width:560px"
+					>
+						<div style="flex:1">
+							<label class="ss-sr-only" for="search-page">{content.label}</label>
+							<div class="ss-input-wrap">
+								<span class="ss-input-wrap__icon"><Icon name="search" size={14} /></span>
+								<input
+									id="search-page"
+									class="ss-input ss-input--lg"
+									type="search"
+									name="q"
+									placeholder={content.placeholder}
+									value={searchQuery}
+								/>
+							</div>
+						</div>
+						<button class="ss-btn ss-btn--primary ss-btn--lg" type="submit">{content.submit}</button>
+					</form>
+				</div>
+				<div>
+					{
+						searchQuery ? (
+							<div class="ss-toolbar">
+								<span class="ss-kicker">
+									{searchResultPosts.length} {plural(searchResultPosts.length, t.articleCount)}
+								</span>
+							</div>
+						) : null
+					}
+					{
+						searchResultPosts.length ? (
+							<ol class="ss-post-list">
+								{searchResultPosts.map((post) => (
+									<li>
+										<PostItem
+											title={post.data.title}
+											description={post.data.description}
+											date={post.data.pubDate}
+											readingTime={post.data.readingTimeInMinutes ?? 10}
+											href={post.data.link ?? articlePath(post.data.slug)}
+											category={post.data.category}
+											showTags={true}
+											headingLevel={2}
+										/>
+									</li>
+								))}
+							</ol>
+						) : searchQuery ? (
+							<div class="ss-empty">
+								<p class="ss-h4">{content.noResults(searchQuery)}</p>
+								<p>
+									{content.browse.before}{" "}<a href={categoryPath("tech", locale)}>{categories.tech}</a>{" "}{content.browse.between}{" "}<a href={categoryPath("leadership", locale)}>{categories.leadership}</a>{content.browse.after}
+								</p>
+							</div>
+						) : null
+					}
+				</div>
+			</div>
+		</div>
+		<aside class="ss-page__aside" aria-label={t.sidebar}>
+			<div class="ss-page__sticky">
+				<WidgetBook />
+			</div>
+		</aside>
+	</div>
+</Layout>

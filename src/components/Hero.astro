@@ -7,6 +7,7 @@ interface Stat {
 interface Props {
 	kicker?: string;
 	avatarSrc?: string;
+	avatarAlt?: string;
 	title?: string;
 	before?: string;
 	highlight?: string;
@@ -18,6 +19,7 @@ interface Props {
 const {
 	kicker = 'Staff Engineer · Adevinta',
 	avatarSrc,
+	avatarAlt = 'Sebastian Sigl',
 	title,
 	before,
 	highlight,
@@ -29,11 +31,11 @@ const {
 
 <section class="ss-hero">
 	<div class="ss-hero__kicker">
-		{avatarSrc ? <img class="ss-hero__avatar" src={avatarSrc} width="32" height="32" alt="Sebastian Sigl" /> : null}
+		{avatarSrc ? <img class="ss-hero__avatar" src={avatarSrc} width="32" height="32" alt={avatarAlt} /> : null}
 		<span class="ss-kicker">{kicker}</span>
 	</div>
 	<h1 class="ss-display ss-hero__title">
-		{title ?? <>{before} <span class="ss-hl">{highlight}</span> {after}</>}
+		{title ?? <>{before}{" "}<span class="ss-hl">{highlight}</span>{" "}{after}</>}
 	</h1>
 	{lede ? <p class="ss-lede ss-hero__lede">{lede}</p> : null}
 	{

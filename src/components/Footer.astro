@@ -1,5 +1,11 @@
 ---
 import Icon from './Icon.astro';
+import { toLocale } from '../i18n/locales';
+import { localizedPath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
 
 const social = [
 	{ id: 'github', label: 'GitHub', href: 'https://github.com/sesigl' },
@@ -16,7 +22,7 @@ const year = new Date().getFullYear();
 <footer class="ss-footer">
 	<div class="ss-footer__inner">
 		<p class="ss-footer__copy">© {year} Sebastian Sigl</p>
-		<ul class="ss-footer__links" aria-label="Social and legal links">
+		<ul class="ss-footer__links" aria-label={t.footer.links}>
 			{social.map((item) => (
 				<li>
 					<a
@@ -24,17 +30,17 @@ const year = new Date().getFullYear();
 						href={item.href}
 						target="_blank"
 						rel="noopener noreferrer"
-						aria-label={`${item.label} (opens in a new tab)`}
+						aria-label={`${item.label} ${t.footer.newTab}`}
 					>
 						<Icon name={item.id} size={16} />
 					</a>
 				</li>
 			))}
 			<li aria-hidden="true" class="ss-footer__sep"></li>
-			<li><a class="ss-footer__text" href="/rss.xml">RSS</a></li>
-			<li><a class="ss-footer__text" href="/ai-training">Training</a></li>
-			<li><a class="ss-footer__text" href="/imprint">Imprint</a></li>
-			<li><a class="ss-footer__text" href="/privacy">Privacy</a></li>
+			<li><a class="ss-footer__text" href="/rss.xml" hreflang="en">{t.footer.rss}</a></li>
+			<li><a class="ss-footer__text" href={localizedPath('training', locale)}>{t.footer.training}</a></li>
+			<li><a class="ss-footer__text" href={localizedPath('imprint', locale)}>{t.footer.imprint}</a></li>
+			<li><a class="ss-footer__text" href={localizedPath('privacy', locale)}>{t.footer.privacy}</a></li>
 		</ul>
 	</div>
 </footer>

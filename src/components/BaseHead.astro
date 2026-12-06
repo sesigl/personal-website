@@ -2,6 +2,8 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import { getImage } from 'astro:assets';
+import { OG_LOCALES, otherLocale, toLocale } from '../i18n/locales';
+import { alternateLinks, type LocalizedPaths } from '../i18n/routes';
 import '../styles/style.css';
 
 interface Props {
@@ -9,10 +11,8 @@ interface Props {
 	description: string;
 	image?: string;
 	canonicalLink?: string;
-	/** Language of the page, used for og:locale. */
-	lang?: 'en' | 'de';
-	/** Other language versions of this page, as site-relative paths. */
-	alternates?: { hreflang: string; href: string }[];
+	/** Paths of this page in every locale. Omit for pages that exist in one language only. */
+	paths?: LocalizedPaths;
 	/** schema.org data, rendered as JSON-LD. */
 	structuredData?: Record<string, unknown>;
 }
@@ -22,20 +22,20 @@ const {
 	description,
 	image = "/src/images/about_v3.png",
 	canonicalLink,
-	lang = 'en',
-	alternates = [],
+	paths,
 	structuredData,
 } = Astro.props;
 
-const ogLocale = lang === 'de' ? 'de_DE' : 'en_US';
+const locale = toLocale(Astro.currentLocale);
 
 // hreflang URLs must be the canonical URLs of the other versions. The build
 // serves pages with a trailing slash, so follow the form of the current path.
 const withTrailingSlash = Astro.url.pathname.endsWith('/');
-const alternateLinks = alternates.map((alternate) => ({
-	hreflang: alternate.hreflang,
-	href: new URL(withTrailingSlash ? `${alternate.href}/` : alternate.href, Astro.site),
-}));
+const toCanonicalUrl = (path: string) =>
+	new URL(withTrailingSlash && !path.endsWith('/') ? `${path}/` : path, Astro.site);
+const alternates = paths
+	? alternateLinks(paths).map((alternate) => ({ ...alternate, href: toCanonicalUrl(alternate.href) }))
+	: [];
 
 const canonicalURL = canonicalLink ? canonicalLink : new URL(Astro.url.pathname, Astro.site);
 
@@ -72,7 +72,7 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
-{alternateLinks.map((alternate) => (
+{alternates.map((alternate) => (
 	<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
 ))}
 
@@ -83,7 +83,8 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:locale" content={ogLocale} />
+<meta property="og:locale" content={OG_LOCALES[locale]} />
+{paths ? <meta property="og:locale:alternate" content={OG_LOCALES[otherLocale(locale)]} /> : null}
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

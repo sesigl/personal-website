@@ -1,4 +1,6 @@
 ---
+import { useTranslations } from '../i18n/ui';
+
 interface Props {
 	title: string;
 	description?: string;
@@ -7,6 +9,7 @@ interface Props {
 }
 
 const { title, description, logo, href } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
 
 let host = '';
 try {
@@ -26,5 +29,5 @@ try {
 		{description ? <p class="ss-project__desc">{description}</p> : null}
 		{host ? <div class="ss-project__foot"><span>{host}</span></div> : null}
 	</div>
-	<span class="ss-sr-only">(opens in a new tab)</span>
+	<span class="ss-sr-only">{t.newTab}</span>
 </a>
