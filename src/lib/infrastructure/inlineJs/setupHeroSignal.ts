@@ -1,29 +1,21 @@
-import { buildSignalGraph, type SignalGraph } from "./heroSignalGraph";
-
-interface Pulse {
-    from: number;
-    to: number;
-    /** 0 at `from`, 1 at `to`. */
-    progress: number;
-    speed: number;
-}
+import { blend, buildDotField, embeddingAt, similarity, wanderingQuery, type Embedding, type FieldDot } from "./heroSimilarityField";
 
 interface Palette {
     accent: string;
-    line: string;
-    node: string;
+    dot: string;
 }
 
-const PULSE_COUNT = 4;
-const INTRO_IN_MS = 1600;
-const POINTER_REACH = 150;
-/** One node per this many square pixels, so the network looks alike on every screen. */
-const AREA_PER_NODE = 6200;
+const SPACING = 19;
+const INTRO_MS = 1800;
+/** How fast the query follows the pointer: time in ms to cover most of the way. */
+const FOLLOW_MS = 260;
 
 /**
- * The animation in the hero of the home page: a small network of nodes with
- * signals that travel from node to node. It stands for the topics of the site
- * (systems, search, agents) and reacts to the pointer.
+ * The animation in the hero of the home page: a field of dots that shows a
+ * vector search. Every dot has an embedding. A query moves slowly through the
+ * space, and each dot grows with its cosine similarity to the query. The best
+ * matches take the accent colour. When the visitor points at a place, that
+ * place becomes the query, so all places similar to it light up.
  *
  * It is decoration only: hidden from screen readers, paused when it is not
  * visible, and a still image for visitors who prefer reduced motion.
@@ -41,12 +33,10 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
 
     let width = 0;
     let height = 0;
-    let graph: SignalGraph = { nodes: [], edges: [], neighbors: [] };
-    let positions: { x: number; y: number }[] = [];
-    let glow: number[] = [];
-    let pulses: Pulse[] = [];
+    let dots: FieldDot[] = [];
     let palette = readPalette();
     let pointer: { x: number; y: number } | null = null;
+    let pointerQuery: Embedding | null = null;
     let pointerStrength = 0;
     let startedAt = 0;
     let lastFrameAt = 0;
@@ -59,8 +49,7 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
 
         return {
             accent: value("--accent", "#c2410c"),
-            line: value("--text-faint", "#8a8a85"),
-            node: value("--text-strong", "#111111"),
+            dot: value("--text-strong", "#111111"),
         };
     }
 
@@ -78,145 +67,64 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
         draw.setTransform(scale, 0, 0, scale, 0, 0);
-
-        const count = Math.max(12, Math.min(40, Math.round((width * height) / AREA_PER_NODE)));
-        graph = buildSignalGraph(width, height, count, Math.random);
-        positions = graph.nodes.map((node) => ({ x: node.x, y: node.y }));
-        glow = graph.nodes.map(() => 0);
-        pulses = Array.from({ length: Math.min(PULSE_COUNT, graph.edges.length) }, (_, index) => newPulse(index / PULSE_COUNT));
-    }
-
-    function newPulse(progress = 0): Pulse {
-        const [from, to] = graph.edges[Math.floor(Math.random() * graph.edges.length)];
-
-        return { from, to, progress, speed: 0.00035 + Math.random() * 0.00035 };
-    }
-
-    /** At a node the pulse picks the next connection, and avoids going straight back. */
-    function advance(pulse: Pulse) {
-        const options = graph.neighbors[pulse.to].filter((next) => next !== pulse.from);
-        const next = options.length > 0 ? options[Math.floor(Math.random() * options.length)] : pulse.from;
-
-        glow[pulse.to] = 1;
-        pulse.from = pulse.to;
-        pulse.to = next;
-        pulse.progress = 0;
+        dots = buildDotField(width, height, SPACING);
     }
 
     function render(now: number, moving: boolean) {
         const elapsed = moving ? Math.min(now - lastFrameAt, 64) : 0;
-        const intro = moving ? easeOut(Math.min((now - startedAt) / INTRO_IN_MS, 1)) : 1;
+        const intro = moving ? Math.min((now - startedAt) / INTRO_MS, 1) : 1;
         lastFrameAt = now;
 
-        pointerStrength += ((pointer ? 1 : 0) - pointerStrength) * Math.min(elapsed / 180, 1);
+        // The query wanders on its own. The pointer takes it over, softly.
+        let query = wanderingQuery(moving ? now / 1000 : 20);
 
-        graph.nodes.forEach((node, index) => {
-            // A slow drift, and a slight shift against the pointer: close nodes move more than far ones.
-            const drift = moving ? now * 0.00035 : 0;
-            const shiftX = pointer ? ((pointer.x - width / 2) / width) * -14 * node.depth * pointerStrength : 0;
-            const shiftY = pointer ? ((pointer.y - height / 2) / height) * -10 * node.depth * pointerStrength : 0;
+        if (pointer) {
+            const target = embeddingAt(pointer.x, pointer.y);
+            pointerQuery = pointerQuery ? blend(pointerQuery, target, Math.min(elapsed / FOLLOW_MS, 1)) : target;
+        }
 
-            positions[index].x = node.x + Math.sin(drift + node.phase) * 7 * node.depth + shiftX;
-            positions[index].y = node.y + Math.cos(drift * 0.8 + node.phase) * 7 * node.depth + shiftY;
-            glow[index] = Math.max(0, glow[index] - elapsed / 900);
-        });
+        pointerStrength += ((pointer ? 1 : 0) - pointerStrength) * Math.min(elapsed / 420, 1);
+
+        if (pointerQuery && pointerStrength > 0.002) {
+            query = blend(query, pointerQuery, pointerStrength);
+        } else if (!pointer) {
+            pointerQuery = null;
+        }
 
         draw.clearRect(0, 0, width, height);
-        draw.lineCap = "round";
 
-        const nearPointer = (point: { x: number; y: number }) =>
-            pointer ? Math.max(0, 1 - Math.hypot(point.x - pointer.x, point.y - pointer.y) / POINTER_REACH) * pointerStrength : 0;
+        // Two passes, so the canvas changes colour only once.
+        const sizes = dots.map((dot) => {
+            // The field appears as a wave that runs in from the right edge.
+            const appear = smoothstep(0, 1, intro * 1.7 - ((width - dot.x) / width) * 0.7);
+            const match = smoothstep(0.5, 1, similarity(query, dot.embedding));
 
-        graph.edges.forEach(([from, to], index) => {
-            const a = positions[from];
-            const b = positions[to];
-            // The connections draw themselves one after the other when the page opens.
-            const drawn = Math.max(0, Math.min(1, intro * 1.6 - (index / graph.edges.length) * 0.6));
-            const lit = Math.max(glow[from], glow[to]) * 0.35 + Math.max(nearPointer(a), nearPointer(b)) * 0.4;
-
-            draw.globalAlpha = 0.16 + lit;
-            draw.strokeStyle = lit > 0.2 ? palette.accent : palette.line;
-            draw.lineWidth = 1;
-            draw.beginPath();
-            draw.moveTo(a.x, a.y);
-            draw.lineTo(a.x + (b.x - a.x) * drawn, a.y + (b.y - a.y) * drawn);
-            draw.stroke();
+            return { appear, match, radius: (0.7 + match * match * 2.9) * appear };
         });
 
-        // The pointer joins the network: nodes in reach link to it.
-        if (pointer && pointerStrength > 0.01) {
-            positions.forEach((position) => {
-                const reach = nearPointer(position);
+        draw.fillStyle = palette.dot;
+        dots.forEach((dot, index) => {
+            const { appear, match, radius } = sizes[index];
 
-                if (reach > 0) {
-                    draw.globalAlpha = reach * 0.5;
-                    draw.strokeStyle = palette.accent;
-                    draw.beginPath();
-                    draw.moveTo(position.x, position.y);
-                    draw.lineTo(pointer!.x, pointer!.y);
-                    draw.stroke();
-                }
-            });
-        }
-
-        if (moving && intro >= 1) {
-            pulses.forEach((pulse) => {
-                pulse.progress += pulse.speed * elapsed;
-
-                if (pulse.progress >= 1) {
-                    advance(pulse);
-                }
-
-                const a = positions[pulse.from];
-                const b = positions[pulse.to];
-                const eased = easeInOut(pulse.progress);
-                const headX = a.x + (b.x - a.x) * eased;
-                const headY = a.y + (b.y - a.y) * eased;
-                const tail = Math.max(0, eased - 0.28);
-                const trail = draw.createLinearGradient(a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail, headX, headY);
-
-                trail.addColorStop(0, "transparent");
-                trail.addColorStop(1, palette.accent);
-
-                draw.globalAlpha = 0.9;
-                draw.strokeStyle = trail;
-                draw.lineWidth = 1.6;
+            if (radius > 0.05) {
+                draw.globalAlpha = (0.14 + match * 0.34) * appear;
                 draw.beginPath();
-                draw.moveTo(a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail);
-                draw.lineTo(headX, headY);
-                draw.stroke();
-
-                draw.shadowColor = palette.accent;
-                draw.shadowBlur = 12;
-                draw.fillStyle = palette.accent;
-                draw.beginPath();
-                draw.arc(headX, headY, 2.4, 0, Math.PI * 2);
+                draw.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
                 draw.fill();
-                draw.shadowBlur = 0;
-            });
-        }
-
-        graph.nodes.forEach((node, index) => {
-            const { x, y } = positions[index];
-            const appear = Math.max(0, Math.min(1, intro * 1.8 - (index / graph.nodes.length) * 0.8));
-            const lit = Math.max(glow[index], nearPointer(positions[index]));
-            const radius = (1.2 + node.depth * 2) * appear;
-
-            if (glow[index] > 0) {
-                // A ring that widens and fades after a signal arrived.
-                draw.globalAlpha = glow[index] * 0.5;
-                draw.strokeStyle = palette.accent;
-                draw.lineWidth = 1;
-                draw.beginPath();
-                draw.arc(x, y, radius + (1 - glow[index]) * 16, 0, Math.PI * 2);
-                draw.stroke();
             }
+        });
 
-            draw.globalAlpha = (0.25 + node.depth * 0.45) * appear + lit * 0.3;
-            draw.fillStyle = lit > 0.25 ? palette.accent : palette.node;
-            draw.beginPath();
-            draw.arc(x, y, radius + lit * 1.2, 0, Math.PI * 2);
-            draw.fill();
+        draw.fillStyle = palette.accent;
+        dots.forEach((dot, index) => {
+            const { appear, match, radius } = sizes[index];
+            const best = smoothstep(0.8, 0.98, match);
+
+            if (best > 0.01) {
+                draw.globalAlpha = best * appear;
+                draw.beginPath();
+                draw.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+                draw.fill();
+            }
         });
 
         draw.globalAlpha = 1;
@@ -276,5 +184,8 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
     });
 }
 
-const easeOut = (value: number) => 1 - Math.pow(1 - value, 3);
-const easeInOut = (value: number) => (value < 0.5 ? 2 * value * value : 1 - Math.pow(-2 * value + 2, 2) / 2);
+function smoothstep(from: number, to: number, value: number) {
+    const position = Math.max(0, Math.min(1, (value - from) / (to - from)));
+
+    return position * position * (3 - 2 * position);
+}
