@@ -41,6 +41,7 @@ The codebase follows domain-driven design patterns:
 src/lib/
 ├── domain/           # Core business logic
 │   ├── article/      # Blog post management
+│   ├── inquiry/      # Training and coaching inquiries from the contact form
 │   ├── newsletter/   # Newsletter contacts and sending
 │   └── user/         # User management
 ├── application/      # Application services
@@ -50,6 +51,7 @@ src/lib/
 ### Key Components
 - **Newsletter System**: Full-featured newsletter with AWS SES integration, contact management, and unsubscribe functionality
 - **Blog**: MDX-based blog posts with search via Fuse.js
+- **AI Training & Coaching**: Offer page in English (`/ai-training`) and German (`/de/ki-training`). The copy for both languages is in `src/lib/content/training/trainingContent.ts`. The inquiry form stores each inquiry in `training_inquiries` and notifies the site owner via AWS SES. Keep the wording to teaching (training, workshops, coaching, talks): the offer must stay a freelance teaching activity, so no "consulting" and no done-for-you delivery.
 - **Admin Interface**: Protected admin panel for newsletter management (password: ADMIN_PASSWORD env var)
 
 ### Environment Variables
