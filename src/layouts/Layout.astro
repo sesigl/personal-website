@@ -5,28 +5,43 @@ import SideNav from "../components/SideNav.astro";
 import TopBar from "../components/TopBar.astro";
 
 type Props = {
-	active?: "home" | "about" | "subscribe" | "search";
+	active?: "home" | "about" | "training" | "subscribe" | "search";
 	title: string;
 	description: string;
 	previewImage?: string;
 	canonicalLink?: string | null;
 	searchQuery?: string;
+	lang?: "en" | "de";
+	alternates?: { hreflang: string; href: string }[];
+	structuredData?: Record<string, unknown>;
 };
 
-const { title, description, active, previewImage, canonicalLink, searchQuery } =
-	Astro.props;
+const {
+	title,
+	description,
+	active,
+	previewImage,
+	canonicalLink,
+	searchQuery,
+	lang = "en",
+	alternates,
+	structuredData,
+} = Astro.props;
 
 const finalTitle = `${title} | Sebastian Sigl`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 	<head>
 		<BaseHead
 			title={finalTitle}
 			description={description}
 			image={previewImage}
 			canonicalLink={canonicalLink}
+			lang={lang}
+			alternates={alternates}
+			structuredData={structuredData}
 		/>
 		<script is:inline>
 			(function () {

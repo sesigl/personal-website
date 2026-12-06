@@ -9,9 +9,33 @@ interface Props {
 	description: string;
 	image?: string;
 	canonicalLink?: string;
+	/** Language of the page, used for og:locale. */
+	lang?: 'en' | 'de';
+	/** Other language versions of this page, as site-relative paths. */
+	alternates?: { hreflang: string; href: string }[];
+	/** schema.org data, rendered as JSON-LD. */
+	structuredData?: Record<string, unknown>;
 }
 
-const { title, description, image = "/src/images/about_v3.png", canonicalLink } = Astro.props;
+const {
+	title,
+	description,
+	image = "/src/images/about_v3.png",
+	canonicalLink,
+	lang = 'en',
+	alternates = [],
+	structuredData,
+} = Astro.props;
+
+const ogLocale = lang === 'de' ? 'de_DE' : 'en_US';
+
+// hreflang URLs must be the canonical URLs of the other versions. The build
+// serves pages with a trailing slash, so follow the form of the current path.
+const withTrailingSlash = Astro.url.pathname.endsWith('/');
+const alternateLinks = alternates.map((alternate) => ({
+	hreflang: alternate.hreflang,
+	href: new URL(withTrailingSlash ? `${alternate.href}/` : alternate.href, Astro.site),
+}));
 
 const canonicalURL = canonicalLink ? canonicalLink : new URL(Astro.url.pathname, Astro.site);
 
@@ -48,6 +72,9 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
+{alternateLinks.map((alternate) => (
+	<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+))}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -56,6 +83,7 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
+<meta property="og:locale" content={ogLocale} />
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
@@ -67,3 +95,7 @@ const socialImageFullPath = new URL(socialImage, Astro.url);
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={socialImageFullPath} />
+
+{structuredData ? (
+	<script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
+) : null}

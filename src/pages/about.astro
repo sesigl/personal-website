@@ -1,6 +1,7 @@
 ---
 import ExperienceTimeline from "../components/ExperienceTimeline.astro";
 import WidgetNewsletter from "../components/WidgetNewsletter.astro";
+import WidgetTraining from "../components/WidgetTraining.astro";
 import Layout from "../layouts/Layout.astro";
 
 const seoMetaDescriptionForAbout =
@@ -168,14 +169,16 @@ const experience = [
 							href="mailto:support@sebastiansigl.com">email</a
 						> or on <a href="https://x.com/sesigl" target="_blank" rel="noopener noreferrer"
 							>X</a
-						>. I am not taking on freelance work right now, but I am always open
-						to the right conversation.
+						>. I also teach what I learn: have a look at my <a href="/ai-training"
+							>AI training and coaching</a
+						> for individuals and teams.
 					</p>
 				</section>
 			</div>
 		</div>
 		<aside class="ss-page__aside" aria-label="Sidebar">
 			<div class="ss-page__sticky">
+				<WidgetTraining />
 				<WidgetNewsletter />
 			</div>
 		</aside>

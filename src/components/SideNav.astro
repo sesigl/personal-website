@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 
 interface Props {
-	active?: 'home' | 'about' | 'subscribe' | 'search';
+	active?: 'home' | 'about' | 'training' | 'subscribe' | 'search';
 }
 
 const { active } = Astro.props;
@@ -11,6 +11,7 @@ const items = [
 	{ id: 'home', label: 'Writing', icon: 'home', href: '/' },
 	{ id: 'search', label: 'Search', icon: 'search', href: '/search' },
 	{ id: 'about', label: 'About', icon: 'about', href: '/about' },
+	{ id: 'training', label: 'Training', icon: 'training', href: '/ai-training' },
 	{ id: 'subscribe', label: 'Subscribe', icon: 'subscribe', href: '/subscribe' },
 ];
 ---

@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
-	active?: 'home' | 'about' | 'subscribe' | 'search';
+	active?: 'home' | 'about' | 'training' | 'subscribe' | 'search';
 	query?: string;
 }
 
@@ -12,6 +12,7 @@ const { active, query = '' } = Astro.props;
 const nav = [
 	{ id: 'home', label: 'Writing', href: '/' },
 	{ id: 'about', label: 'About', href: '/about' },
+	{ id: 'training', label: 'Training', href: '/ai-training' },
 ];
 ---
 

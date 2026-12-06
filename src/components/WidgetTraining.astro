@@ -1,0 +1,26 @@
+---
+interface Props {
+	kicker?: string;
+	title?: string;
+	text?: string;
+	cta?: string;
+	href?: string;
+}
+
+const {
+	kicker = 'Training · Coaching',
+	title = 'Learn to work with AI.',
+	text = 'Hands-on AI training and coaching for individuals and teams: personal agents, agentic coding and team practices.',
+	cta = 'See the formats',
+	href = '/ai-training',
+} = Astro.props;
+---
+
+<section class="ss-card" aria-labelledby="training-widget-title">
+	<div class="ss-widget">
+		<div class="ss-kicker">{kicker}</div>
+		<h2 id="training-widget-title" class="ss-widget__title">{title}</h2>
+		<p class="ss-widget__text">{text}</p>
+		<a class="ss-btn ss-btn--secondary ss-btn--sm ss-btn--block" href={href}>{cta}</a>
+	</div>
+</section>

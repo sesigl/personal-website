@@ -6,6 +6,7 @@ import ProjectCard from "../components/ProjectCard.astro";
 import TalkCard from "../components/TalkCard.astro";
 import WidgetBook from "../components/WidgetBook.astro";
 import WidgetNewsletter from "../components/WidgetNewsletter.astro";
+import WidgetTraining from "../components/WidgetTraining.astro";
 import PostRepository from "../lib/domain/article/PostRepository";
 import StudyRepository from "../lib/domain/study/StudyRepository";
 import Layout from "./Layout.astro";
@@ -224,6 +225,7 @@ const projects = [
 		<aside class="ss-page__aside" aria-label="Sidebar">
 			<div class="ss-page__sticky">
 				<WidgetNewsletter />
+				<WidgetTraining />
 				<WidgetBook />
 			</div>
 		</aside>
