@@ -1,9 +1,12 @@
 ---
 import Icon from './Icon.astro';
+import { useTranslations } from '../i18n/ui';
+
+const t = useTranslations(Astro.currentLocale);
 ---
 
-<button type="button" class="ss-icon-btn" data-theme-toggle aria-pressed="false" aria-label="Toggle dark mode">
+<button type="button" class="ss-icon-btn" data-theme-toggle aria-pressed="false" aria-label={t.themeToggle.label}>
 	<Icon name="sun" class="js-theme-icon-light" />
 	<Icon name="moon" class="js-theme-icon-dark" />
-	<span class="ss-sr-only">Switch light / dark</span>
+	<span class="ss-sr-only">{t.themeToggle.text}</span>
 </button>

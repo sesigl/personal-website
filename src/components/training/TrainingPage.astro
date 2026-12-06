@@ -1,0 +1,204 @@
+---
+import { getEntry } from "astro:content";
+import CheckList from "../CheckList.astro";
+import InquiryForm from "../InquiryForm.astro";
+import Layout from "../../layouts/Layout.astro";
+import { articlePath, localizedPath, routePaths } from "../../i18n/routes";
+import { useTranslations } from "../../i18n/ui";
+import { TRAINING_ARTICLE_SLUGS, type TrainingContent } from "../../lib/content/training/trainingContent";
+import { buildTrainingStructuredData } from "../../lib/content/training/trainingStructuredData";
+
+interface Props {
+	content: TrainingContent;
+}
+
+const { content } = Astro.props;
+const t = useTranslations(content.locale);
+const number = (index: number) => String(index + 1).padStart(2, "0");
+
+const articles = await Promise.all(
+	TRAINING_ARTICLE_SLUGS.map(async (slug) => {
+		const post = await getEntry("blog", slug);
+
+		if (!post) {
+			throw new Error(`The training page links to the article "${slug}", which does not exist.`);
+		}
+
+		return { title: post.data.title, href: articlePath(post.id) };
+	}),
+);
+---
+
+<Layout
+	active="training"
+	title={content.seo.title}
+	description={content.seo.description}
+	paths={routePaths("training")}
+	structuredData={buildTrainingStructuredData(content)}
+>
+	<div class="ss-page">
+		<div class="ss-page__col">
+			<div class="ss-stack-10">
+				<section class="ss-stack-6">
+					<div class="ss-kicker">{content.hero.kicker}</div>
+					<h1 class="ss-display">
+						{content.hero.before}{" "}<span class="ss-hl">{content.hero.highlight}</span>{content.hero.after}
+					</h1>
+					<p class="ss-lede" style="max-width:60ch">{content.hero.lede}</p>
+					<div><a class="ss-btn ss-btn--primary ss-btn--lg" href="#inquiry">{content.hero.cta}</a></div>
+				</section>
+
+				<section aria-labelledby="audience">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n" aria-hidden="true">01</span>
+						<h2 id="audience" class="ss-section-title">{content.audiences.title}</h2>
+					</div>
+					<div class="ss-grid-2">
+						{
+							content.audiences.items.map((item) => (
+								<div class="ss-card">
+									<div class="ss-offer">
+										<div class="ss-kicker">{item.kicker}</div>
+										<h3 class="ss-offer__title">{item.title}</h3>
+										<p class="ss-offer__text">{item.text}</p>
+									</div>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<section aria-labelledby="topics" class="ss-stack-4">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n" aria-hidden="true">02</span>
+						<h2 id="topics" class="ss-section-title">{content.topics.title}</h2>
+						<span class="ss-section-head__end" aria-hidden="true">{content.topics.items.length}</span>
+					</div>
+					<p class="ss-muted" style="max-width:68ch">{content.topics.intro}</p>
+					<ol class="ss-topics">
+						{
+							content.topics.items.map((item, index) => (
+								<li>
+									<span class="ss-topics__n" aria-hidden="true">{number(index)}</span>
+									<div>
+										<h3 class="ss-topics__title">{item.title}</h3>
+										<p class="ss-topics__text">{item.text}</p>
+									</div>
+								</li>
+							))
+						}
+					</ol>
+				</section>
+
+				<section aria-labelledby="formats">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n" aria-hidden="true">03</span>
+						<h2 id="formats" class="ss-section-title">{content.formats.title}</h2>
+						<span class="ss-section-head__end" aria-hidden="true">{content.formats.items.length}</span>
+					</div>
+					<ul class="ss-topics">
+						{
+							content.formats.items.map((item, index) => (
+								<li>
+									<span class="ss-topics__n" aria-hidden="true">{number(index)}</span>
+									<div>
+										<div class="ss-topics__head">
+											<h3 class="ss-topics__title">{item.title}</h3>
+											<span class="ss-tag ss-tag--muted">{item.audience}</span>
+										</div>
+										<p class="ss-topics__text">{item.text}</p>
+									</div>
+								</li>
+							))
+						}
+					</ul>
+					<p class="ss-training-cta">
+						{content.formats.cta.text}{" "}<a href="#inquiry">{content.formats.cta.link}</a>
+					</p>
+				</section>
+
+				<section aria-labelledby="start">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n" aria-hidden="true">04</span>
+						<h2 id="start" class="ss-section-title">{content.start.title}</h2>
+					</div>
+					<CheckList items={content.start.steps} />
+				</section>
+
+				<section aria-labelledby="trainer" class="ss-stack-4">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n" aria-hidden="true">05</span>
+						<h2 id="trainer" class="ss-section-title">{content.about.title}</h2>
+					</div>
+					<div class="ss-muted ss-stack-4" style="max-width:68ch">
+						{content.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+						<p>{content.about.writingIntro}</p>
+						<ul class="ss-training-links">
+							{
+								articles.map((post) => (
+									<li>
+										<a href={post.href} hreflang="en" lang="en">
+											{post.title}
+										</a>
+									</li>
+								))
+							}
+						</ul>
+						<p class="ss-training-more">
+							<a href={`${localizedPath("home", content.locale)}#talks`}>{content.about.talksLink}</a>
+							<a href={localizedPath("about", content.locale)}>{content.about.aboutLink}</a>
+						</p>
+					</div>
+				</section>
+
+				<section aria-labelledby="faq">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n" aria-hidden="true">06</span>
+						<h2 id="faq" class="ss-section-title">{content.faq.title}</h2>
+					</div>
+					<div class="ss-topics">
+						{
+							content.faq.items.map((item) => (
+								<div class="ss-faq__item">
+									<h3 class="ss-topics__title">{item.question}</h3>
+									<p class="ss-topics__text">{item.answer}</p>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<section id="inquiry" aria-labelledby="inquiry-title" class="ss-stack-4">
+					<div class="ss-section-head">
+						<span class="ss-section-head__n" aria-hidden="true">07</span>
+						<h2 id="inquiry-title" class="ss-section-title">{content.inquiry.title}</h2>
+					</div>
+					<p class="ss-muted" style="max-width:68ch">{content.inquiry.intro}</p>
+					<InquiryForm copy={content.inquiry.form} />
+				</section>
+			</div>
+		</div>
+		<aside class="ss-page__aside" aria-label={t.sidebar}>
+			<div class="ss-page__sticky">
+				<section class="ss-card" aria-labelledby="training-aside-title">
+					<div class="ss-widget">
+						<div class="ss-kicker">{content.aside.kicker}</div>
+						<h2 id="training-aside-title" class="ss-widget__title">{content.aside.title}</h2>
+						<p class="ss-widget__text">{content.aside.text}</p>
+						<a class="ss-btn ss-btn--primary ss-btn--sm ss-btn--block" href="#inquiry">{content.aside.cta}</a>
+						<dl class="ss-facts">
+							{
+								content.aside.facts.map((fact) => (
+									<div>
+										<dt>{fact.label}</dt>
+										<dd>{fact.value}</dd>
+									</div>
+								))
+							}
+						</dl>
+					</div>
+				</section>
+			</div>
+		</aside>
+	</div>
+</Layout>

@@ -15,7 +15,7 @@ serverless Postgres via Drizzle (Neon), and secure newsletter management powered
 - ✅ [Testcontainers](https://www.testcontainers.org/) and [Vite](https://vitejs.dev/) for testing
 - ✅ [AWS SES](https://aws.amazon.com/ses/) triaged newsletter management
 - ✅ [React Share](https://github.com/nygardk/react-share) for quick social integrations
-- ✅ [Github Actions](https://github.com/features/actions) for CI/CD. Just going with vercel wont give you what you need (e.g. running testcontainers). GitHub Actions is the way to go for a deployment independent  and powerful CI/CD pipeline.
+- ✅ [Github Actions](https://github.com/features/actions) for CI/CD. A host's own build pipeline won't give you what you need (e.g. running testcontainers). GitHub Actions is the way to go for a deployment independent and powerful CI/CD pipeline.
 - ✅ Protected Newsletter UI leveraging AWS SES for scalable and secure email management
 
 ## Getting Started
@@ -27,16 +27,38 @@ serverless Postgres via Drizzle (Neon), and secure newsletter management powered
 ### Image hosting
 
 Public pages use Astro's build-time image optimization. Images are emitted as
-content-hashed static files under `/_astro/`; they do not use Vercel's image
-transformation service. Keep `imageService: false` in the Vercel adapter. A new
-image or size is processed during a build, not when a reader or crawler visits.
-Local development and the normal build command are unchanged.
+content-hashed static files under `/_astro/`; no image is transformed when a
+reader or crawler visits. Keep `imageService: 'compile'` in the Cloudflare
+adapter. Local development and the normal build command are unchanged.
 
-`imagesConfig` keeps the old Vercel image endpoint available for already-sent
-newsletters and old shared links. Do not use it for new page or newsletter image
-URLs. The default newsletter template now uses the static imported image.
-The post-build check rejects Vercel image URLs in generated public pages and
+Newsletters that were sent while the site ran on Vercel link to
+`/_vercel/image?url=...`. The route in `src/integrations/legacyImageUrls.mjs`
+redirects these links to the image file. Do not use it for new image URLs.
+The post-build check rejects runtime image URLs in generated public pages and
 checks that their referenced optimized images exist.
+
+### Hosting and deployment
+
+The site runs on [Cloudflare Pages](https://pages.cloudflare.com/); `wrangler.jsonc`
+holds the project name and runtime settings. GitHub Actions build and deploy it:
+every push to a branch gets a preview, a push to `main` runs the database
+migrations and deploys to production.
+
+One-time setup:
+
+1. Create the Pages project: `npx wrangler pages project create sebastiansigl-com --production-branch=main`.
+2. In the project settings, add the secrets `DATABASE_URL`, `USER_SECRET_KEY`,
+   `ADMIN_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION`
+   for production (and for preview, if previews should reach a database).
+   Store them with the type "Secret", not "Text": a deployment replaces text
+   variables with the ones in `wrangler.jsonc`, and their values stay readable.
+3. Add the custom domain `www.sebastiansigl.com` to the project. The DNS record
+   is in `infrastructure/route53.tf`.
+4. In GitHub, add the repository secrets `CLOUDFLARE_API_TOKEN` (permission
+   "Cloudflare Pages: Edit"), `CLOUDFLARE_ACCOUNT_ID` and `DATABASE_URL_PROD`.
+
+To run the production build locally, put the six variables into `.dev.vars`
+(ignored by git) and run `npm run build && npx wrangler pages dev`.
 
 ## Testing
 - Run unit tests: `npm test`.

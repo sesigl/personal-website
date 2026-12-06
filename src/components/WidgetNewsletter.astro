@@ -1,5 +1,8 @@
 ---
 import SubscribeForm from "./SubscribeForm.astro";
+import { useTranslations } from "../i18n/ui";
+
+const t = useTranslations(Astro.currentLocale).newsletterWidget;
 
 interface Props {
 	avatars?: string[];
@@ -17,10 +20,10 @@ const {
 		'/images/avatar-03.jpg',
 		'/images/avatar-04.jpg',
 	],
-	kicker = 'Newsletter',
-	title = 'Big tech from the inside.',
-	subtitle = 'New articles on engineering and leadership, straight to your inbox. No spam, unsubscribe anytime.',
-	proof = 'Join 100K+ developers',
+	kicker = t.kicker,
+	title = t.title,
+	subtitle = t.text,
+	proof = t.proof,
 	id = 'newsletter-widget',
 } = Astro.props;
 ---
@@ -34,7 +37,7 @@ const {
 		{
 			avatars.length ? (
 				<div class="ss-widget__foot">
-					<div class="ss-avatars" role="img" aria-label="Newsletter readers">
+					<div class="ss-avatars" role="img" aria-label={t.readers}>
 						{avatars.slice(0, 4).map((src) => <img src={src} width="24" height="24" alt="" />)}
 					</div>
 					{proof}

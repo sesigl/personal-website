@@ -1,0 +1,10 @@
+{
+  // Cloudflare Pages project. The GitHub workflows deploy with
+  // "wrangler pages deploy"; secrets are set on the project, never here.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sebastiansigl-com",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-11-01",
+  // The AWS SDK and the encryption of subscriber data use Node.js APIs.
+  "compatibility_flags": ["nodejs_compat"]
+}

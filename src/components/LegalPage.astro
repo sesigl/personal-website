@@ -1,0 +1,28 @@
+---
+import Layout from "../layouts/Layout.astro";
+import type { RouteId } from "../i18n/routes";
+import { routePaths } from "../i18n/routes";
+
+interface Props {
+	title: string;
+	description: string;
+	kicker: string;
+	route: RouteId;
+}
+
+const { title, description, kicker, route } = Astro.props;
+---
+
+<Layout active={undefined} title={title} description={description} paths={routePaths(route)}>
+	<div class="ss-page ss-page--single">
+		<div class="ss-page__col">
+			<section class="ss-stack-6 ss-page__narrow">
+				<div class="ss-kicker">{kicker}</div>
+				<h1 class="ss-h1">{title}</h1>
+				<div class="ss-prose">
+					<slot />
+				</div>
+			</section>
+		</div>
+	</div>
+</Layout>

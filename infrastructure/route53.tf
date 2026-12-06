@@ -2,6 +2,9 @@ resource "aws_route53_zone" "primary" {
   name = "sebastiansigl.com"
 }
 
+# The apex still points to the former host. Cloudflare Pages serves an apex domain
+# only when the DNS zone is on Cloudflare, so sebastiansigl.com (without www) has
+# no working target until the zone moves or another redirect is set up.
 resource "aws_route53_record" "verify" {
   zone_id = aws_route53_zone.primary.zone_id
   name    = ""
@@ -15,7 +18,8 @@ resource "aws_route53_record" "cname" {
   name    = "www"
   type    = "CNAME"
   ttl     = 300
-  records = ["cname.vercel-dns.com"]
+  # The Cloudflare Pages project of this repository (see wrangler.jsonc).
+  records = ["sebastiansigl-com.pages.dev"]
 }
 
 resource "aws_route53_record" "google_verification_txt" {

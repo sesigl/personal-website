@@ -3,6 +3,8 @@ interface Item {
 	start: string;
 	end: string;
 	role: string;
+	/** Language of the role, when it differs from the language of the page. */
+	roleLang?: string;
 	org: string;
 	logo?: string;
 	/** Logo fills the whole tile, for logos with their own background. */
@@ -30,7 +32,7 @@ const { items = [] } = Astro.props;
 							{item.logo ? <img src={item.logo} alt="" /> : null}
 						</div>
 						<div>
-							<h3 class="ss-timeline__role">{item.role}</h3>
+							<h3 class="ss-timeline__role" lang={item.roleLang}>{item.role}</h3>
 							<div class="ss-timeline__org">{item.org}</div>
 						</div>
 					</div>

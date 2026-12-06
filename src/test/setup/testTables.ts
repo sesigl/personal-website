@@ -4,5 +4,6 @@
 export { 
   usersTable, 
   newsletterCampaignsTable, 
-  emailDeliveriesTable 
+  emailDeliveriesTable,
+  trainingInquiriesTable
 } from '../../lib/infrastructure/db/schema';

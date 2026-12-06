@@ -17,7 +17,8 @@
 --text-code:var(--stone-100);
 --border-default:var(--stone-200);    /* hairlines: frame, rows, dividers */
 --border-subtle:var(--stone-100);
---border-strong:var(--stone-300);     /* controls, cards */
+--border-strong:var(--stone-300);     /* cards, chips */
+--border-control:var(--stone-450);    /* form fields — 3.4:1 on the page (WCAG 1.4.11) */
 --border-ink:var(--stone-950);
 
 --text-strong:var(--stone-950);       /* headings, titles — 18:1 */
@@ -56,6 +57,7 @@ color-scheme:dark;
 --border-default:var(--stone-800);
 --border-subtle:var(--stone-850);
 --border-strong:var(--stone-700);
+--border-control:var(--stone-500);
 --border-ink:var(--stone-50);
 --text-strong:var(--stone-50);
 --text-body:var(--stone-200);

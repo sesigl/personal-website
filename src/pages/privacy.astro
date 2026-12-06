@@ -1,0 +1,109 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { localizedPath } from "../i18n/routes";
+
+const seoMetaDescription =
+	"Privacy policy of sebastiansigl.com: which personal data the website, the newsletter and the training inquiry form process, why, and which rights you have.";
+---
+
+<LegalPage
+	title="Privacy Policy"
+	description={seoMetaDescription}
+	kicker="Legal · Last updated December 6, 2026"
+	route="privacy"
+>
+	<p>
+		This page explains which personal data sebastiansigl.com processes, why, and which rights you
+		have under the General Data Protection Regulation (GDPR).
+	</p>
+
+	<h2>Who is responsible?</h2>
+	<p>
+		Sebastian Sigl<br />Roquettestr. 34<br />01157 Dresden, Germany<br />
+		<a href="mailto:support@sebastiansigl.com">support@sebastiansigl.com</a>
+	</p>
+
+	<h2>Hosting and server logs</h2>
+	<p>
+		The website is hosted by Cloudflare, Inc., USA. When you open a page, Cloudflare processes your IP
+		address and technical data about the request, such as the time, the page and your browser type.
+		This is needed to deliver the page and to keep the site secure. The legal basis is my legitimate
+		interest in a stable and secure website (Art. 6(1)(f) GDPR).
+	</p>
+
+	<h2>Fonts</h2>
+	<p>
+		The site loads the fonts Geist and Geist Mono from Google Fonts, a service of Google Ireland
+		Limited. To load them, your browser connects to Google's servers and Google receives your IP
+		address. The legal basis is my legitimate interest in a consistent and readable design (Art.
+		6(1)(f) GDPR).
+	</p>
+	<p>
+		Some older infographic pages also load the font Inter from Google Fonts, a script from
+		cdn.tailwindcss.com (Tailwind Labs Inc., USA) and, on one page, a script from
+		cdnjs.cloudflare.com (Cloudflare Inc., USA). These providers receive your IP address when you
+		open such a page.
+	</p>
+
+	<h2>Newsletter</h2>
+	<p>
+		If you subscribe to the newsletter, I store your email address in my database and use it to send
+		you new articles. The emails are sent with Amazon Simple Email Service (Amazon Web Services).
+		The legal basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it at any time with the
+		unsubscribe link in every email. I then remove your address from the subscriber list. It stays in
+		the delivery log of newsletters already sent until I delete that log.
+	</p>
+
+	<h2>Training inquiry form</h2>
+	<p>
+		If you send an inquiry on the <a href={localizedPath("training", "en")}>AI Training & Coaching</a> page, I process
+		the data you enter: your name, your email address, whether you write for yourself or for a
+		company, your company if you name one, the format you are interested in and your message. I also
+		store the time of the inquiry and the language of the page. I use this data only to answer your
+		inquiry and to prepare a proposal.
+	</p>
+	<p>
+		The inquiry is stored in my database, which is hosted by Neon, and I receive a notification
+		email that is sent with Amazon Simple Email Service. The legal basis is the preparation of a
+		contract at your request (Art. 6(1)(b) GDPR) and my legitimate interest in answering inquiries
+		(Art. 6(1)(f) GDPR).
+	</p>
+	<p>
+		I delete your inquiry when it is settled and no longer needed. If we work together, I keep the
+		data for as long as the contract and the legal retention duties require.
+	</p>
+
+	<h2>Contact by email</h2>
+	<p>
+		If you write to me by email, I process your message and your address to answer you. The legal
+		basis is Art. 6(1)(b) or Art. 6(1)(f) GDPR, depending on what you write about.
+	</p>
+
+	<h2>Cookies and local storage</h2>
+	<p>
+		This site sets no cookies. Your browser keeps two things in its local storage: your choice of
+		the light or dark theme, and your progress in the flashcards and quizzes of an article, if you
+		use them. These values stay on your device and are not sent to me.
+	</p>
+
+	<h2>Service providers and transfers to the USA</h2>
+	<p>
+		Cloudflare, Neon, Amazon Web Services, Google and Tailwind Labs process data on my behalf
+		or as described above.
+		Some of them are based in the USA. Where personal data is transferred to the USA, the transfer
+		relies on the EU-US Data Privacy Framework or on the standard contractual clauses of the
+		European Commission.
+	</p>
+
+	<h2>Your rights</h2>
+	<p>
+		You can ask me which data I hold about you, and you can ask me to correct it, to delete it or to
+		restrict its processing. You can object to processing that relies on my legitimate interest, you
+		can receive your data in a portable format, and you can withdraw your consent at any time. An email
+		to <a href="mailto:support@sebastiansigl.com">support@sebastiansigl.com</a> is enough.
+	</p>
+	<p>
+		You also have the right to complain to a data protection authority, for example the Saxon Data
+		Protection and Transparency Commissioner, who is responsible for my place of residence.
+	</p>
+</LegalPage>

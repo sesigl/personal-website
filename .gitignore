@@ -22,8 +22,11 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
-.vercel
 
 # terraform
 .terraform
 production.tfvars
+
+# Cloudflare: local secrets and local runtime state
+.dev.vars
+.wrangler

@@ -20,6 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Database
 - `npx drizzle-kit generate` - Generate migrations
 - `npx drizzle-kit migrate` - Run migrations
+- Production: the deployment workflow (`.github/workflows/production.yml`) runs the migrations on every push to `main`, before it deploys. Keep migrations backward compatible, because the old code runs until the deployment is live.
 - Database schema is in `src/lib/infrastructure/db/schema.ts`
 - Uses Neon Database (serverless Postgres) via Drizzle ORM
 
@@ -33,6 +34,7 @@ This is an Astro-based personal website with a clean domain-driven architecture:
 - **Tailwind CSS** for styling
 - **Drizzle ORM** with PostgreSQL (Neon Database)
 - **AWS SES** for newsletter functionality
+- **Cloudflare Pages** for hosting (`@astrojs/cloudflare`, `wrangler.jsonc`). Server code runs in the Workers runtime, not in Node.js: Node APIs work only as far as the `nodejs_compat` flag covers them, and images must be optimized at build time.
 
 ### Domain Architecture
 The codebase follows domain-driven design patterns:
@@ -41,6 +43,7 @@ The codebase follows domain-driven design patterns:
 src/lib/
 ├── domain/           # Core business logic
 │   ├── article/      # Blog post management
+│   ├── inquiry/      # Training and coaching inquiries from the contact form
 │   ├── newsletter/   # Newsletter contacts and sending
 │   └── user/         # User management
 ├── application/      # Application services
@@ -50,10 +53,11 @@ src/lib/
 ### Key Components
 - **Newsletter System**: Full-featured newsletter with AWS SES integration, contact management, and unsubscribe functionality
 - **Blog**: MDX-based blog posts with search via Fuse.js
+- **AI Training & Coaching**: Offer page in English (`/ai-training`) and German (`/de/ki-training`). The copy for both languages is in `src/lib/content/training/trainingContent.ts`. The inquiry form stores each inquiry in `training_inquiries` and notifies the site owner via AWS SES. Keep the wording to teaching (training, workshops, coaching, talks): the offer must stay a freelance teaching activity, so no "consulting" and no done-for-you delivery.
 - **Admin Interface**: Protected admin panel for newsletter management (password: ADMIN_PASSWORD env var)
 
 ### Environment Variables
-Required environment variables (defined in `astro.config.mjs`):
+Required environment variables (defined in `astro.config.mjs`; in production they are secrets of the Cloudflare Pages project, for `wrangler pages dev` they go into `.dev.vars`):
 - `DATABASE_URL` - Neon database connection
 - `USER_SECRET_KEY` - User data encryption
 - `ADMIN_PASSWORD` - Admin panel access
@@ -63,6 +67,15 @@ Required environment variables (defined in `astro.config.mjs`):
 - Uses `.env.test` for test environment variables to work around Astro's `import.meta.env` limitations
 - Testcontainers for PostgreSQL integration tests
 - 120s timeout for tests due to container startup time
+
+### Internationalization (i18n)
+- The site is bilingual: English (default, no prefix) and German (under `/de`, with German slugs). Astro's `i18n` routing is configured in `astro.config.mjs`.
+- **Rule**: every page and all UI text exists in both languages. Articles, study material (flashcards, quizzes), the newsletter and the admin panel are English only.
+- `src/i18n/locales.ts` - supported locales; `toLocale(Astro.currentLocale)` gives the locale of the current page.
+- `src/i18n/routes.ts` - the path of every page per locale. Link with `localizedPath("about", locale)`, never with a hard-coded path. A new bilingual page needs an entry here, an English page file and a German page file under `src/pages/de/`, and `paths={routePaths(...)}` on `<Layout>` (this renders the hreflang links and the language switch).
+- `src/i18n/ui.ts` - texts of the site chrome and shared components (`useTranslations`). `de` has the type of `en`, so a missing translation fails `tsc`.
+- `src/lib/content/<page>/` - longer page copy, one object per locale. Page markup lives once in `src/components/pages/` and is used by both route files.
+- German copy addresses the reader with "du".
 
 ### Content Management
 - Blog posts in `src/content/blog/` as MDX files
