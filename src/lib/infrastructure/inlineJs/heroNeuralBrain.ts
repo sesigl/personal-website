@@ -12,13 +12,13 @@ export interface NeuralBrain {
 const CANDIDATES_PER_NODE = 6;
 const LINKS_PER_NODE = 3;
 /** Half the width of the gap between the two halves of the brain. */
-export const FISSURE = 0.055;
-const CEREBELLUM_SHARE = 0.12;
+export const FISSURE = 0.09;
+const CEREBELLUM_SHARE = 0.11;
 
 /**
  * The network of the hero animation: neurons in the shape of a brain, each
  * connected to its nearest neighbours. The brain is about 2 units long, has
- * two halves with a gap between them and a small cerebellum at the lower back.
+ * two halves with a gap between them and a small cerebellum under the back.
  * `random` makes the result repeatable in tests.
  */
 export function buildBrain(count: number, random: () => number): NeuralBrain {
@@ -76,21 +76,23 @@ function randomPlace(random: () => number): Vector {
     const flat = Math.sqrt(1 - down * down);
     const direction: Vector = [flat * Math.cos(angle), down, flat * Math.sin(angle)];
     // Most neurons are near the surface, like the cortex. Some are inside.
-    const depth = random() < 0.7 ? 0.8 + 0.2 * random() : Math.cbrt(random()) * 0.8;
+    const depth = random() < 0.85 ? 0.8 + 0.2 * random() : Math.cbrt(random()) * 0.8;
     const side = direction[2] < 0 ? -1 : 1;
 
     if (random() < CEREBELLUM_SHARE) {
-        return [-0.6 + direction[0] * 0.3 * depth, 0.4 + direction[1] * 0.19 * depth, direction[2] * 0.44 * depth];
+        return [-0.5 + direction[0] * 0.28 * depth, 0.33 + direction[1] * 0.17 * depth, direction[2] * 0.42 * depth];
     }
 
     // Soft bumps on the surface, so the outline is not a plain ellipse.
-    const bumps = 1 + 0.05 * Math.sin(direction[0] * 7 + direction[1] * 5) * Math.cos(direction[2] * 6);
+    const bumps = 1 + 0.1 * Math.sin(direction[0] * 7 + direction[1] * 5) * Math.cos(direction[2] * 6);
     // The underside is flatter and shorter than the top.
     const under = Math.max(direction[1], 0);
+    // The temporal lobes hang lower at the sides, a little in front of the middle.
+    const temporal = 0.2 * Math.abs(direction[2]) * Math.exp(-((direction[0] - 0.15) ** 2) / 0.18);
 
     return [
         direction[0] * depth * bumps * (1 - 0.22 * under) + 0.04,
-        direction[1] * depth * bumps * (direction[1] > 0 ? 0.42 : 0.72) - 0.06,
+        direction[1] * depth * bumps * (direction[1] > 0 ? 0.42 + temporal : 0.72) - 0.06,
         side * (Math.abs(direction[2]) * depth * bumps * 0.74 + FISSURE),
     ];
 }

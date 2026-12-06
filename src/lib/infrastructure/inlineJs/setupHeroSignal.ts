@@ -1,8 +1,12 @@
 import { buildBrain, rotate } from "./heroNeuralBrain";
 
 interface Palette {
+    /** Colour of signals and glow. */
     accent: string;
+    /** Colour of connections that carry activity. Darker than the accent in the light theme. */
+    active: string;
     ink: string;
+    dark: boolean;
 }
 
 /** A signal on its way from one neuron to the next. */
@@ -18,17 +22,17 @@ interface Signal {
 
 const NEURON_COUNT = 440;
 const MAX_SIGNALS = 110;
-const INTRO_MS = 2400;
+const INTRO_MS = 1800;
 /** The brain sways from side to side. One sway takes this long. */
 const SWAY_MS = 70_000;
 const TILT = 0.2;
 /** Distance of the viewer in brain lengths. Smaller means stronger perspective. */
 const VIEW_DISTANCE = 4.2;
 /** Time between two neurons that fire on their own, in ms. */
-const IDLE_FIRE_MS = 420;
+const IDLE_FIRE_MS = 280;
 /** The same near the pointer. */
-const POINTER_FIRE_MS = 70;
-const POINTER_REACH = 120;
+const POINTER_FIRE_MS = 120;
+const POINTER_REACH = 170;
 /** After it fired, a neuron rests for this long. This stops signals from running in circles. */
 const REST_MS = 900;
 
@@ -57,13 +61,16 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
     const excite = brain.nodes.map(() => 0);
     const screen = brain.nodes.map(() => ({ x: 0, y: 0, scale: 1, depth: 0 }));
 
+    const glowSprite = document.createElement("canvas");
+
     let signals: Signal[] = [];
+    let introDone = false;
     let width = 0;
     let height = 0;
     let centerX = 0;
     let centerY = 0;
     let size = 0;
-    let palette = readPalette();
+    let palette: Palette = { accent: "", active: "", ink: "", dark: false };
     let pointer: { x: number; y: number } | null = null;
     let pointerStrength = 0;
     let idleTimer = 0;
@@ -77,11 +84,46 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
         const styles = getComputedStyle(canvas);
         const value = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
 
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        const accent = value("--accent", "#c2410c");
+
+        paintGlowSprite(accent);
+
         return {
-            accent: value("--accent", "#c2410c"),
+            accent,
+            active: dark ? accent : value("--accent-text", accent),
             ink: value("--text-strong", "#111111"),
+            dark,
         };
     }
+
+    /** A soft round glow, painted once per theme and then stamped for every neuron that is active. */
+    function paintGlowSprite(color: string) {
+        const sprite = glowSprite.getContext("2d");
+
+        glowSprite.width = glowSprite.height = 64;
+
+        if (!sprite) {
+            return;
+        }
+
+        const gradient = sprite.createRadialGradient(32, 32, 0, 32, 32, 32);
+
+        // The canvas has no "colour to transparent" gradient that keeps the hue, so fade the opacity in steps.
+        [1, 0.55, 0.26, 0.1, 0.03, 0].forEach((opacity, step) => {
+            sprite.globalAlpha = 1;
+            gradient.addColorStop(step / 5, withOpacity(sprite, color, opacity));
+        });
+        sprite.fillStyle = gradient;
+        sprite.fillRect(0, 0, 64, 64);
+    }
+
+    function glow(x: number, y: number, radius: number, alpha: number) {
+        draw.globalAlpha = Math.min(1, alpha);
+        draw.drawImage(glowSprite, x - radius, y - radius, radius * 2, radius * 2);
+    }
+
+    palette = readPalette();
 
     function layout() {
         const bounds = canvas.getBoundingClientRect();
@@ -98,8 +140,8 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
         canvas.height = Math.round(height * scale);
         draw.setTransform(scale, 0, 0, scale, 0, 0);
 
-        size = Math.min(width * 0.43, height * 0.62);
-        centerX = width - size * 1.16;
+        size = Math.min(width * 0.37, height * 0.56);
+        centerX = width - size * 1.24;
         centerY = height * 0.5;
     }
 
@@ -114,10 +156,10 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
         restUntil[neuron] = now + REST_MS;
 
         brain.neighbors[neuron].forEach((next) => {
-            const chance = 0.5 * energy + 0.3 * excite[neuron];
+            const chance = 0.6 * energy + 0.25 * excite[neuron];
 
             if (next !== cameFrom && signals.length < MAX_SIGNALS && Math.random() < chance) {
-                signals.push({ from: neuron, to: next, progress: 0, speed: 0.0016 + Math.random() * 0.0012, energy: energy * 0.78 });
+                signals.push({ from: neuron, to: next, progress: 0, speed: 0.0011 + Math.random() * 0.0008, energy: energy * 0.87 });
             }
         });
     }
@@ -153,7 +195,7 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
         });
 
         charge.forEach((value, index) => {
-            charge[index] = Math.max(0, value - elapsed / 700);
+            charge[index] = Math.max(0, value - elapsed / 1100);
         });
     }
 
@@ -175,11 +217,21 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
             place.scale = scale;
             place.depth = Math.max(0, Math.min(1, (point[2] + 0.9) / 1.8));
             excite[index] = pointer
-                ? Math.max(0, 1 - Math.hypot(place.x - pointer.x, place.y - pointer.y) / POINTER_REACH) * pointerStrength
+                ? Math.max(0, 1 - Math.hypot(place.x - pointer.x, place.y - pointer.y) / POINTER_REACH) ** 2 * pointerStrength
                 : 0;
         });
 
         if (moving && intro >= 1) {
+            if (!introDone) {
+                // The intro ends with one wave of activity that starts at the front of the brain.
+                introDone = true;
+                brain.nodes
+                    .map((node, index) => ({ index, front: node[0] }))
+                    .sort((a, b) => b.front - a.front)
+                    .slice(0, 6)
+                    .forEach(({ index }) => fire(index, 1, -1, now));
+            }
+
             simulate(now, elapsed);
         }
 
@@ -189,28 +241,30 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
         // The connections. They draw themselves from the front of the brain to the back.
         const drawn = (index: number) => smoothstep(0, 1, intro * 1.7 - (1 - (brain.nodes[index][0] + 1) / 2) * 0.7);
 
+        const lineStrength = palette.dark ? 1.25 : 0.85;
+
         draw.strokeStyle = palette.ink;
-        draw.lineWidth = 0.6;
         brain.edges.forEach(([from, to]) => {
             const a = screen[from];
             const b = screen[to];
             const depth = (a.depth + b.depth) / 2;
 
-            draw.globalAlpha = (0.035 + depth * depth * 0.17) * Math.min(drawn(from), drawn(to));
+            draw.lineWidth = 0.45 + depth * 0.5;
+            draw.globalAlpha = Math.min(0.22, 0.02 + Math.pow(depth, 2.5) * 0.26) * lineStrength * Math.min(drawn(from), drawn(to));
             draw.beginPath();
             draw.moveTo(a.x, a.y);
             draw.lineTo(b.x, b.y);
             draw.stroke();
         });
 
-        // Connections that carry activity, or that are near the pointer, glow.
-        draw.strokeStyle = palette.accent;
-        draw.lineWidth = 0.8;
+        // Connections that carry activity glow. The pointer alone adds only a hint.
+        draw.strokeStyle = palette.active;
+        draw.lineWidth = 1;
         brain.edges.forEach(([from, to]) => {
-            const lit = Math.min(charge[from], charge[to]) * 0.5 + Math.min(excite[from], excite[to]) * 0.5;
+            const lit = Math.min(charge[from], charge[to]) * 0.7 + Math.min(excite[from], excite[to]) * 0.12;
 
             if (lit > 0.02) {
-                draw.globalAlpha = lit * (0.35 + ((screen[from].depth + screen[to].depth) / 2) * 0.5);
+                draw.globalAlpha = Math.min(1, lit * (0.35 + ((screen[from].depth + screen[to].depth) / 2) * 0.5) * (palette.dark ? 1 : 1.3));
                 draw.beginPath();
                 draw.moveTo(screen[from].x, screen[from].y);
                 draw.lineTo(screen[to].x, screen[to].y);
@@ -221,58 +275,63 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
         draw.fillStyle = palette.ink;
         brain.nodes.forEach((_, index) => {
             const { x, y, scale, depth } = screen[index];
-            const active = Math.max(charge[index], excite[index] * 0.6);
-            const radius = (0.5 + depth * 0.9 + active * 0.9) * scale * drawn(index);
+            const active = Math.max(charge[index], excite[index] * 0.3);
+            const radius = (0.5 + depth * 0.9 + active * 0.8) * scale * drawn(index);
 
             if (radius > 0.05) {
-                draw.globalAlpha = Math.min(1, 0.12 + depth * depth * 0.6 + active * 0.4) * drawn(index);
+                draw.globalAlpha = Math.min(1, 0.08 + depth * depth * 0.77 + active * 0.4) * drawn(index);
                 draw.beginPath();
                 draw.arc(x, y, radius, 0, Math.PI * 2);
                 draw.fill();
             }
         });
 
-        // The signals, and the glow of the neurons that fired.
-        draw.fillStyle = palette.accent;
-        draw.strokeStyle = palette.accent;
+        // The signals, and the glow of the neurons that fired. In the dark theme light adds up.
+        draw.globalCompositeOperation = palette.dark ? "lighter" : "source-over";
+        draw.fillStyle = palette.dark ? palette.accent : palette.active;
+        draw.strokeStyle = palette.active;
         draw.lineWidth = 1.1;
         signals.forEach((signal) => {
             const a = screen[signal.from];
             const b = screen[signal.to];
             const head = easeInOut(signal.progress);
-            const tail = Math.max(0, head - 0.35);
-            const depth = 0.45 + ((a.depth + b.depth) / 2) * 0.55;
+            const tail = Math.max(0, head - 0.5);
+            const nearness = (a.depth + b.depth) / 2;
+            const strength = signal.energy * (0.45 + nearness * 0.55);
             const x = a.x + (b.x - a.x) * head;
             const y = a.y + (b.y - a.y) * head;
+            const trail = draw.createLinearGradient(a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail, x, y);
 
-            draw.globalAlpha = signal.energy * depth * 0.7;
+            trail.addColorStop(0, withOpacity(draw, palette.active, 0));
+            trail.addColorStop(1, palette.active);
+            draw.strokeStyle = trail;
+            draw.globalAlpha = Math.min(1, strength * (palette.dark ? 0.8 : 0.96));
             draw.beginPath();
             draw.moveTo(a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail);
             draw.lineTo(x, y);
             draw.stroke();
-            draw.globalAlpha = signal.energy * depth;
+            glow(x, y, 5 + nearness * 2, strength * (palette.dark ? 0.5 : 0.3));
+            draw.globalAlpha = strength;
             draw.beginPath();
-            draw.arc(x, y, 1.5, 0, Math.PI * 2);
+            draw.arc(x, y, (palette.dark ? 1.2 : 1.5) + nearness * 0.8, 0, Math.PI * 2);
             draw.fill();
         });
 
         brain.nodes.forEach((_, index) => {
-            const glow = Math.max(charge[index], excite[index] * 0.45);
+            const lit = Math.max(charge[index], excite[index] * 0.2);
 
-            if (glow > 0.02) {
+            if (lit > 0.02) {
                 const { x, y, scale, depth } = screen[index];
 
-                draw.globalAlpha = glow * (0.08 + depth * 0.12);
-                draw.beginPath();
-                draw.arc(x, y, (3 + glow * 5) * scale, 0, Math.PI * 2);
-                draw.fill();
-                draw.globalAlpha = glow * (0.4 + depth * 0.6);
+                glow(x, y, (palette.dark ? 9 + lit * 8 : 6 + lit * 5) * scale, lit * (0.3 + depth * 0.7) * (palette.dark ? 0.5 : 0.32));
+                draw.globalAlpha = lit * (0.4 + depth * 0.6);
                 draw.beginPath();
                 draw.arc(x, y, (0.5 + depth * 0.9) * scale, 0, Math.PI * 2);
                 draw.fill();
             }
         });
 
+        draw.globalCompositeOperation = "source-over";
         draw.globalAlpha = 1;
     }
 
@@ -333,6 +392,21 @@ function smoothstep(from: number, to: number, value: number) {
     const position = Math.max(0, Math.min(1, (value - from) / (to - from)));
 
     return position * position * (3 - 2 * position);
+}
+
+/** The colour with the given opacity, in a form every canvas gradient accepts. */
+function withOpacity(context: CanvasRenderingContext2D, color: string, opacity: number) {
+    context.fillStyle = color;
+
+    const hex = String(context.fillStyle);
+
+    if (!hex.startsWith("#") || hex.length !== 7) {
+        return opacity === 0 ? "transparent" : color;
+    }
+
+    const channel = (start: number) => parseInt(hex.slice(start, start + 2), 16);
+
+    return `rgba(${channel(1)}, ${channel(3)}, ${channel(5)}, ${opacity})`;
 }
 
 const easeInOut = (value: number) => (value < 0.5 ? 2 * value * value : 1 - Math.pow(-2 * value + 2, 2) / 2);
