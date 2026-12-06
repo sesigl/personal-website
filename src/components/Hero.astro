@@ -6,6 +6,8 @@ interface Stat {
 
 interface Props {
 	kicker?: string;
+	/** Language of the kicker, when it differs from the language of the page. */
+	kickerLang?: string;
 	avatarSrc?: string;
 	avatarAlt?: string;
 	title?: string;
@@ -18,6 +20,7 @@ interface Props {
 
 const {
 	kicker = 'Staff Engineer · Adevinta',
+	kickerLang,
 	avatarSrc,
 	avatarAlt = 'Sebastian Sigl',
 	title,
@@ -32,7 +35,7 @@ const {
 <section class="ss-hero">
 	<div class="ss-hero__kicker">
 		{avatarSrc ? <img class="ss-hero__avatar" src={avatarSrc} width="32" height="32" alt={avatarAlt} /> : null}
-		<span class="ss-kicker">{kicker}</span>
+		<span class="ss-kicker" lang={kickerLang && kickerLang !== Astro.currentLocale ? kickerLang : undefined}>{kicker}</span>
 	</div>
 	<h1 class="ss-display ss-hero__title">
 		{title ?? <>{before}{" "}<span class="ss-hl">{highlight}</span>{" "}{after}</>}

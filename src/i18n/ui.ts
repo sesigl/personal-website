@@ -26,6 +26,8 @@ const en = {
 		// Written in the target language, because it addresses its readers.
 		label: "DE",
 		title: "Diese Seite auf Deutsch",
+		// For pages that exist in one language only, such as articles.
+		homeTitle: "Deutsche Startseite",
 	},
 	themeToggle: {
 		label: "Toggle dark mode",
@@ -124,6 +126,7 @@ const de: UiCopy = {
 	languageSwitch: {
 		label: "EN",
 		title: "This page in English",
+		homeTitle: "English home page",
 	},
 	themeToggle: {
 		label: "Dunkles Design umschalten",
@@ -164,7 +167,7 @@ const de: UiCopy = {
 		kicker: "Newsletter",
 		title: "Big Tech von innen.",
 		text: "Neue Artikel über Engineering und Leadership direkt in dein Postfach, auf Englisch. Kein Spam, jederzeit abbestellbar.",
-		proof: "Über 100.000 Entwickler lesen mit",
+		proof: "Schließ dich über 100.000 Entwicklerinnen und Entwicklern an",
 		readers: "Leserinnen und Leser des Newsletters",
 	},
 	bookWidget: {

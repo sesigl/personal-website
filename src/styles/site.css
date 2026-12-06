@@ -333,9 +333,24 @@ select.ss-input {
 	max-width: 68ch;
 	color: var(--text-muted);
 }
-.ss-topics__meta {
-	margin-left: 8px;
-	vertical-align: middle;
+.ss-topics__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	margin: 0 0 6px;
+}
+.ss-topics__head .ss-topics__title {
+	margin: 0;
+}
+.ss-training-cta {
+	margin: 20px 0 0;
+	color: var(--text-muted);
+}
+.ss-training-more {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
 }
 .ss-facts {
 	margin: 0;
@@ -402,4 +417,26 @@ select.ss-input {
 	.ss-topbar__search {
 		visibility: hidden;
 	}
+}
+/* Between tablet and desktop the top bar is tight: the search field needs the
+   room of the keyboard hint. */
+@media (min-width: 768px) and (max-width: 959px) {
+	.ss-topbar__search .ss-input-wrap__end {
+		display: none;
+	}
+}
+@media (max-width: 767px) {
+	/* The navigation is fixed to the bottom of the screen. Keep a focused field
+	   or an anchor target above it (WCAG 2.4.11). */
+	html {
+		scroll-padding-bottom: calc(var(--layout-tabbar-h) + 16px + env(safe-area-inset-bottom));
+	}
+	/* 16px keeps iOS from zooming in when a field gets the focus. */
+	.ss-inquiry textarea.ss-input {
+		font-size: var(--fs-base);
+	}
+}
+.ss-inquiry .ss-btn[aria-disabled="true"] {
+	opacity: 0.6;
+	cursor: progress;
 }

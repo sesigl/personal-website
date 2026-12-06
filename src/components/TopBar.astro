@@ -8,14 +8,18 @@ import { useTranslations } from '../i18n/ui';
 interface Props {
 	active?: 'home' | 'about' | 'training' | 'subscribe' | 'search';
 	query?: string;
-	/** Where the language switch leads: this page in the other language. */
+	/** Where the language switch leads. */
 	switchHref: string;
+	/** True when the switch leads to this page in the other language, false when it leads to the other home page. */
+	switchToSamePage: boolean;
 }
 
-const { active, query = '', switchHref } = Astro.props;
+const { active, query = '', switchHref, switchToSamePage } = Astro.props;
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
+
+const switchTitle = switchToSamePage ? t.languageSwitch.title : t.languageSwitch.homeTitle;
 
 const nav = [
 	{ id: 'home', label: t.nav.writing, href: localizedPath('home', locale) },
@@ -62,8 +66,8 @@ const nav = [
 				href={switchHref}
 				hreflang={otherLocale(locale)}
 				lang={otherLocale(locale)}
-				aria-label={t.languageSwitch.title}
-				title={t.languageSwitch.title}
+				aria-label={switchTitle}
+				title={switchTitle}
 			>
 				{t.languageSwitch.label}
 			</a>

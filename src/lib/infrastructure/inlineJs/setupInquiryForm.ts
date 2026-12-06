@@ -28,11 +28,16 @@ export function setupInquiryForm(root: HTMLElement) {
     const copy = JSON.parse(rawCopy) as StatusCopy;
     const idleLabel = button.textContent ?? "";
     const submittingLabel = form.dataset.submittingLabel ?? idleLabel;
+    let sending = false;
 
     form.addEventListener("submit", handleSubmit);
 
     async function handleSubmit(event: Event) {
         event.preventDefault();
+
+        if (sending) {
+            return;
+        }
 
         if (!form.checkValidity()) {
             form.reportValidity();
@@ -42,8 +47,11 @@ export function setupInquiryForm(root: HTMLElement) {
         const data = new FormData(form);
         const read = (name: string) => String(data.get(name) ?? "");
 
+        // aria-disabled instead of disabled: the button keeps the focus, and a
+        // screen reader announces the new label.
+        sending = true;
         panel.hidden = true;
-        button.disabled = true;
+        button.setAttribute("aria-disabled", "true");
         button.textContent = submittingLabel;
 
         try {
@@ -78,10 +86,13 @@ export function setupInquiryForm(root: HTMLElement) {
         panel.dataset.state = succeeded ? "success" : "error";
         panel.setAttribute("role", succeeded ? "status" : "alert");
         form.hidden = succeeded;
-        button.disabled = false;
+        sending = false;
+        button.removeAttribute("aria-disabled");
         button.textContent = idleLabel;
         panel.hidden = false;
-        panel.focus();
+        panel.focus({ preventScroll: true });
+        // Centered, so the mobile navigation at the bottom does not cover the message.
+        panel.scrollIntoView({ block: "center" });
     }
 }
 

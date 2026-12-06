@@ -26,14 +26,17 @@ export interface AboutContent {
 	connect: { title: string; textHtml: string };
 }
 
-const external = (href: string, text: string) =>
-	`<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+/** Builds links to other sites. They open in a new tab, and say so to screen readers. */
+const externalLink = (newTabHint: string) => (href: string, text: string) =>
+	`<a href="${href}" target="_blank" rel="noopener noreferrer">${text}<span class="ss-sr-only"> ${newTabHint}</span></a>`;
+
+const linkEn = externalLink("(opens in a new tab)");
 
 const en: AboutContent = {
 	seo: {
 		title: "About",
 		description:
-			"Sebastian Sigl is a Staff Engineer at Adevinta, working on search relevance for Kleinanzeigen, Germany's largest marketplace. He has 18+ years of experience building high-load systems, data- and machine-learning-driven products, and cloud-native platforms.",
+			"Sebastian Sigl is a Staff Engineer at Adevinta. He works on search relevance for Kleinanzeigen and has 18+ years of experience with high-load systems.",
 	},
 	kicker: "About",
 	heading: { before: "Hi. I'm Sebastian", highlight: "@sesigl", after: "Sigl." },
@@ -49,10 +52,10 @@ const en: AboutContent = {
 	career: {
 		title: "Career",
 		paragraphsHtml: [
-			`At Adevinta, I work on search for ${external("https://www.kleinanzeigen.de/", "Kleinanzeigen")}, Germany's largest marketplace. My focus is search relevance. I lead the migration from Elasticsearch to Vespa together with multiple teams, from relevance and architecture through to production.`,
+			`At Adevinta, I work on search for ${linkEn("https://www.kleinanzeigen.de/", "Kleinanzeigen")}, Germany's largest marketplace. My focus is search relevance. I lead the migration from Elasticsearch to Vespa together with multiple teams, from relevance and architecture through to production.`,
 			"I joined Core Ad Search in May 2026. Before that, I led multiple teams in advertising and built a greenfield retail media system for first-party ads. In both roles, I also work on making AI a practical part of how our engineers build software.",
-			`Kleinanzeigen is part of ${external("https://www.adevinta.com", "Adevinta")}, a group of classifieds marketplaces across Europe.`,
-			`I believe anyone with a passion for technology can learn to code. That is why I create ${external("https://x.com/sesigl", "content")}: I write, give talks, and mentor engineers earlier in their careers. It also keeps me sharp and connected to the wider engineering community.`,
+			`Kleinanzeigen is part of ${linkEn("https://www.adevinta.com", "Adevinta")}, a group of classifieds marketplaces across Europe.`,
+			`I believe anyone with a passion for technology can learn to code. That is why I create ${linkEn("https://x.com/sesigl", "content")}: I write, give talks, and mentor engineers earlier in their careers. It also keeps me sharp and connected to the wider engineering community.`,
 		],
 	},
 	experience: {
@@ -118,34 +121,36 @@ const en: AboutContent = {
 	},
 	connect: {
 		title: "Let's Connect",
-		textHtml: `I am happy to talk about search, platforms, AI-assisted development, or new roles. Reach me by <a href="mailto:support@sebastiansigl.com">email</a> or on ${external("https://x.com/sesigl", "X")}. I also teach what I learn: have a look at my <a href="${localizedPath("training", "en")}">AI training and coaching</a> for individuals and teams.`,
+		textHtml: `I am happy to talk about search, platforms, AI-assisted development, or new roles. Reach me by <a href="mailto:support@sebastiansigl.com">email</a> or on ${linkEn("https://x.com/sesigl", "X")}. I also teach what I learn: have a look at my <a href="${localizedPath("training", "en")}">AI training and coaching</a> for individuals and teams.`,
 	},
 };
+
+const linkDe = externalLink("(öffnet in einem neuen Tab)");
 
 const de: AboutContent = {
 	seo: {
 		title: "Über mich",
 		description:
-			"Sebastian Sigl ist Staff Engineer bei Adevinta und arbeitet an der Suchrelevanz von Kleinanzeigen, Deutschlands größtem Online-Marktplatz. Er hat über 18 Jahre Erfahrung mit Hochlast-Systemen, daten- und ML-getriebenen Produkten und Cloud-nativen Plattformen.",
+			"Sebastian Sigl ist Staff Engineer bei Adevinta. Er arbeitet an der Suchrelevanz von Kleinanzeigen und hat über 18 Jahre Erfahrung mit Hochlastsystemen.",
 	},
 	kicker: "Über mich",
 	heading: { before: "Hi. Ich bin Sebastian", highlight: "@sesigl", after: "Sigl." },
-	lede: "Staff Engineer bei Adevinta. Ich arbeite an Suche und Relevanz für Kleinanzeigen, Deutschlands größten Online-Marktplatz. Über 18 Jahre Erfahrung mit Hochlast-Systemen, Datenprodukten und Plattformen.",
+	lede: "Staff Engineer bei Adevinta. Ich arbeite an Suche und Relevanz für Kleinanzeigen, Deutschlands größten Online-Marktplatz. Über 18 Jahre Erfahrung mit Hochlastsystemen, Datenprodukten und Plattformen.",
 	imageAlt: "Sebastian Sigl bei einem Vortrag auf der Bühne",
 	bio: {
 		title: "Kurzbiografie",
 		paragraphs: [
-			"Ich bin Softwareentwickler mit über 18 Jahren Erfahrung. Ich mag Probleme, bei denen Skalierung zählt: Suchplattformen, serverseitige Hochlast-Systeme und daten- und ML-getriebene Produkte. Ich arbeite gern nah an der Infrastruktur, mit Containern und Cloud-nativen Technologien. In letzter Zeit beschäftigt mich vor allem, wie KI die Art verändert, wie wir Software bauen.",
+			"Ich bin Softwareentwickler mit über 18 Jahren Erfahrung. Ich mag Probleme, bei denen Skalierung zählt: Suchplattformen, serverseitige Hochlastsysteme und daten- und ML-getriebene Produkte. Ich arbeite gern nah an der Infrastruktur, mit Containern und Cloud-nativen Technologien. In letzter Zeit beschäftigt mich vor allem, wie KI die Art verändert, wie wir Software bauen.",
 			"Ich schreibe und spreche über Suche, Platform Engineering und KI-gestützte Entwicklung. Diese Website sammelt, was ich baue und was ich dabei lerne.",
 		],
 	},
 	career: {
 		title: "Werdegang",
 		paragraphsHtml: [
-			`Bei Adevinta arbeite ich an der Suche von ${external("https://www.kleinanzeigen.de/", "Kleinanzeigen")}, Deutschlands größtem Online-Marktplatz. Mein Schwerpunkt ist die Suchrelevanz. Ich leite die Migration von Elasticsearch zu Vespa gemeinsam mit mehreren Teams, von Relevanz und Architektur bis in die Produktion.`,
+			`Bei Adevinta arbeite ich an der Suche von ${linkDe("https://www.kleinanzeigen.de/", "Kleinanzeigen")}, Deutschlands größtem Online-Marktplatz. Mein Schwerpunkt ist die Suchrelevanz. Ich leite die Migration von Elasticsearch zu Vespa gemeinsam mit mehreren Teams, von Relevanz und Architektur bis in die Produktion.`,
 			"Im Mai 2026 bin ich zu Core Ad Search gewechselt. Davor habe ich mehrere Teams im Bereich Advertising geführt und ein neues Retail-Media-System für First-Party-Anzeigen aufgebaut. In beiden Rollen arbeite ich auch daran, KI zu einem praktischen Teil der täglichen Arbeit unserer Entwicklerinnen und Entwickler zu machen.",
-			`Kleinanzeigen gehört zu ${external("https://www.adevinta.com", "Adevinta")}, einer Gruppe von Kleinanzeigen-Marktplätzen in ganz Europa.`,
-			`Ich bin überzeugt, dass jeder mit Begeisterung für Technologie programmieren lernen kann. Deshalb erstelle ich ${external("https://x.com/sesigl", "Inhalte")}: Ich schreibe, halte Vorträge und begleite Entwicklerinnen und Entwickler am Anfang ihrer Laufbahn als Mentor. Das hält mich außerdem fit und in Kontakt mit der Engineering-Community.`,
+			`Kleinanzeigen gehört zu ${linkDe("https://www.adevinta.com", "Adevinta")}, einer Gruppe von Kleinanzeigen-Marktplätzen in ganz Europa.`,
+			`Ich bin überzeugt, dass jeder mit Begeisterung für Technologie programmieren lernen kann. Deshalb erstelle ich ${linkDe("https://x.com/sesigl", "Inhalte")}: Ich schreibe, halte Vorträge und begleite Entwicklerinnen und Entwickler am Anfang ihrer Laufbahn als Mentor. Das hält mich außerdem fit und in Kontakt mit der Engineering-Community.`,
 		],
 	},
 	experience: {
@@ -211,7 +216,7 @@ const de: AboutContent = {
 	},
 	connect: {
 		title: "Kontakt",
-		textHtml: `Ich spreche gern über Suche, Plattformen, KI-gestützte Entwicklung oder neue Rollen. Du erreichst mich per <a href="mailto:support@sebastiansigl.com">E-Mail</a> oder auf ${external("https://x.com/sesigl", "X")}. Was ich lerne, gebe ich auch weiter: Schau dir mein <a href="${localizedPath("training", "de")}">KI-Training und Coaching</a> für Einzelpersonen und Teams an.`,
+		textHtml: `Ich spreche gern über Suche, Plattformen, KI-gestützte Entwicklung oder neue Rollen. Du erreichst mich per <a href="mailto:support@sebastiansigl.com">E-Mail</a> oder auf ${linkDe("https://x.com/sesigl", "X")}. Was ich lerne, gebe ich auch weiter: Schau dir mein <a href="${localizedPath("training", "de")}">KI-Training und Coaching</a> für Einzelpersonen und Teams an.`,
 	},
 };
 

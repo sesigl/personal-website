@@ -15,6 +15,8 @@ interface Props {
 }
 
 const { items = [] } = Astro.props;
+// Job titles stay in English, also on pages in another language.
+const roleLang = Astro.currentLocale === "en" ? undefined : "en";
 ---
 
 <ol class="ss-timeline">
@@ -30,7 +32,7 @@ const { items = [] } = Astro.props;
 							{item.logo ? <img src={item.logo} alt="" /> : null}
 						</div>
 						<div>
-							<h3 class="ss-timeline__role">{item.role}</h3>
+							<h3 class="ss-timeline__role" lang={roleLang}>{item.role}</h3>
 							<div class="ss-timeline__org">{item.org}</div>
 						</div>
 					</div>

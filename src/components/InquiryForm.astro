@@ -50,10 +50,11 @@ const { copy, id = "training-inquiry" } = Astro.props;
 			<div class="ss-field">
 				<div class="ss-field__row">
 					<label class="ss-field__label" for={`${id}-organization`}>{copy.organization}</label>
-					<span class="ss-field__hint">{copy.optional}</span>
+					<span class="ss-field__hint" id={`${id}-organization-hint`}>{copy.optional}</span>
 				</div>
 				<input
 					id={`${id}-organization`}
+					aria-describedby={`${id}-organization-hint`}
 					class="ss-input ss-input--lg"
 					type="text"
 					name="organization"
@@ -77,10 +78,11 @@ const { copy, id = "training-inquiry" } = Astro.props;
 		<div class="ss-field">
 			<div class="ss-field__row">
 				<label class="ss-field__label" for={`${id}-message`}>{copy.message}</label>
-				<span class="ss-field__hint">{copy.messageHint}</span>
+				<span class="ss-field__hint" id={`${id}-message-hint`}>{copy.messageHint}</span>
 			</div>
 			<textarea
 				id={`${id}-message`}
+				aria-describedby={`${id}-message-hint`}
 				class="ss-input"
 				name="message"
 				rows="6"
