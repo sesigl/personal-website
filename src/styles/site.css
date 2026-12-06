@@ -475,3 +475,30 @@ select.ss-input {
 	opacity: 0.6;
 	cursor: progress;
 }
+
+/* Hero animation: a network with travelling signals on the right side of the hero.
+   It sits behind the text and fades out towards it. */
+.ss-hero--signal {
+  position: relative;
+  isolation: isolate;
+}
+
+.ss-hero__signal {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(48%, 620px);
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 18%);
+  mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 18%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* On small screens the text needs the whole width. */
+@media (max-width: 767px) {
+  .ss-hero__signal {
+    display: none;
+  }
+}

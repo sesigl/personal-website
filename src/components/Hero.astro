@@ -16,6 +16,8 @@ interface Props {
 	after?: string;
 	lede?: string;
 	stats?: Stat[];
+	/** Shows the animated network on the right side of the hero. */
+	signal?: boolean;
 }
 
 const {
@@ -29,10 +31,12 @@ const {
 	after,
 	lede,
 	stats,
+	signal = false,
 } = Astro.props;
 ---
 
-<section class="ss-hero">
+<section class:list={["ss-hero", { "ss-hero--signal": signal }]}>
+	{signal ? <canvas class="ss-hero__signal js-hero-signal" aria-hidden="true" /> : null}
 	<div class="ss-hero__kicker">
 		{avatarSrc ? <img class="ss-hero__avatar" src={avatarSrc} width="32" height="32" alt={avatarAlt} /> : null}
 		<span class="ss-kicker" lang={kickerLang && kickerLang !== Astro.currentLocale ? kickerLang : undefined}>{kicker}</span>
@@ -54,3 +58,11 @@ const {
 		) : null
 	}
 </section>
+
+<script>
+	import { setupHeroSignal } from "../lib/infrastructure/inlineJs/setupHeroSignal";
+
+	document.querySelectorAll<HTMLCanvasElement>(".js-hero-signal").forEach((canvas) => {
+		setupHeroSignal(canvas);
+	});
+</script>
