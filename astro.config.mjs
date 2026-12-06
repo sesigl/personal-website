@@ -15,6 +15,15 @@ import node from '@astrojs/node';
 // https://astro.build/config
 export default defineConfig({
     site: 'https://www.sebastiansigl.com',
+    // English pages have no prefix, German pages live under /de.
+    // Paths per locale are defined in src/i18n/routes.ts.
+    i18n: {
+        defaultLocale: 'en',
+        locales: ['en', 'de'],
+        routing: {
+            prefixDefaultLocale: false,
+        },
+    },
     markdown: {
         rehypePlugins: [rehypeLinksInNewTab],
     },
