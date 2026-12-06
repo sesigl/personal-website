@@ -1,0 +1,14 @@
+const postThumb01 = new Proxy({"src":"/_astro/post-thumb-01.B3an62Ye.jpg","width":176,"height":176,"format":"jpg"}, {
+						get(target, name, receiver) {
+							if (name === 'clone') {
+								return structuredClone(target);
+							}
+							if (name === 'fsPath') {
+								return "/home/user/personal-website/src/images/blog/posts/post-thumb-01.jpg";
+							}
+							
+							return target[name];
+						}
+					});
+
+export { postThumb01 as default };

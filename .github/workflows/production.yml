@@ -1,8 +1,4 @@
-name: Vercel Production Deployment
-env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+name: Cloudflare Production Deployment
 on:
   push:
     branches:
@@ -29,16 +25,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
       - name: npm ci
         run: npm ci
       - name: Run Tests
         run: npm run test:ci
-      - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
       - name: Build Project Artifacts
-        run: vercel build --prod --token="$VERCEL_TOKEN"
+        # The build only checks that these variables exist; it does not use or store their
+        # values. The real values are secrets of the Cloudflare Pages project.
+        env:
+          DATABASE_URL: postgresql://build:build@build.invalid/build
+          USER_SECRET_KEY: build-placeholder
+          ADMIN_PASSWORD: build-placeholder
+          AWS_ACCESS_KEY_ID: build-placeholder
+          AWS_SECRET_ACCESS_KEY: build-placeholder
+          AWS_REGION: eu-central-1
+        run: npm run build
       # Runs before the deployment, so new code never meets an old database.
       # Migrations must stay backward compatible: the old code keeps running until the deployment is live.
       - name: Migrate Database
@@ -46,9 +47,13 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL_PROD }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
-            # No secret in GitHub: use the connection string that Vercel holds for production.
-            export DOTENV_CONFIG_PATH=.vercel/.env.production.local
+            echo "::error::The repository secret DATABASE_URL_PROD is missing."
+            exit 1
           fi
           npx drizzle-kit migrate
-      - name: Deploy Project Artifacts to Vercel
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Deploy Project Artifacts to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # Project name and output folder come from wrangler.jsonc.
+        run: npx wrangler pages deploy --branch=main

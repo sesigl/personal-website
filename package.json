@@ -13,13 +13,12 @@
     "test:ci": "astro sync && tsc && vitest run && npm run test:static-images"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "12.4.1",
     "@astrojs/mdx": "4.2.3",
-    "@astrojs/node": "9.1.3",
     "@astrojs/react": "4.2.3",
     "@astrojs/rss": "4.0.11",
     "@astrojs/sitemap": "3.3.0",
     "@astrojs/tailwind": "6.0.2",
-    "@astrojs/vercel": "8.1.3",
     "@aws-sdk/client-ses": "3.750.0",
     "@neondatabase/serverless": "0.10.4",
     "@tailwindcss/forms": "0.5.10",
@@ -45,7 +44,8 @@
     "drizzle-kit": "0.30.4",
     "jsdom": "26.1.0",
     "pg": "8.13.3",
-    "vitest": "3.0.7"
+    "vitest": "3.0.7",
+    "wrangler": "4.171.0"
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "4.34.8"

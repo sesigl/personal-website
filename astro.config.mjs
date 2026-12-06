@@ -9,8 +9,8 @@ import tailwind from '@astrojs/tailwind';
 
 import react from '@astrojs/react';
 
-import vercel from '@astrojs/vercel';
-import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
+import legacyImageUrls from './src/integrations/legacyImageUrls.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -37,24 +37,12 @@ export default defineConfig({
         // Not for search engines: the admin panel, search result pages, and /all,
         // which shows the same list as the home page.
         filter: (page) => !/\/(admin|all|search|suche)\/$/.test(page),
-    }), tailwind({ applyBaseStyles: false }), react()],
-    adapter: vercel({
-        // Optimize public-page images during the build, not on each new CDN image variant.
-        // Astro's Sharp service emits content-hashed static files and reuses its build cache.
-        imageService: false,
-        // Keep old image URLs working in already-sent newsletters and shared links.
-        // This enables the legacy endpoint only; new pages use Sharp's static files.
-        imagesConfig: {
-            sizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-            domains: [],
-        },
-        webAnalytics: {
-            enabled: true,
-        },
+    }), tailwind({ applyBaseStyles: false }), react(), legacyImageUrls()],
+    adapter: cloudflare({
+        // Optimize images during the build with Sharp. The result is content-hashed
+        // static files, so no image is transformed (or billed) at request time.
+        imageService: 'compile',
     }),
-    //adapter: node({
-    //    mode: 'standalone',
-    //}),
     vite: {
         resolve: {
             // The Yoopta email editor bundles its own React; keep one copy in

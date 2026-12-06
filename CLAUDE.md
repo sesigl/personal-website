@@ -34,6 +34,7 @@ This is an Astro-based personal website with a clean domain-driven architecture:
 - **Tailwind CSS** for styling
 - **Drizzle ORM** with PostgreSQL (Neon Database)
 - **AWS SES** for newsletter functionality
+- **Cloudflare Pages** for hosting (`@astrojs/cloudflare`, `wrangler.jsonc`). Server code runs in the Workers runtime, not in Node.js: Node APIs work only as far as the `nodejs_compat` flag covers them, and images must be optimized at build time.
 
 ### Domain Architecture
 The codebase follows domain-driven design patterns:
@@ -56,7 +57,7 @@ src/lib/
 - **Admin Interface**: Protected admin panel for newsletter management (password: ADMIN_PASSWORD env var)
 
 ### Environment Variables
-Required environment variables (defined in `astro.config.mjs`):
+Required environment variables (defined in `astro.config.mjs`; in production they are secrets of the Cloudflare Pages project, for `wrangler pages dev` they go into `.dev.vars`):
 - `DATABASE_URL` - Neon database connection
 - `USER_SECRET_KEY` - User data encryption
 - `ADMIN_PASSWORD` - Admin panel access
