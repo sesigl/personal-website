@@ -9,6 +9,38 @@ questions:
       - Attribute matching ignores color words during the first lookup
     answer: Both sides map to the same color and product type concepts
     explanation: "The shared table maps \"blue\" and `Color: Blue` to `color: BLUE`, and maps \"sofa\" and \"couch\" to `productType: SOFA`, so both sides meet on the same concepts."
+  - question: "A buyer searches \"blue lamp shade\". Why does the lookup scanner check multi-word phrases before single words?"
+    options:
+      - To recognize "lamp shade" as one concept instead of tagging "lamp"
+      - To remove color words before checking product type aliases
+      - To turn every two-word query into a spelling rewrite rule
+      - To drop words that are missing from the attribute table
+    answer: To recognize "lamp shade" as one concept instead of tagging "lamp"
+    explanation: Checking single words first tears multi-word products apart and tags "lamp shade" as a lamp. Matching phrases first captures the full concept before single-word lookup runs.
+  - question: "A buyer searches \"blue throw pillow for velvet sofa\". Why does a sequence tagger using BIO labels beat a flat lookup table here?"
+    options:
+      - It uses word order and "for" to mark only "throw pillow" as the product type
+      - It removes every color and material word from queries longer than four words
+      - It requires every seller to fill in all optional listing form fields first
+      - It scans the entire catalog at query time instead of using an index
+    answer: It uses word order and "for" to mark only "throw pillow" as the product type
+    explanation: A flat lookup table checks each word in isolation and tags "sofa" too. A sequence tagger reads the whole query in context, tagging `B-TYPE I-TYPE` on "throw pillow" and `O` on "for velvet sofa".
+  - question: Your team wants to train an ML query tagger for long-tail searches while keeping query latency under a few milliseconds. Which architecture fits best?
+    options:
+      - Label queries offline with click logs and an LLM, then serve a small encoder
+      - Call a large hosted LLM live on every search request with no caching
+      - Replace the concept inverted index with a linear scan over all listings
+      - Train the model on the human-labeled gold test set so accuracy reaches 100%
+    answer: Label queries offline with click logs and an LLM, then serve a small encoder
+    explanation: Generating BIO training data offline from click logs and an LLM lets you train a compact encoder that tags long-tail queries in a few milliseconds on CPU, while keeping head queries on a fast table or cache.
+  - question: What is a major operational cost of replacing a lookup table with a trained sequence tagger?
+    options:
+      - Adding a new attribute or fixing a bad tag requires data, retraining, and serving ops
+      - Sequence taggers cannot handle multi-word product types like "throw pillow"
+      - Trained models stop working with inverted indexes at query time
+      - Click logs can no longer be collected once a neural tagger is deployed
+    answer: Adding a new attribute or fixing a bad tag requires data, retraining, and serving ops
+    explanation: Unlike a one-line table edit, a trained tagger needs updated training labels, retraining, evaluation on a gold set, inference hosting with fallbacks, and an override layer for urgent fixes.
   - question: "For \"blue sofa\", the tagger extracts `color: BLUE` and `productType: SOFA`. A blue table lamp has `Color: Blue` in its form fields. Does it enter via the attribute path?"
     options:
       - No, because it must satisfy every concept in the query

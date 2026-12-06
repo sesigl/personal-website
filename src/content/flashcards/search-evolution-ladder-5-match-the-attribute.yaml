@@ -7,6 +7,20 @@ cards:
     back: "It maps words, phrases and form fields to the same typed concepts, such as `color: BLUE` or `productType: SOFA`, so both sides speak the same language."
   - front: Why does attribute extraction run after spelling correction?
     back: "A typo or missing space, such as \"bluesofa\", won't match any alias in the table. Spelling correction repairs the words first so the tagger can recognize `color: BLUE` and `productType: SOFA`."
+  - front: Why should a query tagger check multi-word phrases before single words?
+    back: "Checking single words first tears phrases apart: \"lamp shade\" gets tagged as `productType: LAMP`, and \"coffee table\" splits into \"coffee\" and \"table\". Longest-phrase-first recognizes the whole concept before single-word lookup runs."
+  - front: What happens to query words like "small" that are not in the attribute table?
+    back: The tagger skips them instead of dropping them from the search. They still participate in BM25 word matching, so nothing is lost when a modifier isn't in the table.
+  - front: Where do you get an attribute table for a real marketplace without writing every entry from scratch?
+    back: Seed canonical values from the structured dropdowns sellers already fill in (`Color`, `Material`, `Brand`, `Category`), then mine the aliases buyers type from query click logs.
+  - front: When does a search team outgrow a lookup table and add a sequence tagger (BIO tagging)?
+    back: "When word order, context, and long-tail phrasing break static rules, such as \"blue throw pillow for velvet sofa\" or \"pet friendly dark blue linen loveseat for studio apartment\". A sequence tagger generalizes from surrounding word patterns to queries it has never seen."
+  - front: How do teams build a BIO training dataset for a query tagger without labeling 100,000 queries by hand?
+    back: They combine distant supervision from click logs (projecting structured attributes of clicked listings back onto query spans) with offline LLM labeling across head and long-tail queries, while keeping a smaller human-labeled gold set strictly for evaluation.
+  - front: Why do production search teams distill offline LLM labels into a small encoder model instead of calling an LLM live on every search?
+    back: Calling a large LLM live adds hundreds of milliseconds and high cost at search traffic. A compact encoder (such as DistilBERT or a small DeBERTa) exported to ONNX tags a query in a few milliseconds on CPU.
+  - front: What extra ongoing effort does a trained query tagger add compared to a lookup table?
+    back: Taxonomy changes require relabeling and retraining instead of a one-line edit, debugging bad tags takes error analysis and an override layer, inference needs hosting and fallback paths, and models go stale as new brands and slang appear.
   - front: How do AND and OR work together when matching listings by attributes?
     back: Every concept in the query must hold (AND across concepts), and each concept can be satisfied by either a structured field or a text alias (OR across representations).
   - front: Why take the union of word matches and attribute matches instead of using the attribute table as a hard filter?

@@ -1,10 +1,10 @@
 ---
 title: "The Search Evolution Ladder, Part 5: Match the Attribute, Not the Word"
 pubDate: "2026-11-22"
-description: "How to turn query words and listings into shared attributes like color, material, brand and product type, why we widen candidates instead of filtering, and why a word-based tagger still gets fooled by mentions."
+description: "How to turn query words and listings into typed attributes like color, material, brand and product type, why we widen candidates instead of filtering, and where a word-based tagger hits its limit."
 category: "tech"
 slug: "search-evolution-ladder-5-match-the-attribute"
-readingTimeInMinutes: 9
+readingTimeInMinutes: 13
 appLink: "https://search-evolution-explorer.sebastiansigl.com/"
 infographicLink: "/infographics/search-evolution-ladder-5-match-the-attribute.html"
 heroImage: "/src/images/blog/posts/search-evolution/05-entities/hero.jpg"
@@ -27,7 +27,7 @@ In this part, we teach our search to recognize **attributes** on both sides (col
 
 ## Give words roles with one shared table
 
-Before we can match on attributes, we need to recognize them in a query[^1]. On a marketplace, a buyer types "blue couch" into one search box. They don't pick a color dropdown and a product-type dropdown first.
+Before we can match on attributes, we need to recognize them in a query. On a marketplace, a buyer types "blue couch" into one search box. They don't pick a color dropdown and a product-type dropdown first.
 
 So we translate the query into **concepts**: typed attribute values such as `color: BLUE`, `material: VELVET`, `brand: MOEN` or `productType: SOFA`. Both the query and the listing use the same **attribute table**, where each concept lists the words or phrases (called **aliases**) that name it:
 
@@ -44,6 +44,101 @@ Now look at our **Velvet couch** whose seller filled in `Color: Blue` in the for
 
 ![The query "blue couch" maps to color BLUE and product type SOFA. A listing with Color: Blue and "couch" satisfies both concepts and matches, while a blue lamp satisfies only color BLUE and does not.](../../images/blog/posts/search-evolution/05-entities/concept-matching.jpg)
 
+## How do we turn a query into attributes?
+
+To pull `color: BLUE`, `material: VELVET` and `productType: SOFA` out of raw query text, the first version needs no machine learning. At startup, we invert the attribute table into two lookups: a **phrase list** for multi-word aliases (such as `"coffee table"` or `"lamp shade"`) and a **word map** for single words (`"couch"` → `productType: SOFA`, `"grey"` → `color: GRAY`).
+
+At query time, after spelling correction cleans and splits the words, we walk the query from left to right. Take `"small blue velvet couch"`:
+
+1. `"small"` isn't in either lookup, so the tagger skips it. It isn't lost: our BM25 word search still matches it.
+2. `"blue"` hits the word map → `color: BLUE`.
+3. `"velvet"` hits the word map → `material: VELVET`.
+4. `"couch"` hits the word map → `productType: SOFA`.
+
+![The query "small blue velvet couch" passes through the attribute lookup table. "small" is not in the table and stays in text search, while "blue", "velvet" and "couch" become color BLUE, material VELVET and type SOFA.](../../images/blog/posts/search-evolution/05-entities/query-to-concepts.jpg)
+
+Real queries need two rules on top of a plain word lookup:
+
+- **Check multi-word phrases before single words.** If a buyer searches `"brown coffee table"` or `"blue lamp shade"`, looking up one word at a time splits `"coffee table"` into `"coffee"` and `"table"`, and tags `"lamp shade"` as `productType: LAMP`. Checking phrases first (longest match first) recognizes `"coffee table"` or `"lamp shade"` as one concept before single-word lookup splits it up.
+- **Allow one word to map to more than one concept.** In a home catalog, `"walnut"` names both a wood material and a dark brown color, and `"gold"` can be a color or a metal. The word map stores a list of concepts per word instead of one fixed value, and we deduplicate the result so `"grey gray sofa"` still emits `color: GRAY` once.
+
+In Python, that left-to-right scanner fits in a few lines:
+
+```python
+PHRASES = {
+    ("coffee", "table"): ("productType", "COFFEE_TABLE"),
+    ("lamp", "shade"): ("productType", "LAMP_SHADE"),
+}
+WORDS = {
+    "blue": ("color", "BLUE"),
+    "grey": ("color", "GRAY"),
+    "velvet": ("material", "VELVET"),
+    "sofa": ("productType", "SOFA"),
+    "couch": ("productType", "SOFA"),
+    "loveseat": ("productType", "SOFA"),
+}
+
+def extract_concepts(tokens):
+    found, i = set(), 0
+    while i < len(tokens):
+        pair = tuple(tokens[i:i + 2])
+        if pair in PHRASES:
+            found.add(PHRASES[pair])
+            i += 2
+        else:
+            if tokens[i] in WORDS:
+                found.add(WORDS[tokens[i]])
+            i += 1
+    return found
+
+print(extract_concepts(["small", "blue", "velvet", "couch"]))
+# {('color', 'BLUE'), ('material', 'VELVET'), ('productType', 'SOFA')}
+print(extract_concepts(["blue", "lamp", "shade"]))
+# {('color', 'BLUE'), ('productType', 'LAMP_SHADE')}
+```
+
+In the [companion app](https://search-evolution-explorer.sebastiansigl.com/level/level-1-entities), we wrote about 65 entries by hand across colors, materials, brands and product types so you can read every line. On a real marketplace, you seed the canonical values from the dropdowns sellers fill in (`Color`, `Material`, `Brand`, `Category`), and mine buyer aliases from query logs: when shoppers search `"couch"` and click listings with `Product type: Sofa`, or search `"grey"` and click `Color: Gray`, you pull those aliases from click logs.
+
+## When you outgrow the table: training a query tagger
+
+Frequent searches repeat thousands of times a day. For this **head** of your traffic (`"blue sofa"`, `"moen faucet"`), a curated table or a query cache works well because you can inspect and tune each entry.
+
+Below the head sits the **long tail**: queries typed once or twice a week with extra modifiers or unfamiliar brands, such as `"pet friendly dark blue linen loveseat for studio apartment"` or `"replacement velvet cushion cover for blue sofa"`. You can't keep hand-written rules up to date for all those phrasings.
+
+A lookup table also ignores word order and sentence structure. Compare two queries that share almost the same words:
+
+- `"blue velvet sofa"`: the buyer wants a sofa.
+- `"blue throw pillow for velvet sofa"`: the buyer wants a pillow, yet a lookup table tags `"sofa"` as `productType: SOFA` too.
+
+Words also change meaning by context: `"apple"` is a brand in `"apple watch band"` and a fruit in `"green apple"`.
+
+To handle context and unseen long-tail phrasing, larger search teams train a **sequence tagger** for query named entity recognition[^1]. The model reads the whole query at once and assigns each word a **BIO tag** (`B-` starts an attribute, `I-` continues a multi-word one, `O` is outside):
+
+```text
+blue     throw   pillow   for   velvet   sofa
+B-COLOR  B-TYPE  I-TYPE   O     O        O
+```
+
+Because the model learns patterns from surrounding words, it recognizes that `"for"` introduces compatibility context, so `"throw pillow"` gets `TYPE` and `"velvet sofa"` stays `O`. Those patterns carry over to long-tail queries that weren't in the training set.
+
+Training and serving a sequence tagger takes four steps:
+
+1. **Build training labels without hand-labeling 100,000 queries.** Combine **distant supervision from click logs** (take past queries, inspect the structured attributes of listings buyers clicked or bought, and project those labels onto matching spans in the query) with **offline LLM labeling** (sample queries across the head and the long tail, prompt a large language model offline to output BIO tags, and review a slice by hand to fix systematic errors). Keep a separate **gold test set** of a few hundred to a couple thousand human-labeled queries, including long-tail and accessory queries, and hold it out of training.
+2. **Train a small model that fits your latency budget.** Calling a large LLM live on every search adds hundreds of milliseconds and high cost at marketplace traffic. You train a compact encoder (such as DistilBERT, a small DeBERTa, or a BiLSTM-CRF) as a token classifier on those BIO labels. Quantized or exported to ONNX, a small encoder tags a five-word query in a few milliseconds on CPU.
+3. **Normalize predicted spans to your shared concepts.** The model outputs text spans such as `("dark blue", COLOR)` and `("loveseat", TYPE)`. You still map those spans to canonical IDs (`color: BLUE`, `productType: SOFA`) so they match the same concept index as your listings.
+4. **Split head and tail in production.** Serve frequent head queries from a curated table or cache for instant, predictable output, and send long-tail queries to the sequence tagger.
+
+![Offline training combines click logs and LLM labels into a BIO training set to train a small encoder model. Online serving routes head queries to a table or cache and long-tail queries to the small model, outputting shared concepts.](../../images/blog/posts/search-evolution/05-entities/ml-query-tagger.jpg)
+
+Running a trained tagger adds work that a lookup table avoids:
+
+- **Taxonomy changes require retraining.** Adding a new product type or splitting an attribute in a table is a one-line edit. With a model, you update labeling guidelines, regenerate training data, retrain, and re-check your gold test set.
+- **Debugging and urgent fixes take longer.** When a lookup table mis-tags `"bathroom vanity knobs"`, you open one file and fix it in minutes. You can't edit one weight in a neural network. You need error analysis, new training examples, a retraining run, and a small override table on top for urgent production bugs.
+- **Serving adds operational work.** Running a model on every search means hosting inference servers, monitoring p95 latency and timeouts, versioning model artifacts, and keeping a fallback path (often the lookup table itself) when the model service fails.
+- **Models go stale.** New brands and seasonal items enter your catalog every week. Without a regular retraining loop and fresh evaluation queries from recent logs, accuracy drops over time.
+
+Start with the attribute table and measure it on real queries. Move to a trained sequence tagger only when long-tail queries and context ambiguity cost you enough relevance to justify running a data pipeline and a model in production.
+
 ## Widen the candidates without throwing old matches away
 
 Once we know which concepts the buyer asked for, we need a clear rule for which listings qualify through this new path.
@@ -57,32 +152,24 @@ Should we *replace* Part 4's word matches with this attribute check, or *combine
 
 Why keep the old word matches instead of filtering them out? Because an attribute table is never complete. Sellers leave optional fields blank, and buyers use words that aren't in our table yet. If we used our attribute table as a hard filter, a buyer searching for "mid-century oak credenza" would lose every matching listing the moment one of those words isn't in the table. Taking the union lets attributes recover missed listings without breaking what already works.
 
-In Python, the whole concept matcher fits in a few lines:
+Building on `extract_concepts`, the candidate check fits in a few lines:
 
 ```python
-CONCEPTS = {
+ALIASES = {
     ("color", "BLUE"): {"blue"},
     ("productType", "SOFA"): {"sofa", "couch", "loveseat"},
     ("material", "VELVET"): {"velvet"},
 }
 
-def extract_concepts(words):
-    return {
-        concept
-        for concept, aliases in CONCEPTS.items()
-        if words & aliases
-    }
-
 def satisfies_all(query_concepts, listing_words, listing_fields):
     for concept in query_concepts:
-        aliases = CONCEPTS[concept]
         in_fields = concept in listing_fields
-        in_text = bool(listing_words & aliases)
+        in_text = bool(listing_words & ALIASES.get(concept, set()))
         if not (in_fields or in_text):
             return False
     return True
 
-query = extract_concepts({"blue", "couch"})
+query = extract_concepts(["blue", "couch"])
 # Velvet couch with structured Color: Blue -> True
 print(satisfies_all(query, {"velvet", "couch"}, {("color", "BLUE")}))
 # Blue table lamp -> False (missing SOFA)
@@ -134,11 +221,11 @@ Now the throw pillow carries the exact same `BLUE` and `SOFA` tags as the **Blue
 
 There is a quieter catch too. When those derived tags come from the same title and description as the text match, the two bonuses (`0.05` and `0.025`) stop being independent evidence, because both fired from the same word in the description.
 
-A lookup table has no model of sentence structure. It can't tell that `"fits any blue sofa"` describes what the pillow goes *with*, while `"blue throw pillow"` names what is actually for sale. Separating a product's own attributes from compatibility mentions takes either trusted seller fields or a model trained to read context, such as a sequence tagger or product classifier[^2].
+Just like on the query side, a lookup table can't tell that `"fits any blue sofa"` describes what the pillow goes *with*, while `"blue throw pillow"` names what is actually for sale. Separating a product's own attributes from compatibility mentions takes either trusted seller fields or a model trained to read context on the listing side too, such as an attribute extractor or product classifier[^2].
 
 ## An attribute table is never finished
 
-Even a small table of colors, materials, brands and product types pays off quickly, and it also exposes two maintenance problems you should plan for from day one.
+Even a small table of colors, materials, brands and product types pays off quickly, yet real traffic breaks it in predictable ways.
 
 First, **missing words cause partial tagging**. Suppose a buyer searches for `"bathroom vanity knobs"`. Our table knows `productType: VANITY`, because bathroom vanities are a big category, yet it doesn't know `"knobs"`. The tagger extracts only `VANITY` and ignores `"knobs"`. Now the attribute path adds every bathroom vanity in the catalog and gives full vanities the `VANITY` bonus, pushing them above actual knobs. When a query names a part or accessory that isn't in your table, partial tagging can actively pull the wrong product to the top.
 
