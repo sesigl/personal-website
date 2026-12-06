@@ -3,6 +3,8 @@ import { z } from 'astro:schema';
 import { subscribeToNewsletter } from './subscribeToNewsletter';
 import { sendNewsletter } from './admin/sendNewsletter';
 import { getNewsletterProgress } from './admin/getNewsletterProgress';
+import { submitTrainingInquiry } from './submitTrainingInquiry';
+import { InvalidTrainingInquiryError, TooManyInquiriesError } from '../lib/domain/inquiry/TrainingInquiry';
 
 /**
  * Reports whether the error, or any error in its cause chain, is a PostgreSQL
@@ -58,7 +60,54 @@ export const server = {
         }
     }),
 
-    
+    submitTrainingInquiry: defineAction({
+        input: z.object({
+            name: z.string(),
+            email: z.string(),
+            organization: z.string().optional(),
+            audience: z.string(),
+            format: z.string(),
+            message: z.string(),
+            locale: z.string(),
+            // Honeypot: the field is hidden from people, so only bots fill it.
+            website: z.string().optional(),
+        }),
+        handler: async ({ website, ...inquiry }) => {
+            if (website) {
+                console.log('Training inquiry dropped: honeypot field was filled');
+                return { success: true };
+            }
+
+            try {
+                await submitTrainingInquiry(inquiry);
+
+                return { success: true };
+            } catch (error) {
+                if (error instanceof InvalidTrainingInquiryError) {
+                    throw new ActionError({
+                        code: 'BAD_REQUEST',
+                        message: 'Please check your input and try again.',
+                    });
+                }
+
+                if (error instanceof TooManyInquiriesError) {
+                    console.warn('Training inquiry rejected: hourly limit reached');
+                    throw new ActionError({
+                        code: 'TOO_MANY_REQUESTS',
+                        message: 'Too many inquiries right now. Please try again later.',
+                    });
+                }
+
+                console.error(error);
+
+                throw new ActionError({
+                    code: 'INTERNAL_SERVER_ERROR',
+                    message: 'Something went wrong. Please try again.',
+                });
+            }
+        }
+    }),
+
     admin: {
         sendNewsletter: defineAction({
             input: z.object({
