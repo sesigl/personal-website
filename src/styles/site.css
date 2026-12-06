@@ -487,11 +487,11 @@ select.ss-input {
   position: absolute;
   inset: 0 0 0 auto;
   z-index: -1;
-  width: min(48%, 620px);
+  width: min(46%, 600px);
   height: 100%;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 18%);
-  mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 18%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%);
+  mask-image: linear-gradient(to right, transparent, #000 16%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
