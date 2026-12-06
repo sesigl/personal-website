@@ -144,10 +144,13 @@ describe('TrainingInquiryApplicationService', () => {
       ['an unknown audience', { audience: 'robot' }],
       ['an unknown format', { format: 'free-lunch' }],
       ['an unknown locale', { locale: 'fr' }],
-    ])('should reject %s', async (_label, override) => {
-      await expect(
-        service.submitInquiry({ ...validInput, ...override } as SubmitInquiryInput),
-      ).rejects.toThrow(InvalidTrainingInquiryError);
+    ])('should reject %s and name the field', async (_label, override) => {
+      const [field] = Object.keys(override);
+
+      const submission = service.submitInquiry({ ...validInput, ...override } as SubmitInquiryInput);
+
+      await expect(submission).rejects.toThrow(InvalidTrainingInquiryError);
+      await expect(submission).rejects.toMatchObject({ field });
 
       expect(await storedInquiries()).toHaveLength(0);
       expect(fakeNotifier.getNotifications()).toHaveLength(0);

@@ -411,18 +411,18 @@ select.ss-input {
 	text-decoration: none;
 }
 
-/* Small screens: the switch takes less room, a long search placeholder ends
-   with an ellipsis, and the narrowest phones drop the top bar search, because
+/* A long search placeholder ends with an ellipsis. On small screens the switch
+   takes less room, and the narrowest phones drop the top bar search, because
    the bottom navigation has a search entry. */
+.ss-topbar__search .ss-input {
+	text-overflow: ellipsis;
+}
 @media (max-width: 767px) {
 	.ss-lang-switch {
 		width: 30px;
 	}
-	.ss-topbar__search .ss-input {
-		text-overflow: ellipsis;
-	}
 }
-@media (max-width: 359px) {
+@media (max-width: 399px) {
 	.ss-topbar__search {
 		visibility: hidden;
 	}
@@ -443,6 +443,27 @@ select.ss-input {
 	/* 16px keeps iOS from zooming in when a field gets the focus. */
 	.ss-inquiry textarea.ss-input {
 		font-size: var(--fs-base);
+	}
+}
+/* Links inside running text need more than colour to stand out (WCAG 1.4.1). */
+.ss-inquiry__privacy a,
+.ss-subscribe__privacy a,
+.ss-training-cta a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+/* After browser validation the field scrolls into view; keep its label below the sticky header. */
+.ss-inquiry .ss-input {
+	scroll-margin-top: 32px;
+}
+/* A label with a hint is taller than one without; keep both fields of a row on one line. */
+.ss-inquiry__row {
+	align-items: end;
+}
+@media (forced-colors: active) {
+	select.ss-input {
+		appearance: auto;
+		background-image: none;
 	}
 }
 .ss-inquiry .ss-btn[aria-disabled="true"] {

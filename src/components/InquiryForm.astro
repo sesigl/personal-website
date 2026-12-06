@@ -9,6 +9,10 @@ interface Props {
 }
 
 const { copy, id = "training-inquiry" } = Astro.props;
+
+// The browser accepts "name@company" as an email address, the server does not.
+// With this pattern the browser points to the field before the form is sent.
+const EMAIL_WITH_DOMAIN = String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`;
 ---
 
 <div class="js-inquiry-root ss-inquiry" data-status-copy={JSON.stringify(copy.status)}>
@@ -36,6 +40,8 @@ const { copy, id = "training-inquiry" } = Astro.props;
 					name="email"
 					autocomplete="email"
 					maxlength={INQUIRY_LIMITS.emailMaxLength}
+					pattern={EMAIL_WITH_DOMAIN}
+					title={copy.emailFormat}
 					required
 				/>
 			</div>
@@ -106,6 +112,8 @@ const { copy, id = "training-inquiry" } = Astro.props;
 			</p>
 		</div>
 		<noscript><p class="ss-inquiry__privacy">{copy.noScript}</p></noscript>
+		<!-- Tells screen readers that the form is being sent. -->
+		<p class="ss-sr-only js-inquiry-progress" role="status"></p>
 	</form>
 	<div class="ss-subscribe-note js-inquiry-status" role="status" tabindex="-1" hidden>
 		<span class="ss-subscribe-note__mark" aria-hidden="true"></span>

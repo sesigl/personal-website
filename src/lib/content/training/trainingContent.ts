@@ -45,6 +45,8 @@ export interface InquiryFormCopy {
 	locale: InquiryLocale;
 	name: string;
 	email: string;
+	/** Shown by the browser when the address has no domain, for example "name@company". */
+	emailFormat: string;
 	organization: string;
 	optional: string;
 	audience: string;
@@ -226,6 +228,7 @@ const en: TrainingContent = {
 			locale: "en",
 			name: "Name",
 			email: "Email",
+			emailFormat: "An address like name@example.com",
 			organization: "Company",
 			optional: "optional",
 			audience: "I am writing",
@@ -301,7 +304,7 @@ const de: TrainingContent = {
 		highlight: "Teams, Unternehmen und Einzelpersonen",
 		after: ".",
 		lede: "Ich bringe dir bei, wie du mit der KI von heute deine Arbeit erledigst: mit persönlichen Agenten, aktuellen Modellen, Coding-Agenten und den passenden Team-Praktiken. Du übst an deinen eigenen Aufgaben. So kannst du das Gelernte auch nach dem Termin anwenden.",
-		cta: "Anfrage senden",
+		cta: "Zum Anfrageformular",
 	},
 	audiences: {
 		title: "Für wen ist das?",
@@ -388,7 +391,7 @@ const de: TrainingContent = {
 		],
 		cta: {
 			text: "Unsicher, welches Format passt? Das klären wir in einem kostenlosen Erstgespräch.",
-			link: "Anfrage senden",
+			link: "Zum Anfrageformular",
 		},
 	},
 	start: {
@@ -446,6 +449,7 @@ const de: TrainingContent = {
 			locale: "de",
 			name: "Name",
 			email: "E-Mail",
+			emailFormat: "Eine Adresse wie name@beispiel.de",
 			organization: "Unternehmen",
 			optional: "optional",
 			audience: "Ich schreibe",
@@ -497,7 +501,7 @@ const de: TrainingContent = {
 		kicker: "Kostenloses Erstgespräch",
 		title: "Unsicher, was passt?",
 		text: "Erzähl mir, wo du heute stehst. In einem kurzen Gespräch finden wir das passende Format.",
-		cta: "Anfrage senden",
+		cta: "Zum Anfrageformular",
 		facts: [
 			{ label: "Formate", value: "1:1-Coaching, Workshops, Programme, Vorträge" },
 			{ label: "Ort", value: "Remote, vor Ort im DACH-Raum" },

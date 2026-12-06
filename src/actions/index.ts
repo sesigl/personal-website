@@ -93,10 +93,9 @@ export const server = {
                 return { success: true };
             } catch (error) {
                 if (error instanceof InvalidTrainingInquiryError) {
-                    throw new ActionError({
-                        code: 'BAD_REQUEST',
-                        message: 'Please check your input and try again.',
-                    });
+                    // The message is the name of the field that is wrong. The form
+                    // marks that field and shows its own text in the language of the page.
+                    throw new ActionError({ code: 'BAD_REQUEST', message: error.field });
                 }
 
                 if (error instanceof TooManyInquiriesError) {

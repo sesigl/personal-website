@@ -24,8 +24,15 @@ export const INQUIRY_LIMITS = {
   messageMaxLength: 5000,
 } as const;
 
+export const INQUIRY_FIELDS = ["name", "email", "organization", "audience", "format", "message", "locale"] as const;
+export type InquiryField = (typeof INQUIRY_FIELDS)[number];
+
 export class InvalidTrainingInquiryError extends Error {
-  constructor(message: string) {
+  /** @param field the field that is wrong, so the form can point the visitor to it */
+  constructor(
+    readonly field: InquiryField,
+    message: string
+  ) {
     super(message);
     this.name = "InvalidTrainingInquiryError";
   }
@@ -94,43 +101,39 @@ export default class TrainingInquiry {
     const organization = draft.organization?.trim() || null;
     const message = draft.message.trim();
 
-    if (
-      CONTROL_CHARACTERS.test(name) ||
-      CONTROL_CHARACTERS.test(organization ?? "") ||
-      CONTROL_CHARACTERS_EXCEPT_WHITESPACE.test(message)
-    ) {
-      throw new InvalidTrainingInquiryError("A field contains control characters");
-    }
-
-    if (name.length === 0 || name.length > INQUIRY_LIMITS.nameMaxLength) {
-      throw new InvalidTrainingInquiryError("Name is missing or too long");
+    if (name.length === 0 || name.length > INQUIRY_LIMITS.nameMaxLength || CONTROL_CHARACTERS.test(name)) {
+      throw new InvalidTrainingInquiryError("name", "Name is missing, too long or contains control characters");
     }
 
     if (email.length > INQUIRY_LIMITS.emailMaxLength || !EMAIL_PATTERN.test(email)) {
-      throw new InvalidTrainingInquiryError("Email address is not valid");
+      throw new InvalidTrainingInquiryError("email", "Email address is not valid");
     }
 
-    if (organization && organization.length > INQUIRY_LIMITS.organizationMaxLength) {
-      throw new InvalidTrainingInquiryError("Organization is too long");
+    if (
+      organization &&
+      (organization.length > INQUIRY_LIMITS.organizationMaxLength || CONTROL_CHARACTERS.test(organization))
+    ) {
+      throw new InvalidTrainingInquiryError("organization", "Organization is too long or contains control characters");
     }
 
     if (
       message.length < INQUIRY_LIMITS.messageMinLength ||
-      message.length > INQUIRY_LIMITS.messageMaxLength
+      message.length > INQUIRY_LIMITS.messageMaxLength ||
+      CONTROL_CHARACTERS_EXCEPT_WHITESPACE.test(message)
     ) {
-      throw new InvalidTrainingInquiryError("Message is too short or too long");
+      throw new InvalidTrainingInquiryError("message", "Message is too short, too long or contains control characters");
     }
 
     if (!isOneOf(INQUIRY_AUDIENCES, draft.audience)) {
-      throw new InvalidTrainingInquiryError(`Unknown audience: ${draft.audience}`);
+      throw new InvalidTrainingInquiryError("audience", `Unknown audience: ${draft.audience}`);
     }
 
     if (!isOneOf(INQUIRY_FORMATS, draft.format)) {
-      throw new InvalidTrainingInquiryError(`Unknown format: ${draft.format}`);
+      throw new InvalidTrainingInquiryError("format", `Unknown format: ${draft.format}`);
     }
 
     if (!isOneOf(INQUIRY_LOCALES, draft.locale)) {
-      throw new InvalidTrainingInquiryError(`Unknown locale: ${draft.locale}`);
+      throw new InvalidTrainingInquiryError("locale", `Unknown locale: ${draft.locale}`);
     }
 
     return new TrainingInquiry({

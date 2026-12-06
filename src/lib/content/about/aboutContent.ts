@@ -5,6 +5,8 @@ export interface ExperienceItem {
 	start: string;
 	end: string;
 	role: string;
+	/** Language of the role, when it differs from the language of the page. */
+	roleLang?: "en";
 	org: string;
 	logo: string;
 	/** Logo fills the whole tile, for logos with their own background. */
@@ -161,6 +163,7 @@ const de: AboutContent = {
 				start: "Mai 2026",
 				end: "Heute",
 				role: "Staff Engineer (MTS 2) | Search Specialist, Core Ad Search",
+				roleLang: "en",
 				org: "Kleinanzeigen (Adevinta)",
 				logo: "/images/logos/kleinanzeigen.png",
 				logoFill: true,
@@ -171,6 +174,7 @@ const de: AboutContent = {
 				start: "Dez. 2022",
 				end: "Mai 2026",
 				role: "Staff Engineer (MTS 2) | Architect, Advertising",
+				roleLang: "en",
 				org: "Adevinta",
 				logo: "/images/logos/adevinta.png",
 				description:
@@ -180,6 +184,7 @@ const de: AboutContent = {
 				start: "Okt. 2018",
 				end: "Dez. 2022",
 				role: "Classifieds Senior Full-Stack Engineer | Tech Lead Advertising",
+				roleLang: "en",
 				org: "eBay",
 				logo: "/images/logos/ebay.png",
 				description:
@@ -189,6 +194,7 @@ const de: AboutContent = {
 				start: "Okt. 2016",
 				end: "Sept. 2018",
 				role: "Senior Full-Stack Engineer",
+				roleLang: "en",
 				org: "MisterSpex",
 				logo: "/images/logos/mister-spex.png",
 				description:
@@ -198,6 +204,7 @@ const de: AboutContent = {
 				start: "Okt. 2014",
 				end: "Sept. 2016",
 				role: "Full-Stack Software Engineer",
+				roleLang: "en",
 				org: "Sopra Steria",
 				logo: "/images/logos/sopra-steria.png",
 				description:
