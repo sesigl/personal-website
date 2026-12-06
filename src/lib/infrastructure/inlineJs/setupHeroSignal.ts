@@ -1,30 +1,42 @@
-import { blend, buildEmbeddings, nearestNeighbors, rotate, similarity, tangents, wanderingQuery, type Vector } from "./heroEmbeddingSphere";
+import { buildBrain, rotate } from "./heroNeuralBrain";
 
 interface Palette {
     accent: string;
     ink: string;
 }
 
-const POINT_COUNT = 620;
-const NEIGHBOR_COUNT = 7;
-const INTRO_MS = 2200;
-/** One turn of the sphere takes this long. */
-const TURN_MS = 140_000;
-const TILT = 0.32;
-/** Distance of the viewer in sphere radii. Smaller means stronger perspective. */
-const VIEW_DISTANCE = 3.4;
-/** Half the opening angle of the cone around the query, in radians. */
-const CONE = 0.42;
-const CONE_COS = Math.cos(CONE);
-const RING_STEPS = 96;
+/** A signal on its way from one neuron to the next. */
+interface Signal {
+    from: number;
+    to: number;
+    /** 0 at `from`, 1 at `to`. */
+    progress: number;
+    speed: number;
+    /** Gets weaker with every neuron it passes. */
+    energy: number;
+}
+
+const NEURON_COUNT = 440;
+const MAX_SIGNALS = 110;
+const INTRO_MS = 2400;
+/** The brain sways from side to side. One sway takes this long. */
+const SWAY_MS = 70_000;
+const TILT = 0.2;
+/** Distance of the viewer in brain lengths. Smaller means stronger perspective. */
+const VIEW_DISTANCE = 4.2;
+/** Time between two neurons that fire on their own, in ms. */
+const IDLE_FIRE_MS = 420;
+/** The same near the pointer. */
+const POINTER_FIRE_MS = 70;
+const POINTER_REACH = 120;
+/** After it fired, a neuron rests for this long. This stops signals from running in circles. */
+const REST_MS = 900;
 
 /**
- * The animation in the hero of the home page: a vector search in a small
- * embedding space. The points are embeddings on a sphere that turns slowly. A
- * query moves over the sphere, and thin lines connect it to its nearest
- * neighbours. Points inside the cone around the query get larger and darker, the more
- * similar they are. The visitor moves the query with the
- * pointer.
+ * The animation in the hero of the home page: an abstract brain made of
+ * neurons and their connections, in 3D. A neuron that fires sends signals to
+ * its neighbours, which can fire too, so activity spreads and fades. Near the
+ * pointer the neurons fire much more often.
  *
  * It is decoration only: hidden from screen readers, paused when it is not
  * visible, and a still image for visitors who prefer reduced motion.
@@ -39,28 +51,23 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
 
     const draw: CanvasRenderingContext2D = context;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const embeddings = buildEmbeddings(POINT_COUNT, Math.random);
-    const linked = embeddings.map(() => 0);
-    const meridians: Vector[][] = [0, 1, 2].map((ring) =>
-        Array.from({ length: RING_STEPS + 1 }, (_, step): Vector => {
-            const angle = (step / RING_STEPS) * Math.PI * 2;
+    const brain = buildBrain(NEURON_COUNT, Math.random);
+    const charge = brain.nodes.map(() => 0);
+    const restUntil = brain.nodes.map(() => 0);
+    const excite = brain.nodes.map(() => 0);
+    const screen = brain.nodes.map(() => ({ x: 0, y: 0, scale: 1, depth: 0 }));
 
-            if (ring === 0) {
-                return [Math.cos(angle), 0, Math.sin(angle)];
-            }
-
-            return ring === 1 ? [Math.cos(angle), Math.sin(angle), 0] : [0, Math.sin(angle), Math.cos(angle)];
-        }),
-    );
-
+    let signals: Signal[] = [];
     let width = 0;
     let height = 0;
     let centerX = 0;
     let centerY = 0;
-    let radius = 0;
+    let size = 0;
     let palette = readPalette();
-    let pointer: Vector | null = null;
-    let query: Vector | null = null;
+    let pointer: { x: number; y: number } | null = null;
+    let pointerStrength = 0;
+    let idleTimer = 0;
+    let pointerTimer = 0;
     let startedAt = 0;
     let lastFrameAt = 0;
     let frame = 0;
@@ -91,138 +98,180 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
         canvas.height = Math.round(height * scale);
         draw.setTransform(scale, 0, 0, scale, 0, 0);
 
-        radius = Math.min(width * 0.42, height * 0.4);
-        centerX = width - radius * 1.22;
+        size = Math.min(width * 0.43, height * 0.62);
+        centerX = width - size * 1.16;
         centerY = height * 0.5;
     }
 
-    /** Where a point of the unit sphere is on the canvas, and how large things are there. */
-    function project(point: Vector) {
-        const scale = VIEW_DISTANCE / (VIEW_DISTANCE - point[2]);
+    /** A neuron fires: it lights up and sends signals to some of its neighbours. */
+    function fire(neuron: number, energy: number, cameFrom: number, now: number) {
+        charge[neuron] = Math.max(charge[neuron], energy);
 
-        return { x: centerX + point[0] * radius * scale, y: centerY + point[1] * radius * scale, scale };
+        if (restUntil[neuron] > now || energy < 0.2) {
+            return;
+        }
+
+        restUntil[neuron] = now + REST_MS;
+
+        brain.neighbors[neuron].forEach((next) => {
+            const chance = 0.5 * energy + 0.3 * excite[neuron];
+
+            if (next !== cameFrom && signals.length < MAX_SIGNALS && Math.random() < chance) {
+                signals.push({ from: neuron, to: next, progress: 0, speed: 0.0016 + Math.random() * 0.0012, energy: energy * 0.78 });
+            }
+        });
     }
 
-    function strokePath(points: Vector[], alphaFront: number, alphaBack: number) {
-        for (let index = 1; index < points.length; index++) {
-            const from = project(points[index - 1]);
-            const to = project(points[index]);
-            const depth = (points[index][2] + points[index - 1][2]) / 2;
+    function simulate(now: number, elapsed: number) {
+        idleTimer += elapsed;
+        pointerTimer += elapsed * pointerStrength;
 
-            draw.globalAlpha = depth > 0 ? alphaBack + (alphaFront - alphaBack) * Math.min(depth * 3, 1) : alphaBack;
-            draw.beginPath();
-            draw.moveTo(from.x, from.y);
-            draw.lineTo(to.x, to.y);
-            draw.stroke();
+        if (idleTimer > IDLE_FIRE_MS) {
+            idleTimer = 0;
+            fire(Math.floor(Math.random() * brain.nodes.length), 1, -1, now);
         }
+
+        if (pointerTimer > POINTER_FIRE_MS) {
+            pointerTimer = 0;
+
+            const near = excite.flatMap((value, index) => (value > 0.25 ? [index] : []));
+
+            if (near.length > 0) {
+                fire(near[Math.floor(Math.random() * near.length)], 1, -1, now);
+            }
+        }
+
+        signals = signals.filter((signal) => {
+            signal.progress += signal.speed * elapsed;
+
+            if (signal.progress < 1) {
+                return true;
+            }
+
+            fire(signal.to, signal.energy, signal.from, now);
+            return false;
+        });
+
+        charge.forEach((value, index) => {
+            charge[index] = Math.max(0, value - elapsed / 700);
+        });
     }
 
     function render(now: number, moving: boolean) {
         const elapsed = moving ? Math.min(now - lastFrameAt, 64) : 0;
         const intro = moving ? Math.min((now - startedAt) / INTRO_MS, 1) : 1;
-        const yaw = moving ? (now / TURN_MS) * Math.PI * 2 : 0.6;
+        const yaw = -0.5 + (moving ? 0.42 * Math.sin((now / SWAY_MS) * Math.PI * 2) : 0);
         lastFrameAt = now;
 
-        // The query follows the pointer, or wanders on its own. It never jumps.
-        const target = pointer ?? wanderingQuery(moving ? now / 1000 : 12);
-        query = query ? blend(query, target, Math.min(elapsed / (pointer ? 220 : 900), 1)) : target;
+        pointerStrength += ((pointer ? 1 : 0) - pointerStrength) * Math.min(elapsed / 260, 1);
 
-        const activeQuery = query;
-        const points = embeddings.map((embedding) => rotate(embedding, yaw, TILT));
-        const neighbors = new Set(intro > 0.6 ? nearestNeighbors(points, activeQuery, NEIGHBOR_COUNT) : []);
+        brain.nodes.forEach((node, index) => {
+            const point = rotate(node, yaw, TILT);
+            const scale = VIEW_DISTANCE / (VIEW_DISTANCE - point[2]);
+            const place = screen[index];
+
+            place.x = centerX + point[0] * size * scale;
+            place.y = centerY + point[1] * size * scale;
+            place.scale = scale;
+            place.depth = Math.max(0, Math.min(1, (point[2] + 0.9) / 1.8));
+            excite[index] = pointer
+                ? Math.max(0, 1 - Math.hypot(place.x - pointer.x, place.y - pointer.y) / POINTER_REACH) * pointerStrength
+                : 0;
+        });
+
+        if (moving && intro >= 1) {
+            simulate(now, elapsed);
+        }
 
         draw.clearRect(0, 0, width, height);
         draw.lineCap = "round";
-        draw.lineWidth = 0.75;
 
-        // Three great circles give the sphere a body.
+        // The connections. They draw themselves from the front of the brain to the back.
+        const drawn = (index: number) => smoothstep(0, 1, intro * 1.7 - (1 - (brain.nodes[index][0] + 1) / 2) * 0.7);
+
         draw.strokeStyle = palette.ink;
-        meridians.forEach((ring) => {
-            strokePath(ring.map((point) => rotate(point, yaw, TILT)), 0.13 * intro, 0.04 * intro);
+        draw.lineWidth = 0.6;
+        brain.edges.forEach(([from, to]) => {
+            const a = screen[from];
+            const b = screen[to];
+            const depth = (a.depth + b.depth) / 2;
+
+            draw.globalAlpha = (0.035 + depth * depth * 0.17) * Math.min(drawn(from), drawn(to));
+            draw.beginPath();
+            draw.moveTo(a.x, a.y);
+            draw.lineTo(b.x, b.y);
+            draw.stroke();
         });
 
-        const drawPoints = (front: boolean) => {
-            points.forEach((point, index) => {
-                if (point[2] >= 0 !== front) {
-                    return;
-                }
-
-                const appear = smoothstep(0, 1, intro * 1.8 - (index / points.length) * 0.8);
-                const { x, y, scale } = project(point);
-                const depth = (point[2] + 1) / 2;
-                const match = front ? smoothstep(CONE_COS, 0.995, similarity(point, activeQuery)) : 0;
-                const size = (0.45 + depth * 0.75 + match * 1.5) * scale * appear;
-
-                if (size < 0.05) {
-                    return;
-                }
-
-                // Similar points get larger and darker. The accent colour stays with the lines.
-                draw.globalAlpha = Math.min(1, 0.1 + depth * depth * 0.5 + match * 0.5) * appear;
-                draw.fillStyle = palette.ink;
-                draw.beginPath();
-                draw.arc(x, y, size, 0, Math.PI * 2);
-                draw.fill();
-
-                if (match > 0.01) {
-                    draw.fillStyle = palette.accent;
-                    draw.globalAlpha = match * 0.07 * appear;
-                    draw.beginPath();
-                    draw.arc(x, y, size * 3, 0, Math.PI * 2);
-                    draw.fill();
-                }
-            });
-        };
-
-        drawPoints(false);
-        drawPoints(true);
-
-        // The cone of similarity around the query, as a circle on the sphere.
-        const [first, second] = tangents(activeQuery);
-        const cone = Array.from({ length: RING_STEPS + 1 }, (_, step): Vector => {
-            const angle = (step / RING_STEPS) * Math.PI * 2;
-            const side = Math.sin(CONE);
-
-            return [0, 1, 2].map(
-                (axis) => activeQuery[axis] * CONE_COS + (first[axis] * Math.cos(angle) + second[axis] * Math.sin(angle)) * side,
-            ) as Vector;
-        });
-        const linksIn = smoothstep(0.6, 1, intro);
-
+        // Connections that carry activity, or that are near the pointer, glow.
         draw.strokeStyle = palette.accent;
-        strokePath(cone, 0.38 * linksIn, 0);
+        draw.lineWidth = 0.8;
+        brain.edges.forEach(([from, to]) => {
+            const lit = Math.min(charge[from], charge[to]) * 0.5 + Math.min(excite[from], excite[to]) * 0.5;
 
-        // Thin lines to the nearest neighbours. They fade in and out, so a change of neighbours is soft.
-        const origin = project(activeQuery);
-
-        points.forEach((point, index) => {
-            const wanted = neighbors.has(index) && point[2] > 0 ? 1 : 0;
-            linked[index] = moving ? linked[index] + (wanted - linked[index]) * Math.min(elapsed / 240, 1) : wanted;
-
-            if (linked[index] > 0.01) {
-                const to = project(point);
-
-                draw.globalAlpha = linked[index] * 0.7 * linksIn;
+            if (lit > 0.02) {
+                draw.globalAlpha = lit * (0.35 + ((screen[from].depth + screen[to].depth) / 2) * 0.5);
                 draw.beginPath();
-                draw.moveTo(origin.x, origin.y);
-                draw.lineTo(to.x, to.y);
-                draw.stroke();
-                draw.beginPath();
-                draw.arc(to.x, to.y, 4.2 * to.scale, 0, Math.PI * 2);
+                draw.moveTo(screen[from].x, screen[from].y);
+                draw.lineTo(screen[to].x, screen[to].y);
                 draw.stroke();
             }
         });
 
-        // The query itself.
+        draw.fillStyle = palette.ink;
+        brain.nodes.forEach((_, index) => {
+            const { x, y, scale, depth } = screen[index];
+            const active = Math.max(charge[index], excite[index] * 0.6);
+            const radius = (0.5 + depth * 0.9 + active * 0.9) * scale * drawn(index);
+
+            if (radius > 0.05) {
+                draw.globalAlpha = Math.min(1, 0.12 + depth * depth * 0.6 + active * 0.4) * drawn(index);
+                draw.beginPath();
+                draw.arc(x, y, radius, 0, Math.PI * 2);
+                draw.fill();
+            }
+        });
+
+        // The signals, and the glow of the neurons that fired.
         draw.fillStyle = palette.accent;
-        draw.globalAlpha = 0.16 * linksIn;
-        draw.beginPath();
-        draw.arc(origin.x, origin.y, 11, 0, Math.PI * 2);
-        draw.fill();
-        draw.globalAlpha = linksIn;
-        draw.beginPath();
-        draw.arc(origin.x, origin.y, 2.6, 0, Math.PI * 2);
-        draw.fill();
+        draw.strokeStyle = palette.accent;
+        draw.lineWidth = 1.1;
+        signals.forEach((signal) => {
+            const a = screen[signal.from];
+            const b = screen[signal.to];
+            const head = easeInOut(signal.progress);
+            const tail = Math.max(0, head - 0.35);
+            const depth = 0.45 + ((a.depth + b.depth) / 2) * 0.55;
+            const x = a.x + (b.x - a.x) * head;
+            const y = a.y + (b.y - a.y) * head;
+
+            draw.globalAlpha = signal.energy * depth * 0.7;
+            draw.beginPath();
+            draw.moveTo(a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail);
+            draw.lineTo(x, y);
+            draw.stroke();
+            draw.globalAlpha = signal.energy * depth;
+            draw.beginPath();
+            draw.arc(x, y, 1.5, 0, Math.PI * 2);
+            draw.fill();
+        });
+
+        brain.nodes.forEach((_, index) => {
+            const glow = Math.max(charge[index], excite[index] * 0.45);
+
+            if (glow > 0.02) {
+                const { x, y, scale, depth } = screen[index];
+
+                draw.globalAlpha = glow * (0.08 + depth * 0.12);
+                draw.beginPath();
+                draw.arc(x, y, (3 + glow * 5) * scale, 0, Math.PI * 2);
+                draw.fill();
+                draw.globalAlpha = glow * (0.4 + depth * 0.6);
+                draw.beginPath();
+                draw.arc(x, y, (0.5 + depth * 0.9) * scale, 0, Math.PI * 2);
+                draw.fill();
+            }
+        });
 
         draw.globalAlpha = 1;
     }
@@ -270,19 +319,10 @@ export function setupHeroSignal(canvas: HTMLCanvasElement) {
 
     hero.addEventListener("pointermove", (event) => {
         const bounds = canvas.getBoundingClientRect();
-        const x = (event.clientX - bounds.left - centerX) / radius;
-        const y = (event.clientY - bounds.top - centerY) / radius;
-        const distance = Math.hypot(x, y);
+        const x = event.clientX - bounds.left;
+        const y = event.clientY - bounds.top;
 
-        // Only a pointer near the sphere moves the query.
-        if (event.pointerType === "touch" || radius === 0 || distance > 1.5) {
-            pointer = null;
-            return;
-        }
-
-        const reach = Math.min(distance, 0.86) / (distance || 1);
-
-        pointer = [x * reach, y * reach, Math.sqrt(1 - Math.min(distance, 0.86) ** 2)];
+        pointer = event.pointerType === "touch" || x < 0 || x > bounds.width ? null : { x, y };
     });
     hero.addEventListener("pointerleave", () => {
         pointer = null;
@@ -294,3 +334,5 @@ function smoothstep(from: number, to: number, value: number) {
 
     return position * position * (3 - 2 * position);
 }
+
+const easeInOut = (value: number) => (value < 0.5 ? 2 * value * value : 1 - Math.pow(-2 * value + 2, 2) / 2);
