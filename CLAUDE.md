@@ -53,7 +53,7 @@ src/lib/
 ### Key Components
 - **Newsletter System**: Full-featured newsletter with AWS SES integration, contact management, and unsubscribe functionality
 - **Blog**: MDX-based blog posts with search via Fuse.js
-- **AI Training & Coaching**: Offer page in English (`/ai-training`) and German (`/de/ki-training`). The copy for both languages is in `src/lib/content/training/trainingContent.ts`. The inquiry form stores each inquiry in `training_inquiries` and notifies the site owner via AWS SES. Keep the wording to teaching (training, workshops, coaching, talks): the offer must stay a freelance teaching activity, so no "consulting" and no done-for-you delivery.
+- **AI Training & Coaching**: Offer page in English (`/ai-training`) and German (`/de/ki-training`). The copy for both languages is in `src/lib/content/training/trainingContent.ts`. The inquiry form stores each inquiry in `training_inquiries` and notifies the site owner via AWS SES. Cloudflare Turnstile checks on the server that a person sent it, before anything is stored. Keep the wording to teaching (training, workshops, coaching, talks): the offer must stay a freelance teaching activity, so no "consulting" and no done-for-you delivery.
 - **Admin Interface**: Protected admin panel for newsletter management (password: ADMIN_PASSWORD env var)
 
 ### Environment Variables
@@ -62,6 +62,7 @@ Required environment variables (defined in `astro.config.mjs`; in production the
 - `USER_SECRET_KEY` - User data encryption
 - `ADMIN_PASSWORD` - Admin panel access
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` - AWS SES credentials
+- `TURNSTILE_SECRET_KEY` - secret key of the Cloudflare Turnstile widget that protects the inquiry form (the site key is in `TurnstileHumanCheck.ts`; the dev server and the tests use Cloudflare's test keys)
 
 ### Testing Strategy
 - Uses `.env.test` for test environment variables to work around Astro's `import.meta.env` limitations

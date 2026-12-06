@@ -72,6 +72,8 @@ export default defineConfig({
             AWS_ACCESS_KEY_ID: envField.string({ context: "server", access: "secret", optional: false }),
             AWS_SECRET_ACCESS_KEY: envField.string({ context: "server", access: "secret", optional: false }),
             AWS_REGION: envField.string({ context: "server", access: "secret", optional: false }),
+            // Secret key of the Cloudflare Turnstile widget that protects the inquiry form.
+            TURNSTILE_SECRET_KEY: envField.string({ context: "server", access: "secret", optional: false }),
         }
     }
 });

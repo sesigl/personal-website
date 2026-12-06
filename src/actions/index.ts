@@ -3,7 +3,7 @@ import { z } from 'astro:schema';
 import { subscribeToNewsletter } from './subscribeToNewsletter';
 import { sendNewsletter } from './admin/sendNewsletter';
 import { getNewsletterProgress } from './admin/getNewsletterProgress';
-import { submitTrainingInquiry } from './submitTrainingInquiry';
+import { HumanCheckFailedError, submitTrainingInquiry } from './submitTrainingInquiry';
 import { INQUIRY_LIMITS, InvalidTrainingInquiryError, TooManyInquiriesError } from '../lib/domain/inquiry/TrainingInquiry';
 import { hasAdminCredentials } from '../lib/infrastructure/http/adminAccess';
 import { ADMIN_PASSWORD } from 'astro:env/server';
@@ -39,6 +39,15 @@ function isDuplicateKeyError(error: unknown): boolean {
     }
 
     return false;
+}
+
+/** The address of the visitor, when the host knows it. */
+function clientAddressOf(context: { clientAddress: string }): string | undefined {
+    try {
+        return context.clientAddress;
+    } catch {
+        return undefined;
+    }
 }
 
 export const server = {
@@ -85,10 +94,16 @@ export const server = {
             locale: z.string().max(10),
             // Hidden from people, so only bots fill it. A bot gets the same answer as a person.
             honeypot: z.string().max(200).optional(),
+            // Token of the Turnstile widget. It proves that a person sent the form.
+            humanToken: z.string().max(2048).optional(),
         }),
-        handler: async (input) => {
+        handler: async ({ humanToken, ...input }, context) => {
             try {
-                await submitTrainingInquiry(input);
+                await submitTrainingInquiry(input, {
+                    humanToken,
+                    hostname: context.url.hostname,
+                    remoteIp: clientAddressOf(context),
+                });
 
                 return { success: true };
             } catch (error) {
@@ -96,6 +111,10 @@ export const server = {
                     // The message is the name of the field that is wrong. The form
                     // marks that field and shows its own text in the language of the page.
                     throw new ActionError({ code: 'BAD_REQUEST', message: error.field });
+                }
+
+                if (error instanceof HumanCheckFailedError) {
+                    throw new ActionError({ code: 'FORBIDDEN', message: 'The human check was not passed.' });
                 }
 
                 if (error instanceof TooManyInquiriesError) {

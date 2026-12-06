@@ -64,6 +64,7 @@ export interface InquiryFormCopy {
 		success: { title: string; text: string };
 		invalid: { title: string; text: string };
 		busy: { title: string; text: string };
+		check: { title: string; text: string };
 		error: { title: string; text: string };
 	};
 }
@@ -268,6 +269,10 @@ const en: TrainingContent = {
 				busy: {
 					title: "Too many inquiries right now.",
 					text: "Please try again later or write to support@sebastiansigl.com.",
+				},
+				check: {
+					title: "The spam check did not complete.",
+					text: "Please try again. If it keeps failing, write to support@sebastiansigl.com.",
 				},
 				error: {
 					title: "Something went wrong.",
@@ -489,6 +494,10 @@ const de: TrainingContent = {
 				busy: {
 					title: "Gerade kommen zu viele Anfragen an.",
 					text: "Bitte versuch es später noch einmal oder schreib an support@sebastiansigl.com.",
+				},
+				check: {
+					title: "Die Spam-Prüfung wurde nicht abgeschlossen.",
+					text: "Bitte versuch es noch einmal. Wenn es weiter nicht klappt, schreib an support@sebastiansigl.com.",
 				},
 				error: {
 					title: "Etwas ist schiefgelaufen.",
