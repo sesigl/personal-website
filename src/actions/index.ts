@@ -5,6 +5,18 @@ import { sendNewsletter } from './admin/sendNewsletter';
 import { getNewsletterProgress } from './admin/getNewsletterProgress';
 import { submitTrainingInquiry } from './submitTrainingInquiry';
 import { INQUIRY_LIMITS, InvalidTrainingInquiryError, TooManyInquiriesError } from '../lib/domain/inquiry/TrainingInquiry';
+import { hasAdminCredentials } from '../lib/infrastructure/http/adminAccess';
+import { ADMIN_PASSWORD } from 'astro:env/server';
+
+/**
+ * The middleware already asks for the admin password by path. The admin
+ * actions check it again, so their protection does not depend on how a URL is written.
+ */
+function requireAdmin(request: Request): void {
+    if (!hasAdminCredentials(request.headers.get('authorization'), ADMIN_PASSWORD)) {
+        throw new ActionError({ code: 'UNAUTHORIZED', message: 'Auth required' });
+    }
+}
 
 /**
  * Reports whether the error, or any error in its cause chain, is a PostgreSQL
@@ -88,7 +100,7 @@ export const server = {
                 }
 
                 if (error instanceof TooManyInquiriesError) {
-                    console.warn('Training inquiry rejected: hourly limit reached');
+                    console.warn(`Training inquiry not delivered: ${error.message}`);
                     throw new ActionError({
                         code: 'TOO_MANY_REQUESTS',
                         message: 'Too many inquiries right now. Please try again later.',
@@ -114,7 +126,9 @@ export const server = {
                 html: z.string(),
                 test: z.boolean(),
             }),
-            handler: async (input) => {
+            handler: async (input, context) => {
+                requireAdmin(context.request);
+
                 try {
                     console.log('Sending newsletter');
                     return await sendNewsletter(input.campaignTitle, input.subject, input.previewHeadline, input.html, input.test);
@@ -128,7 +142,9 @@ export const server = {
             input: z.object({
                 campaignTitle: z.string(),
             }),
-            handler: async (input) => {
+            handler: async (input, context) => {
+                requireAdmin(context.request);
+
                 try {
                     return await getNewsletterProgress(input.campaignTitle);
                 } catch (error) {
