@@ -1,0 +1,354 @@
+---
+title: "The Search Evolution Ladder, Part 6: Keep the Rug, Remove the Rug Pad"
+pubDate: "2026-11-29"
+description: "How to separate a product from its accessories with product families, when to filter and when to only boost, and why a filter that looks right on the first result can remove hundreds of good listings."
+category: "tech"
+slug: "search-evolution-ladder-6-keep-the-rug-remove-the-rug-pad"
+readingTimeInMinutes: 13
+appLink: "https://search-evolution-explorer.sebastiansigl.com/"
+infographicLink: "/infographics/search-evolution-ladder-6-keep-the-rug-remove-the-rug-pad.html"
+heroImage: "/src/images/blog/posts/search-evolution/06-canonical/hero.jpg"
+---
+
+![A miniature patterned area rug and a rolled grey rug pad on a wooden desk beside a sunlit window. Each has a cream paper tag tied with twine, reading family: rug and family: rug pad, next to a pencil and blank index cards.](../../images/blog/posts/search-evolution/06-canonical/hero.jpg)
+
+In [Part 5](/blog/search-evolution-ladder-5-match-the-attribute), we taught our search that words have roles. "Blue" is a color and "sofa" is a product type, and a listing that matches both attributes gets a bonus.
+
+We also saw where that stops working. A blue throw pillow that "fits any blue sofa" gets the same `SOFA` tag as a real sofa, because the tagger only sees the word.
+
+For this part, we move from the living room to the floor, because one pair of products shows the problem better than any other. A buyer on our marketplace searches for "area rug". Look at two listings:
+
+- **Hand-woven wool area rug**: "Hand-woven wool area rug with a classic pattern, 5 x 8 feet."
+- **Non-slip area rug pad**: "Non-slip area rug pad. Keeps any area rug in place on wood floors."
+
+Both contain "area" and "rug", so both match. Both get the tag `productType: RUG` from Part 5, so both earn the same attribute bonus. And the pad repeats "area rug" in a short text, so its text fit is excellent. The pad lands at the very top of the page, and a buyer who wanted a rug looks at a piece of grey foam.
+
+A higher boost for rugs doesn't help, because the pad gets every boost the rug gets. To put the rug first, we need to know that a rug pad is a different product than a rug. And once we know that, we face a new decision: do we rank the pad lower, or do we **remove** it?
+
+In this part, we give every listing a **product family**, we build a small **policy** that decides between filtering, boosting and doing nothing, and we look closely at what our first filter removes. It removes the pad. Sadly, it removes a lot more.
+
+## Give the accessory its own family
+
+In Part 5, a listing could carry many tags at once: a color, a material, a brand, a product type. Tags answer "what is mentioned here?"
+
+A **product family** answers a different question: "what is for sale here?" Every listing gets exactly one family. A rug is a `RUG`. A rug pad is a `RUG_PAD`, a family of its own, although its name contains the word "rug".
+
+The first version is again a hand-written table. For every main product, we also write down the accessories that carry its name:
+
+```text
+RUG               ←  "rug", "carpet"
+RUG_PAD           ←  "rug pad", "rug grip"
+
+LAMP              ←  "lamp"
+LAMP_SHADE        ←  "lamp shade"
+
+MATTRESS          ←  "mattress"
+MATTRESS_TOPPER   ←  "mattress topper", "mattress pad"
+```
+
+The important rule is the order. **We check the accessory phrases before the main product.** "Rug pad" contains "rug", so if we looked for "rug" first, every pad would become a rug. It is the same idea as in Part 5, where we checked "lamp shade" before "lamp": the longer, more specific phrase wins.
+
+And when no phrase matches, the listing gets the family `UNKNOWN`. We will need that honest "I don't know" in a moment.
+
+In Python, the whole assignment is a short loop over the table:
+
+```python
+# Each pair: accessory phrases first, then the main product.
+FAMILIES = [
+    ("RUG_PAD", ["rug pad", "rug grip"]),
+    ("RUG", ["rug", "carpet"]),
+    ("LAMP_SHADE", ["lamp shade"]),
+    ("LAMP", ["lamp"]),
+    ("MATTRESS_TOPPER", ["mattress topper", "mattress pad"]),
+    ("MATTRESS", ["mattress"]),
+]
+
+def family_of(text):
+    text = text.lower()
+    for family, phrases in FAMILIES:
+        if any(phrase in text for phrase in phrases):
+            return family
+    return "UNKNOWN"
+
+print(family_of("Hand-woven wool area rug"))  # RUG
+print(family_of("Non-slip area rug pad"))     # RUG_PAD
+print(family_of("Oak wall clock"))            # UNKNOWN
+```
+
+![Three listings get one product family each. The wool area rug becomes RUG, the non-slip area rug pad becomes RUG_PAD because the accessory phrase is checked first, and the oak wall clock stays UNKNOWN.](../../images/blog/posts/search-evolution/06-canonical/product-families.jpg)
+
+The same function reads the query. "Area rug" becomes `RUG`, and a buyer who searches "rug pad" gets `RUG_PAD`. Now both sides have a family, and we can compare them.
+
+## How sure are we about the query?
+
+Before we act on a family, we should ask how sure we are that we read the buyer correctly. A query is short, and short texts are easy to misread.
+
+"Area rug" is about as clear as a query gets. But what about "rug" alone? Probably a rug, yet the buyer might be at the start of a search and happy to see a rug set, a doormat or a runner. And "queen" could be a mattress size, a bed size or a poster of a rock band.
+
+So every query gets a **confidence** between 0 and 1 next to its family. In our example, we set it with three simple rules:
+
+```text
+0.95  a frequent query we checked by hand: "area rug", "rug pad", "queen mattress"
+0.85  the family table found a phrase in the query: "rug", "small table lamp"
+0.75  we found only a brand or a size, but no family: "moen", "queen"
+0     we found nothing
+```
+
+I want to be clear about these numbers: I chose them. They put the cases in a sensible order, but they are not measured probabilities.
+
+On a real marketplace, you can measure them. Your click logs tell you what buyers who searched "area rug" clicked and bought. If 97% of those clicks went to listings in the rug category, then 0.97 is a confidence you can defend. Learning the category of a query from clicks is a well-studied problem[^1], and for your most frequent queries a simple count per query already gets you far.
+
+## Filter, boost or do nothing?
+
+Now we know the family of the query, the family of each listing, and how sure we are about the query. What do we do with a listing whose family doesn't fit?
+
+We have three options, and they differ in how much damage a mistake does:
+
+- **Filter:** remove every listing with a different family. If we are wrong, a good listing is gone. The buyer can't scroll to it, and no ranking formula can bring it back.
+- **Boost:** keep every listing, and give the ones with the right family a bonus. If we are wrong, a good listing sits a few positions lower.
+- **Do nothing:** leave the ranking from Part 5 as it is.
+
+**A wrong boost costs a few positions. A wrong filter costs the whole listing.** So the more an action can destroy, the more evidence it needs. We write that down as a **policy** with thresholds:
+
+```text
+confidence ≥ 0.9   →  FILTER   (only if we also trust the listing families)
+confidence ≥ 0.7   →  BOOST
+below 0.7          →  do nothing
+```
+
+![The policy as three steps. With confidence of at least 0.9 the search filters listings with a different family, from 0.7 it only boosts matching listings, and below 0.7 it changes nothing. Listings with an unknown family are always kept.](../../images/blog/posts/search-evolution/06-canonical/policy.jpg)
+
+With our confidence rules, only the queries we checked by hand reach 0.95 and can filter. A query that the table merely recognized stops at 0.85 and only boosts. That is on purpose: a filter should start with the few queries you know best.
+
+There is a second condition in the first line, and it will become the main character of this post. Being sure about the query is only half of the evidence. A filter compares the query family with the **listing family**, so the listing side must be right too. Two numbers describe it:
+
+- **Precision:** when we say a listing is a `RUG_PAD`, how often is it really a rug pad?
+- **Coverage:** for how many listings do we know a family at all?
+
+If you have used precision and recall before, this is the same idea applied to our family labels[^2]. In code, the policy is three `if`s:
+
+```python
+def decide_policy(query_confidence, listing_precision, listing_coverage):
+    if (query_confidence >= 0.9
+            and listing_precision >= 0.9
+            and listing_coverage >= 0.7):
+        return "FILTER"
+    if query_confidence >= 0.7:
+        return "BOOST"
+    return "NOTHING"
+
+print(decide_policy(0.95, 0.98, 0.9))  # FILTER
+print(decide_policy(0.85, 0.98, 0.9))  # BOOST
+print(decide_policy(0.95, 0.60, 0.9))  # BOOST, the listing side is too noisy
+```
+
+For our first version, we do what many teams do under time pressure. We look at a handful of listings, the families look right, and we **assume** a precision of 0.98 and a coverage of 0.9. Remember that we assumed these two numbers. We never measured them.
+
+### What the filter does
+
+The filter itself needs one more decision: what happens to a listing with the family `UNKNOWN`? We keep it. `UNKNOWN` means our table has no opinion, and missing knowledge is no reason to remove a listing. Only a **known, different** family removes it:
+
+```python
+def keep(query_family, listing_text):
+    listing_family = family_of(listing_text)
+    if listing_family == "UNKNOWN":
+        return True  # we don't know, so we don't remove
+    return listing_family == query_family
+
+print(keep("RUG", "Hand-woven wool area rug"))  # True
+print(keep("RUG", "Non-slip area rug pad"))     # False
+print(keep("RUG", "Oak wall clock"))            # True
+```
+
+The same rule works for details inside a family. For "queen mattress", we read the family `MATTRESS` and the size `QUEEN`. A mattress pad has a different family, so the filter removes it. A king mattress has the right family but a conflicting size, so it goes too. A mattress listing that names no size stays, because a missing value is not a conflict.
+
+### What the boost does
+
+In [Part 3](/blog/search-evolution-ladder-3-rank-by-text-fit), we put every signal on a scale from 0 to 1, so the new bonus joins the same formula:
+
+```text
+score = textFit
+      + 0.1   * freshness
+      + 0.05  * fieldMatches
+      + 0.025 * textMatches
+      + 0.1   * familyMatch
+      + 0.05  * detailsAgree
+```
+
+`familyMatch` is 1 when the listing has the family the buyer asked for. `detailsAgree` is 1 when, on top of that, no brand or size conflicts with the query.
+
+Let's check the size again. A family match is worth 0.1, the same as the full freshness bonus for a listing posted today. So a real rug from last week now beats a rug pad from this morning, and the pad still stays in the results for the buyer who scrolls.
+
+The boost runs in both active modes. When we filter, the listings that survive still get it, so listings with the right family rank above the `UNKNOWN` ones we kept.
+
+## Let's filter "area rug"
+
+"Area rug" is one of the queries we checked by hand, so its confidence is 0.95. We assumed good listing families, so the policy says `FILTER`.
+
+In the [companion app](https://search-evolution-explorer.sebastiansigl.com/search?q=area+rug&level=level-1-canonical), which runs on a catalog of roughly 43,000 home listings, the result looks like a success. Before the filter, a non-slip rug pad is on position two, right between two rugs. After the filter, the pad is gone and the top of the page shows only rugs. If we only check the top of the result page, we ship this and feel good about it.
+
+Let's look at what else happened. The number of candidates for "area rug" fell from **1,893 to 1,686**. The filter removed 207 listings, and our catalog doesn't have 207 rug pads.
+
+So I read the titles of the removed listings:
+
+- **4** are rug pads.
+- **201** are rugs.
+- 2 are other products.
+
+How does a rug end up in the family `RUG_PAD`? Here is one of them, shortened:
+
+> **Braided cotton area rug.** This cheerful braided rug will highlight any room in your house. A rug pad is recommended, as this rug does not have a non-slip backing.
+
+The seller did something helpful and told the buyer to put a pad under the rug. Our table checks the accessory phrase first, finds "rug pad" in the description and assigns `RUG_PAD`. Then the filter does exactly what we told it to do:
+
+```text
+Query: "area rug"
+  query family = RUG
+  confidence   = 0.95  →  FILTER
+
+Listing: "Braided cotton area rug"
+  description mentions "rug pad"
+  accessory phrases are checked first
+  listing family = RUG_PAD
+
+RUG ≠ RUG_PAD  →  remove the listing
+```
+
+![A braided cotton area rug whose description recommends a rug pad gets the family RUG_PAD, because the accessory phrase is checked first. The filter for the query "area rug" then removes this real rug.](../../images/blog/posts/search-evolution/06-canonical/real-rug-removed.jpg)
+
+We can run it with the code from above:
+
+```python
+print(keep("RUG", "Braided cotton area rug. A rug pad is recommended, "
+                  "as this rug has no non-slip backing."))  # False
+```
+
+**To remove four rug pads, we removed 201 rugs.** About one in ten listings a buyer could find for "area rug" is gone, and the buyer will never know, because a result page doesn't show what is missing.
+
+The other direction is broken too. A buyer who searches "rug pad" also triggers the filter, and gets 207 results of which 203 aren't rug pads.
+
+It is the same mistake as the throw pillow in Part 5, just in the other direction. There, a pillow that mentions a sofa got the sofa tag. Here, a rug that mentions a rug pad gets the pad family. Our table can't tell the product for sale from a product that is only mentioned. As long as we only boosted, that cost a few positions. With a filter, it costs the listing.
+
+## We were sure about the wrong side
+
+Nothing was wrong with the query. "Area rug" asks for a rug, and 0.95 is a fair confidence for that. The mistake is on the listing side, in the two numbers we assumed.
+
+We assumed that 98% of our family labels are right. Now we can measure it for this family: of the 207 listings we labelled `RUG_PAD`, 4 are rug pads. **That is a precision of about 2%, where we assumed 98%.**
+
+With the real number, our own policy would have said the right thing all along:
+
+```python
+print(decide_policy(0.95, 0.02, 0.9))  # BOOST
+```
+
+**Confidence in the query and confidence in the listing are two separate things, and a filter needs both.** The policy already asked for both. We only fed it a guess.
+
+Measuring the listing side is not much work, and you can do it this week:
+
+1. Take a random sample of listings per family, 100 are enough to start.
+2. Read each one and decide whether the family is right. That gives you the precision per family.
+3. Count how many listings in the category have a family other than `UNKNOWN`. That gives you the coverage.
+4. Allow filtering only for the families that pass your thresholds. A rug filter can be safe long before a lamp filter is.
+
+And before any filter goes live, read a sample of what it **removes**. Looking at the first result page shows you the listings that survived. The damage is in the ones that didn't.
+
+## Read the title before the description
+
+Measuring tells us that the family labels are bad. To make them better, we need a better source than "any phrase anywhere in the text".
+
+A listing has parts, and they don't deserve the same trust. **The title names what is for sale. The description also talks about what it goes with**, what it replaces and what to buy next. So the simplest improvement is to read the family from the title only, and to stay `UNKNOWN` when the title doesn't tell us:
+
+```python
+def family_of_listing(title, description):
+    from_title = family_of(title)
+    if from_title != "UNKNOWN":
+        return from_title  # the title names what is for sale
+    return "UNKNOWN"       # a description alone is not enough to remove
+
+print(family_of_listing(
+    "Braided cotton area rug",
+    "A rug pad is recommended, as this rug has no non-slip backing.",
+))  # RUG
+print(family_of_listing("Non-slip area rug pad", "Keeps any area rug in place."))
+# RUG_PAD
+```
+
+On the app's catalog, this one change turns all 201 rugs back into `RUG`, and the 4 listings that keep the family `RUG_PAD` are the 4 real pads.
+
+A title is not perfect either. A "chair mat for carpeted floors" has the word "carpet" in its title and still becomes a `RUG`. But a title is wrong far less often than a description.
+
+We also pay with coverage. A listing whose title is only a brand and a model name now stays `UNKNOWN`, and `UNKNOWN` listings are never filtered. For a filter, that is the right direction to be wrong in: **we'd rather keep a pad we are unsure about than remove a rug.**
+
+![A listing card where the title "Braided cotton area rug" is marked as what is for sale and gives the family RUG, while the description sentence "a rug pad is recommended" is marked as what it goes with and is ignored for the family.](../../images/blog/posts/search-evolution/06-canonical/title-vs-description.jpg)
+
+Two more sources are worth more than any phrase list:
+
+- **The category the seller picked.** On a marketplace, the seller chooses a category in the listing form. If there is a separate category for rug pads, that choice is strong evidence. Sadly, categories are often too coarse: in our catalog, rugs and rug pads share the category "Rugs", which is exactly why we needed families.
+- **Abstaining on conflict.** When the title says one family and the category or the description says another, don't pick a winner. Label the listing `UNKNOWN`, keep it, and put it on a list for review.
+
+Some listings don't fit one family at all. A rug that ships together with a pad is a fine result for "area rug" and for "rug pad". Decide what a bundle is before you tune any threshold.
+
+## When you outgrow the phrase list: a product type classifier
+
+A phrase list is a good start for a handful of families. A marketplace has thousands of product types, and sellers invent new ways to describe them every week. At some point, nobody can keep the list up to date.
+
+Larger search teams train a **product type classifier**: a model that reads the listing's title, its description and often its photo, and predicts the family[^3]. It learns the difference we wrote by hand, that "area rug" in a title means something else than "rug pad is recommended" in a description.
+
+It follows the same four steps as the query tagger in Part 5:
+
+1. **Collect labels you already have.** The category the seller picked, product IDs matched against a catalog, and the families your moderators corrected are free training data. Add LLM labels for the product types where seller categories are too coarse, and review a slice by hand.
+2. **Train on the listing, and weigh the title.** A small text encoder on title and description is a strong baseline. Give the model the title and the description as separate inputs, so it can learn that they deserve different trust.
+3. **Keep the probability.** A classifier doesn't only say `RUG`. It says `RUG` with 0.97, or `RUG` with 0.55. Check on your hand-labelled sample that these numbers mean what they say: of all listings with a score near 0.9, about 90% should be right. Then the score is the per-listing precision our policy asked for.
+4. **Classify at index time.** A listing's family doesn't depend on the query, so we compute it once when the listing is created or changed, and store it with the listing. At query time, the filter is a lookup.
+
+The policy doesn't change at all. It still asks "how sure are we about the query?" and "how sure are we about the listing?". The classifier only replaces our guess of 0.98 with a number per listing, and a listing below the threshold becomes `UNKNOWN`.
+
+Running such a model has the same costs as in Part 5: new product types need retraining, a wrong prediction can't be fixed by editing one line, and you need a small override table for urgent cases. Start with the phrase list on titles, measure it, and move to a classifier when the families you can't cover cost you enough relevance.
+
+## Filter in every path, or it isn't a filter
+
+One detail is easy to miss. In Part 5, we built two ways into the candidate set: the word match and the attribute match, and we took the union of both.
+
+A filter must run **after** that union. If we only filtered the word matches, the rug pad would walk back in through the attribute path, because it carries the `RUG` tag too.
+
+The same is true for every path we add later in this series. If "no rug pads for area rug" is a rule of your product, the rule has to hold in every place where candidates come from.
+
+## Does the policy make search better?
+
+In the [companion app](https://search-evolution-explorer.sebastiansigl.com/search?level=level-1-canonical), the policy raises mean **NDCG@10 from 0.571 to 0.574** across the 246 judged queries.
+
+Let's look behind the average again:
+
+- **Only 11 queries change at all.** Six improve and five get worse.
+- The best gain is `"beaded curtains"`, which goes from 0.81 to a perfect 1.0, because the curtain panels now rank above a curtain tieback.
+- The losses are small. The largest is `"turquoise chair"`, which drops from 0.17 to 0.14.
+
+And here is what this number can't tell us. **None of the queries that trigger the filter is in the judged set.** "Area rug", the query we just took apart, has no judgments. Every change in the average comes from the boost.
+
+So the scorecard says "slightly better", and it is blind to 201 removed rugs. This is the most important lesson of this part for me. [Measure before you rank](/blog/search-evolution-ladder-0-measure-before-you-rank) only works when your test set contains the cases your change touches.
+
+Before I ship a filter, I want three things:
+
+- judged queries for **every action** of the policy: some that filter, some that boost and some where it should do nothing
+- a labelled sample of the **removed** listings for each filtering query, with the share of good listings among them
+- the **candidate count** before and after, because a filter that removes one listing in ten deserves a second look
+
+## What's next
+
+We now know what a listing sells and not only what it mentions. A small policy decides between filtering, boosting and doing nothing, and it filters only when we are sure about the query and about the listing. And we measure the listing side before we trust it.
+
+Still, a buyer tells us more than a product. Take "blue sofa under 500". Our search reads a color and a product type, and it looks for the words "under" and "500" in the listing text. It doesn't know that the buyer just named a budget, and that sofas live in the furniture category.
+
+In Part 7, we read the category and the budget from the query and add them as boosts. With that many hand-chosen weights in one formula, we will also see how they start to get in each other's way.
+
+Try the [canonical policy chapter in the companion app](https://search-evolution-explorer.sebastiansigl.com/search?level=level-1-canonical). Search for ["area rug"](https://search-evolution-explorer.sebastiansigl.com/search?q=area+rug&level=level-1-canonical), ["rug"](https://search-evolution-explorer.sebastiansigl.com/search?q=rug&level=level-1-canonical) and ["queen mattress"](https://search-evolution-explorer.sebastiansigl.com/search?q=queen+mattress&level=level-1-canonical), compare which ones filter and which ones only boost, and look at the [code](https://search-evolution-explorer.sebastiansigl.com/level/level-1-canonical) to see how the policy decides.
+
+Happy searching :)
+
+---
+
+[^1]: Yiu-Chang Lin, Ankur Datta, Giuseppe Di Fabbrizio. "E-commerce Product Query Classification Using Implicit User's Feedback from Clicks". In *IEEE Big Data 2018*. https://doi.org/10.1109/BigData.2018.8622008
+
+[^2]: Christopher D. Manning, Prabhakar Raghavan, Hinrich Schütze. *Introduction to Information Retrieval*. Cambridge University Press, 2008. §8.3 "Evaluation of unranked retrieval sets". https://doi.org/10.1017/CBO9780511809071
+
+[^3]: Zornitsa Kozareva. "Everyone Likes Shopping! Multi-class Product Categorization for e-Commerce". In *NAACL 2015*. https://doi.org/10.3115/v1/N15-1147

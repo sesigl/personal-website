@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Keep the Rug, Remove the Rug Pad – Infographic | Sebastian Sigl</title>
+	<meta name="description" content="A study sheet for product families in search: one family per listing, a policy that filters, boosts or does nothing, why a wrong filter costs the listing, and why the listing side needs its own measured confidence.">
+	<style>
+		:root { --paper: #f4efe4; --ink: #26211b; --muted: #5c5347; --line: #d8ccb8; --accent: #b03c12; }
+		@media (prefers-color-scheme: dark) {
+			:root { --paper: #171715; --ink: #f6f6f3; --muted: #b0aea4; --line: #3a3932; --accent: #f5a47f; }
+		}
+		* { box-sizing: border-box; }
+		body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Helvetica Neue", Arial, sans-serif; }
+		main { width: min(1280px, 100%); margin: 0 auto; padding: 24px 16px 48px; }
+		.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+		.kicker { margin: 0; color: var(--muted); font: 600 12px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+		h1 { margin: 4px 0 0; font: 700 clamp(22px, 3vw, 32px)/1.15 Georgia, serif; }
+		a { color: var(--accent); }
+		figure { margin: 0; }
+		img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #f4efe4; }
+		figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
+		details { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; }
+		summary { cursor: pointer; font-weight: 600; }
+		ol { padding-left: 20px; }
+		li { margin: 8px 0; }
+	</style>
+</head>
+<body>
+<main>
+	<div class="top">
+		<div>
+			<p class="kicker">The Search Evolution Ladder · Part 6 · Infographic</p>
+			<h1>Keep the rug, remove the rug pad</h1>
+		</div>
+		<a href="/blog/search-evolution-ladder-6-keep-the-rug-remove-the-rug-pad">← Read the article</a>
+	</div>
+	<figure>
+		<a href="/infographics/search-evolution-ladder-6-keep-the-rug-remove-the-rug-pad.webp" title="Open the full-size image">
+			<img
+				src="/infographics/search-evolution-ladder-6-keep-the-rug-remove-the-rug-pad.webp"
+				width="1280" height="720"
+				alt="Study sheet with five panels: one family per listing, filter, boost or nothing, a wrong filter costs the listing, two confidences, and read the title first. The full text is in the text version below the image.">
+		</a>
+		<figcaption>A study sheet for product families and filtering. Select the image to open it at full size.</figcaption>
+	</figure>
+	<details>
+		<summary>Text version</summary>
+		<ol>
+			<li><strong>One family per listing.</strong> A family says what is for sale: a rug is a <code>RUG</code>, a rug pad is a <code>RUG_PAD</code>. The accessory phrase is checked before the main product, and a listing without a match stays <code>UNKNOWN</code>.</li>
+			<li><strong>Filter, boost or nothing.</strong> With a query confidence of 0.9 or more, listings with a different family are removed. From 0.7, listings with the right family only get a bonus. Below that, nothing changes.</li>
+			<li><strong>A wrong filter costs the listing.</strong> A wrong boost costs a few positions. A wrong filter removes the listing, and no ranking can bring it back, so a filter needs more evidence.</li>
+			<li><strong>Two confidences.</strong> The query "area rug" is clear, with a confidence of 0.95. The listing families were assumed to be 98% right. Measured for the rug pad family, about 2% are right, because rugs that recommend a rug pad get the pad family.</li>
+			<li><strong>Read the title first.</strong> The title names what is for sale. The description also names what it goes with, so it is not used to assign a family.</li>
+		</ol>
+		<p>Read what the filter removes before you ship it.</p>
+	</details>
+</main>
+</body>
+</html>

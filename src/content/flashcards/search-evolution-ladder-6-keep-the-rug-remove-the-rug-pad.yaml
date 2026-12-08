@@ -1,0 +1,47 @@
+# Flashcards for /blog/search-evolution-ladder-6-keep-the-rug-remove-the-rug-pad
+# Format: see .claude/skills/publish-blog-post/SKILL.md
+cards:
+  - front: Why can't a higher boost for rugs push a rug pad below the rugs?
+    back: The pad contains the same words and carries the same product type tag, so it gets every boost the rug gets. The search first has to know that a pad is a different product.
+  - front: What is the difference between an attribute tag and a product family?
+    back: Tags say what a listing mentions, and a listing can have many. A family says what is for sale, and every listing has exactly one.
+  - front: Why are accessory phrases checked before the main product?
+    back: "The accessory name contains the product name: \"rug pad\" contains \"rug\". If the main product were checked first, every pad would become a rug."
+  - front: Why does a listing get the family `UNKNOWN` when no phrase matches?
+    back: It is an honest "I don't know". The filter keeps these listings, because missing knowledge is no reason to remove something a buyer might want.
+  - front: Why does a query get a confidence next to its family?
+    back: Queries are short and easy to misread. The confidence says how sure we are about what the buyer wants, and it decides how strong an action the search may take.
+  - front: How do you get a query confidence you can defend?
+    back: From click logs. Count which product category buyers clicked and bought after a query. The share that goes to one category is a measured confidence.
+  - front: What are the three actions of the search policy?
+    back: Filter removes listings with a different family. Boost keeps all listings and gives the right family a bonus. Do nothing leaves the ranking as it is.
+  - front: Why does a filter need more evidence than a boost?
+    back: A wrong boost costs a listing a few positions. A wrong filter removes it, the buyer can't scroll to it and no ranking formula can bring it back.
+  - front: Why start filtering with only a few hand-checked queries?
+    back: A filter can do the most damage, so it should run where you know best what buyers want. Queries that a table merely recognized only get a boost.
+  - front: What do precision and coverage of the listing families tell you?
+    back: Precision is how often an assigned family is right. Coverage is for how many listings a family is known at all. A filter needs both to be high.
+  - front: What does the filter do with a listing whose size or brand is missing?
+    back: It keeps it. A missing value is not a conflict. Only a known, different value removes a listing.
+  - front: Why did the rug filter remove real rugs?
+    back: Their descriptions recommend a rug pad. The accessory phrase is checked first, so these rugs got the pad family and no longer matched a query for rugs.
+  - front: Why is checking the first result page not enough to approve a filter?
+    back: It only shows the listings that survived. The damage is in the removed listings, so you have to read a sample of what the filter removes.
+  - front: A filter needs two separate confidences. Which ones?
+    back: Confidence that the query was read correctly, and confidence that the listing families are right. A clear query doesn't help when the listing labels are wrong.
+  - front: How do you measure the precision of a listing family?
+    back: Take a random sample of listings with that family, read each one and count how many are labelled correctly. A sample of 100 is enough to start.
+  - front: Why read the family from the title and not from the description?
+    back: The title names what is for sale. The description also talks about what the product goes with, and those mentions produce wrong families.
+  - front: What is the cost of reading the family only from the title?
+    back: Coverage drops, because some titles don't name a product. Those listings stay `UNKNOWN` and are never filtered, so the search errs on the side of keeping them.
+  - front: What do you do when the title and the seller's category point to different families?
+    back: Don't pick a winner. Label the listing `UNKNOWN`, keep it in the results and put it on a list for review.
+  - front: What does a product type classifier add to the policy?
+    back: A probability per listing in place of one assumed precision for all. If the probability is calibrated, a listing below the threshold becomes `UNKNOWN`, and the policy itself stays the same.
+  - front: Why must a filter run after all candidate paths are combined?
+    back: A listing removed from one path can come back through another, for example through the attribute match. A rule about what must not appear has to hold wherever candidates come from.
+  - front: Why can a rising average metric miss a broken filter?
+    back: If none of the judged queries triggers the filter, the average only measures the other actions. The test set must contain the cases the change touches.
+  - front: What do you want to see before you ship a filter?
+    back: Judged queries for every action of the policy, a labelled sample of the removed listings, and the candidate count before and after.

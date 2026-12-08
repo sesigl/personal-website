@@ -1,0 +1,123 @@
+# Quiz for /blog/search-evolution-ladder-6-keep-the-rug-remove-the-rug-pad
+# Format: see .claude/skills/publish-blog-post/SKILL.md
+questions:
+  - question: "For the query \"area rug\", a rug pad ranks at the top. Your team wants to double the boost for the product type RUG. What happens?"
+    options:
+      - Nothing changes, because the pad gets the same boost
+      - The pad drops, because rugs now score higher
+      - The pad is removed from the results
+      - The pad rises, because boosts favour short texts
+    answer: Nothing changes, because the pad gets the same boost
+    explanation: The pad contains the word "rug" and carries the same tag, so every boost for rugs also goes to the pad. The search first needs to know that a pad is a different product.
+  - question: How many product families does one listing get?
+    options:
+      - Exactly one, for what is for sale
+      - One for each product the text mentions
+      - One for the title and one for the description
+      - As many as it has attribute tags
+    answer: Exactly one, for what is for sale
+    explanation: Tags say what a listing mentions and can be many. A family answers what is for sale, so there is one per listing, or UNKNOWN.
+  - question: "Your family table checks \"rug\" before \"rug pad\". What is the result?"
+    options:
+      - Every rug pad gets the family RUG
+      - Every rug gets the family RUG_PAD
+      - Rug pads get the family UNKNOWN
+      - Nothing, the order doesn't matter
+    answer: Every rug pad gets the family RUG
+    explanation: "\"Rug pad\" contains \"rug\", so the shorter phrase matches first. Accessory phrases must be checked before the main product."
+  - question: The filter runs for a query with the family RUG. A listing has the family UNKNOWN. What happens to it?
+    options:
+      - It stays in the results
+      - It is removed from the results
+      - It moves to the first position
+      - It gets the family RUG
+    answer: It stays in the results
+    explanation: UNKNOWN means the table has no opinion. Missing knowledge is no reason to remove a listing. Only a known, different family removes it.
+  - question: Why does the policy ask for more confidence before it filters than before it boosts?
+    options:
+      - A wrong filter removes a good listing completely
+      - A filter needs more computing time than a boost
+      - A boost changes more listings than a filter
+      - A filter is harder to explain to buyers
+    answer: A wrong filter removes a good listing completely
+    explanation: A wrong boost costs a few positions. A wrong filter costs the whole listing, and no ranking can bring it back. The more an action can destroy, the more evidence it needs.
+  - question: "The query confidence is 0.95, but only 60% of your family labels are right. What should the policy do?"
+    options:
+      - Boost, because the listing side is too noisy to filter
+      - Filter, because the query is clear enough
+      - Nothing, because one of the numbers is low
+      - Filter, but only on the first result page
+    answer: Boost, because the listing side is too noisy to filter
+    explanation: A filter compares the query family with the listing family, so both must be trustworthy. With noisy listing labels, the policy falls back to the boost.
+  - question: "For \"queen mattress\", the filter is active. A mattress listing names no size. What happens?"
+    options:
+      - It stays, because a missing value is not a conflict
+      - It is removed, because the size can't be confirmed
+      - It gets the size QUEEN from the query
+      - It moves to the last position of the results
+    answer: It stays, because a missing value is not a conflict
+    explanation: Only a known, different value removes a listing. A king mattress conflicts and goes. A mattress without a size stays.
+  - question: "After you turn on a filter for \"area rug\", the rug pad is gone from the first page. What do you check before you ship it?"
+    options:
+      - A sample of the listings the filter removed
+      - The response time of the first result page
+      - If the first result is still a rug tomorrow
+      - The number of rug pads sold last month
+    answer: A sample of the listings the filter removed
+    explanation: The result page only shows what survived. In the post's example, the filter removed 4 pads and 201 real rugs, and the first page looked better anyway.
+  - question: "A rug listing says in its description \"a rug pad is recommended\". Your table reads the whole text. Which family does the rug get?"
+    options:
+      - RUG_PAD, because the accessory phrase is checked first
+      - RUG, because the title is checked first
+      - UNKNOWN, because two phrases match
+      - Both RUG and RUG_PAD
+    answer: RUG_PAD, because the accessory phrase is checked first
+    explanation: The table can't tell the product for sale from a product that is only mentioned. The phrase "rug pad" is in the text, and accessory phrases win.
+  - question: You assumed that 98% of your family labels are right. How do you find out the real number?
+    options:
+      - Read a random sample of listings per family and count
+      - Compare NDCG@10 before and after the filter
+      - Count how many listings have a family at all
+      - Ask the sellers to confirm their listings
+    answer: Read a random sample of listings per family and count
+    explanation: Precision is the share of correct labels among the assigned ones. A hand-checked sample of about 100 listings per family is enough to start. The count of listings with a family is coverage.
+  - question: You now read the family only from the listing title. What do you give up?
+    options:
+      - Coverage, because some titles name no product
+      - Precision, because titles mention accessories
+      - Speed, because titles are checked at query time
+      - The UNKNOWN family, because every title matches
+    answer: Coverage, because some titles name no product
+    explanation: Listings with a vague title stay UNKNOWN and are never filtered. For a filter, keeping a listing you are unsure about is the safer mistake.
+  - question: The listing title says one family, and the category the seller picked says another. What do you do?
+    options:
+      - Label the listing UNKNOWN and review it
+      - Trust the title, because it is the shorter text
+      - Trust the category, because a person chose it
+      - Remove the listing from all searches
+    answer: Label the listing UNKNOWN and review it
+    explanation: Two sources that disagree are a sign that you don't know. UNKNOWN keeps the listing in the results, and the review tells you which source to fix.
+  - question: What does a product type classifier with calibrated probabilities change in the policy?
+    options:
+      - It gives the policy a confidence per listing
+      - It replaces the three actions with one score
+      - It makes the query confidence unnecessary
+      - It lets the policy filter UNKNOWN listings
+    answer: It gives the policy a confidence per listing
+    explanation: The policy still asks how sure we are about the query and about the listing. The classifier replaces one assumed precision with a number per listing.
+  - question: "Your search takes the union of word matches and attribute matches. You filter rug pads only from the word matches. What happens for \"area rug\"?"
+    options:
+      - The pad comes back through the attribute matches
+      - The pad is gone, because it was found by words
+      - All rugs are removed from the attribute matches
+      - The filter runs twice and removes more listings
+    answer: The pad comes back through the attribute matches
+    explanation: The pad also carries the RUG tag, so the other path finds it again. A filter has to run after all candidate paths are combined.
+  - question: "After adding the policy, mean NDCG@10 rises a little. None of the judged queries triggers the filter. What does the number tell you about the filter?"
+    options:
+      - Nothing, it only measures the boost
+      - The filter is safe, because the mean went up
+      - The filter is harmful, because the gain is small
+      - The filter removed no relevant listings
+    answer: Nothing, it only measures the boost
+    explanation: A metric can only judge what the test set contains. Add judged queries that trigger every action, and label a sample of the removed listings.
