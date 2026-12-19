@@ -3,109 +3,129 @@
 questions:
   - question: "A seller lists \"Velvet couch\" and selects `Color: Blue` in the form without writing \"blue\" in the title. A buyer searches \"blue sofa\". Why does attribute matching find it?"
     options:
-      - Both sides map to the same color and product type concepts
-      - Attribute matching lowers the minimum word match count to one
-      - Attribute matching copies the buyer query into the listing title
-      - Attribute matching ignores color words during the first lookup
-    answer: Both sides map to the same color and product type concepts
+      - "Both sides map to the same color and product type concepts"
+      - "Attribute matching lowers the minimum word match count to one"
+      - "Attribute matching copies the buyer query into the listing title"
+      - "Attribute matching ignores color words during the first lookup"
+    answer: "Both sides map to the same color and product type concepts"
     explanation: "The shared table maps \"blue\" and `Color: Blue` to `color: BLUE`, and maps \"sofa\" and \"couch\" to `productType: SOFA`, so both sides meet on the same concepts."
-  - question: "A buyer searches \"blue lamp shade\". Why does the lookup scanner check multi-word phrases before single words?"
+  - question: "A buyer searches \"blue lamp shade\". Why does the lookup check multi-word phrases before single words?"
     options:
-      - To recognize "lamp shade" as one concept instead of tagging "lamp"
-      - To remove color words before checking product type aliases
-      - To turn every two-word query into a spelling rewrite rule
-      - To drop words that are missing from the attribute table
-    answer: To recognize "lamp shade" as one concept instead of tagging "lamp"
-    explanation: Checking single words first tears multi-word products apart and tags "lamp shade" as a lamp. Matching phrases first captures the full concept before single-word lookup runs.
-  - question: "A buyer searches \"blue throw pillow for velvet sofa\". Why does a sequence tagger using BIO labels beat a flat lookup table here?"
+      - "To read \"lamp shade\" as one concept and not as a lamp"
+      - "To remove color words before checking product types"
+      - "To turn every two-word query into a spelling rule"
+      - "To drop words that are missing from the attribute table"
+    answer: "To read \"lamp shade\" as one concept and not as a lamp"
+    explanation: "Checking single words first tears multi-word products apart and tags \"lamp shade\" as a lamp. The longer phrase is checked first."
+  - question: "Your team wants to replace word matching with the attribute matcher so only listings with matching attributes appear. What is the main risk?"
     options:
-      - It uses word order and "for" to mark only "throw pillow" as the product type
-      - It removes every color and material word from queries longer than four words
-      - It requires every seller to fill in all optional listing form fields first
-      - It scans the entire catalog at query time instead of using an index
-    answer: It uses word order and "for" to mark only "throw pillow" as the product type
-    explanation: A flat lookup table checks each word in isolation and tags "sofa" too. A sequence tagger reads the whole query in context, tagging `B-TYPE I-TYPE` on "throw pillow" and `O` on "for velvet sofa".
-  - question: Your team wants to train an ML query tagger for long-tail searches while keeping query latency under a few milliseconds. Which architecture fits best?
+      - "Queries with words outside the table lose valid listings"
+      - "Structured fields can no longer receive a ranking bonus"
+      - "Spelling correction stops running before attribute lookup"
+      - "Listings with both title and field matches appear twice"
+    answer: "Queries with words outside the table lose valid listings"
+    explanation: "An attribute table is never complete and sellers leave optional fields blank. Taking the union with word matches adds listings without breaking queries that use words the table doesn't know."
+  - question: "Sellers leave fields blank, so your team runs the attribute table over descriptions to fill missing tags. A throw pillow says \"fits any blue sofa\". What goes wrong?"
     options:
-      - Label queries offline with click logs and an LLM, then serve a small encoder
-      - Call a large hosted LLM live on every search request with no caching
-      - Replace the concept inverted index with a linear scan over all listings
-      - Train the model on the human-labeled gold test set so accuracy reaches 100%
-    answer: Label queries offline with click logs and an LLM, then serve a small encoder
-    explanation: Generating BIO training data offline from click logs and an LLM lets you train a compact encoder that tags long-tail queries in a few milliseconds on CPU, while keeping head queries on a fast table or cache.
-  - question: What is a major operational cost of replacing a lookup table with a trained sequence tagger?
+      - "The pillow gets tagged as a sofa and earns the sofa bonus"
+      - "The tagger rejects the listing because two colors appear"
+      - "The pillow disappears from the word-matching candidates"
+      - "The lookup table strips \"sofa\" from the buyer's query"
+    answer: "The pillow gets tagged as a sofa and earns the sofa bonus"
+    explanation: "The table can't tell the product for sale from a product that is only mentioned. It sees \"sofa\", assigns `productType: SOFA`, and the ranking treats the pillow like a sofa."
+  - question: "For the query \"blue sofa\", throw pillows rank in the top ten. Your team wants to double the boost for the product type SOFA. What happens?"
     options:
-      - Adding a new attribute or fixing a bad tag requires data, retraining, and serving ops
-      - Sequence taggers cannot handle multi-word product types like "throw pillow"
-      - Trained models stop working with inverted indexes at query time
-      - Click logs can no longer be collected once a neural tagger is deployed
-    answer: Adding a new attribute or fixing a bad tag requires data, retraining, and serving ops
-    explanation: Unlike a one-line table edit, a trained tagger needs updated training labels, retraining, evaluation on a gold set, inference hosting with fallbacks, and an override layer for urgent fixes.
-  - question: "For \"blue sofa\", the tagger extracts `color: BLUE` and `productType: SOFA`. A blue table lamp has `Color: Blue` in its form fields. Does it enter via the attribute path?"
+      - "Nothing changes, because the pillows get the same boost"
+      - "The pillows drop, because sofas now score higher"
+      - "The pillows are removed from the results"
+      - "The pillows rise, because boosts favour short texts"
+    answer: "Nothing changes, because the pillows get the same boost"
+    explanation: "A pillow that mentions a sofa carries the same tag, so every boost for sofas also goes to the pillow. The search first needs to know that a pillow is a different product."
+  - question: "How many product families does one listing get?"
     options:
-      - No, because it must satisfy every concept in the query
-      - Yes, because it matches the structured color field cleanly
-      - Yes, because attribute matching uses OR across all concepts
-      - No, because lamps are excluded from the attribute table
-    answer: No, because it must satisfy every concept in the query
-    explanation: "Attribute matching requires AND across query concepts. Matching `color: BLUE` alone is not enough when `productType: SOFA` is missing."
-  - question: Your team wants to replace word matching with the attribute matcher so only listings with matching attributes appear. What is the main risk?
+      - "Exactly one, for what is for sale"
+      - "One for each product the text mentions"
+      - "One for the title and one for the description"
+      - "As many as it has attribute tags"
+    answer: "Exactly one, for what is for sale"
+    explanation: "Tags say what a listing mentions and can be many. A family answers what is for sale, so there is one per listing, or UNKNOWN."
+  - question: "Buyers who search \"queen\" click mattresses in 44% of the cases, bed frames in 31% and bedding in 20%. What should the policy do?"
     options:
-      - Queries with words outside the table lose valid listings
-      - Structured fields can no longer receive a ranking bonus
-      - Spelling correction stops running before attribute lookup
-      - Listings with both title and field matches appear twice
-    answer: Queries with words outside the table lose valid listings
-    explanation: An attribute table is never complete and sellers leave optional fields blank. Taking the union with word matches recovers missed listings without breaking queries that use unlisted words.
-  - question: Why does a structured field match receive a larger score bonus than a text alias match?
+      - "Nothing, because no family is clear enough"
+      - "Filter to mattresses, the largest share"
+      - "Boost mattresses, because they lead"
+      - "Filter out everything except these three"
+    answer: "Nothing, because no family is clear enough"
+    explanation: "The largest share is the query confidence, here 0.44. That is below 0.7, so the policy changes nothing. The buyers themselves don't agree on what \"queen\" means."
+  - question: "A query comes in once a month and has almost no clicks. Where do its family and confidence come from?"
     options:
-      - Choosing a form field is stronger evidence than a text mention
-      - Structured fields take more CPU time to check at query time
-      - Text aliases are already removed before ranking begins
-      - Form fields only exist for the newest listings in the catalog
-    answer: Choosing a form field is stronger evidence than a text mention
-    explanation: A seller selecting a value in the listing form is stronger evidence of what the item is than a word appearing anywhere in a free-text description.
-  - question: "A listing matches two query concepts in both its structured fields (`+0.05` each) and its text (`+0.025` each). What is its total attribute bonus?"
-    options: ["0.15", "0.075", "0.10", "0.20"]
-    answer: "0.15"
-    explanation: Each matched concept adds `0.05 + 0.025 = 0.075`. Across two concepts, `2 * 0.075 = 0.15`, which outweighs the `0.1` freshness bonus on the same 0-to-1 scale.
-  - question: "Sellers leave optional fields blank, so your team runs the alias lookup table over descriptions to fill missing tags. A throw pillow says \"fits any blue sofa\". What goes wrong?"
+      - "A small model trained on the frequent queries"
+      - "The click share of the few clicks it has"
+      - "The family of the first listing in the results"
+      - "The confidence of the most similar listing"
+    answer: "A small model trained on the frequent queries"
+    explanation: "A share from a handful of clicks means nothing. Frequent queries with a clear click count are training data, and the model predicts a family with a probability for rare queries."
+  - question: "Why does the policy ask for more confidence before it filters than before it boosts?"
     options:
-      - The pillow gets tagged as a sofa and earns the sofa bonus
-      - The tagger rejects the listing because two colors appear
-      - The pillow disappears from the word-matching candidate set
-      - The lookup table strips "sofa" from the buyer's query
-    answer: The pillow gets tagged as a sofa and earns the sofa bonus
-    explanation: "A word-based tagger has no model of sentence structure. It sees \"sofa\" in a compatibility mention, assigns `productType: SOFA`, and the ranker treats the pillow like a sofa."
-  - question: When missing structured tags are derived from the listing's own description text, what happens to the field bonus and the text bonus?
+      - "A wrong filter removes a good listing completely"
+      - "A filter needs more computing time than a boost"
+      - "A boost changes more listings than a filter"
+      - "A filter is harder to explain to buyers"
+    answer: "A wrong filter removes a good listing completely"
+    explanation: "A wrong boost costs a few positions. A wrong filter costs the whole listing, and no ranking can bring it back. The more an action can destroy, the more evidence it needs."
+  - question: "The filter runs for a query with the family SOFA. A listing has the family UNKNOWN. What happens to it?"
     options:
-      - Both fire from the same word and stop being independent
-      - The field bonus cancels out the text fit score completely
-      - The text bonus stops firing for any tagged listing
-      - Both bonuses drop to zero whenever a word repeats
-    answer: Both fire from the same word and stop being independent
-    explanation: When derived tags come from the description itself, a single mention triggers both the field match bonus and the text alias bonus instead of giving two independent signals.
-  - question: "Buyers search \"bathroom vanity knobs\". Your table knows `productType: VANITY` but does not know \"knobs\". What happens to the results?"
+      - "It stays in the results"
+      - "It is removed from the results"
+      - "It moves to the first position"
+      - "It gets the family SOFA"
+    answer: "It stays in the results"
+    explanation: "UNKNOWN means the table has no opinion. Missing knowledge is no reason to remove a listing. Only a known, different family removes it."
+  - question: "The query confidence is 0.95, but only 60% of your family labels are right. What does `decide_policy` return?"
     options:
-      - Full bathroom vanities get boosted above actual knobs
-      - The search returns an empty page until "knobs" is added
-      - Spelling correction rewrites "knobs" into "vanity"
-      - Only listings with blank fields appear in the top ten
-    answer: Full bathroom vanities get boosted above actual knobs
-    explanation: "Partial tagging extracts only `VANITY` and ignores \"knobs\". The attribute path pulls in full vanities and awards them the `VANITY` bonus, pushing them above actual knobs."
-  - question: Attribute matching works well in small tests, yet median query latency jumps sharply as the catalog grows. What is the standard fix?
+      - "BOOST, because the listing precision is too low"
+      - "FILTER, because the query is clear enough"
+      - "NOTHING, because one of the numbers is low"
+      - "FILTER, but only on the first result page"
+    answer: "BOOST, because the listing precision is too low"
+    explanation: "A filter compares the query family with the listing family, so both numbers must be at least 0.9. With a listing precision of 0.6, the policy falls back to the boost."
+  - question: "After you turn on a filter for \"blue sofa\", the throw pillows are gone from the first page. What do you check before you ship it?"
     options:
-      - Build a concept inverted index at index time
-      - Scan only the newest listings at query time
-      - Remove text aliases from the attribute table
-      - Move attribute matching after BM25 ranking
-    answer: Build a concept inverted index at index time
-    explanation: Extracting attributes once at index time and storing concept-to-listing postings lists turns a slow catalog scan into a fast intersection of sorted lists.
-  - question: Even with clean seller fields and a fast concept index, what problem remains when a buyer searches for a product and accessories mention the same word?
+      - "A sample of the listings the filter removed"
+      - "The response time of the first result page"
+      - "If the first result is still a sofa tomorrow"
+      - "The number of throw pillows sold last month"
+    answer: "A sample of the listings the filter removed"
+    explanation: "The result page only shows what survived. In the post's example, the filter removed 44 pillows and 39 real sofas, and the first page looked better anyway."
+  - question: "You assumed that 98% of your family labels are right. How do you find out the real number?"
     options:
-      - Boosting alone cannot remove mismatched accessories
-      - Inverted indexes cannot intersect two concept lists
-      - Spelling correction breaks every two-word accessory query
-      - Freshness scores always outweigh product type bonuses
-    answer: Boosting alone cannot remove mismatched accessories
-    explanation: When a main product and an accessory share a tag or mention, score bonuses can only nudge bad matches down rather than filter mismatched product families out.
+      - "Judge a random sample of listings per family"
+      - "Compare NDCG@10 before and after the filter"
+      - "Count how many listings have a family at all"
+      - "Ask the sellers to confirm their listings"
+    answer: "Judge a random sample of listings per family"
+    explanation: "Precision is the share of right labels among the assigned ones. A sample of about 100 listings per family, judged by you or by an LLM you check, is enough to start."
+  - question: "A sofa listing says in its description \"comes with two throw pillows\". How do you stop it from getting the family THROW_PILLOW?"
+    options:
+      - "Read the family from the title only"
+      - "Check \"sofa\" before \"throw pillow\" in the table"
+      - "Remove the phrase \"throw pillow\" from the table"
+      - "Give the listing both families"
+    answer: "Read the family from the title only"
+    explanation: "The title names what is for sale, and the description also talks about what it goes with. Reading only the title costs some listings their family, and those stay UNKNOWN and are kept."
+  - question: "Your search takes the union of word matches and attribute matches. You filter throw pillows only from the word matches. What happens for \"blue sofa\"?"
+    options:
+      - "The pillow comes back through the attribute matches"
+      - "The pillow is gone, because it was found by words"
+      - "All sofas are removed from the attribute matches"
+      - "The filter runs twice and removes more listings"
+    answer: "The pillow comes back through the attribute matches"
+    explanation: "The pillow also carries the SOFA tag, so the other path finds it again. A filter has to run after all candidate paths are combined."
+  - question: "After adding the policy, mean NDCG@10 rises a little. None of the judged queries triggers the filter. What does the number tell you about the filter?"
+    options:
+      - "Nothing, it only measures the boost"
+      - "The filter is safe, because the mean went up"
+      - "The filter is harmful, because the gain is small"
+      - "The filter removed no relevant listings"
+    answer: "Nothing, it only measures the boost"
+    explanation: "A metric can only judge what the test set contains. Add judged queries that trigger every action, and label a sample of the removed listings."

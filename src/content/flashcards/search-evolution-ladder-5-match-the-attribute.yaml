@@ -2,44 +2,54 @@
 # Format: see .claude/skills/publish-blog-post/SKILL.md
 cards:
   - front: "Why does word matching miss a listing titled \"Velvet couch\" when a buyer searches \"blue sofa\" and the seller set Color to Blue in the form?"
-    back: "Word matching checks only the listing text. Neither \"blue\" nor \"sofa\" is in the title, and word matching can't read the structured color field or connect \"couch\" to the same product type."
-  - front: What does a shared attribute table do for both queries and listings?
+    back: "Word matching checks only the listing text. Neither \"blue\" nor \"sofa\" is in the title, and word matching can't read the color field or connect \"couch\" to the same product type."
+  - front: "What does a shared attribute table do for both queries and listings?"
     back: "It maps words, phrases and form fields to the same typed concepts, such as `color: BLUE` or `productType: SOFA`, so both sides speak the same language."
-  - front: Why does attribute extraction run after spelling correction?
-    back: "A typo or missing space, such as \"bluesofa\", won't match any alias in the table. Spelling correction repairs the words first so the tagger can recognize `color: BLUE` and `productType: SOFA`."
-  - front: Why should a query tagger check multi-word phrases before single words?
-    back: "Checking single words first tears phrases apart: \"lamp shade\" gets tagged as `productType: LAMP`, and \"coffee table\" splits into \"coffee\" and \"table\". Longest-phrase-first recognizes the whole concept before single-word lookup runs."
-  - front: What happens to query words like "small" that are not in the attribute table?
-    back: The tagger skips them instead of dropping them from the search. They still participate in BM25 word matching, so nothing is lost when a modifier isn't in the table.
-  - front: Where do you get an attribute table for a real marketplace without writing every entry from scratch?
-    back: Seed canonical values from the structured dropdowns sellers already fill in (`Color`, `Material`, `Brand`, `Category`), then mine the aliases buyers type from query click logs.
-  - front: When does a search team outgrow a lookup table and add a sequence tagger (BIO tagging)?
-    back: "When word order, context, and long-tail phrasing break static rules, such as \"blue throw pillow for velvet sofa\" or \"pet friendly dark blue linen loveseat for studio apartment\". A sequence tagger generalizes from surrounding word patterns to queries it has never seen."
-  - front: How do teams build a BIO training dataset for a query tagger without labeling 100,000 queries by hand?
-    back: They combine distant supervision from click logs (projecting structured attributes of clicked listings back onto query spans) with offline LLM labeling across head and long-tail queries, while keeping a smaller human-labeled gold set strictly for evaluation.
-  - front: Why do production search teams distill offline LLM labels into a small encoder model instead of calling an LLM live on every search?
-    back: Calling a large LLM live adds hundreds of milliseconds and high cost at search traffic. A compact encoder (such as DistilBERT or a small DeBERTa) exported to ONNX tags a query in a few milliseconds on CPU.
-  - front: What extra ongoing effort does a trained query tagger add compared to a lookup table?
-    back: Taxonomy changes require relabeling and retraining instead of a one-line edit, debugging bad tags takes error analysis and an override layer, inference needs hosting and fallback paths, and models go stale as new brands and slang appear.
-  - front: How do AND and OR work together when matching listings by attributes?
-    back: Every concept in the query must hold (AND across concepts), and each concept can be satisfied by either a structured field or a text alias (OR across representations).
-  - front: Why take the union of word matches and attribute matches instead of using the attribute table as a hard filter?
-    back: An attribute table is never complete and sellers leave optional fields blank. A hard filter drops valid listings whenever a word is missing from the table, while the union recovers missed listings without breaking what already works.
-  - front: Why does a structured field match receive a larger score bonus than a text alias match?
-    back: A seller selecting a value in a structured listing form is stronger evidence of what the product is than a word showing up somewhere in a free-text description.
-  - front: Why keep attribute bonuses on the same 0-to-1 scale as text fit and freshness?
-    back: A shared scale lets you compare weights directly. You can make matching the requested attributes outweigh freshness without drowning out text fit between two matching listings.
-  - front: How can a word-based tagger assign the wrong product type to a listing?
-    back: "It matches words without sentence structure. A throw pillow whose description says \"fits any blue sofa\" gets tagged with `productType: SOFA`, the exact same tag as a real sofa."
-  - front: What is the hidden scoring problem when you derive missing listing tags from the description text?
-    back: The field bonus and the text bonus stop being independent evidence. Both fire from the exact same word in the description, so a single passing mention gets rewarded twice.
-  - front: "What do you need to separate a product's own attributes from compatibility mentions like \"fits any blue sofa\"?"
-    back: Either trusted structured fields filled in by the seller or a model trained to read context, such as a sequence tagger or a product classifier.
-  - front: What is partial tagging, and how does it hurt search results?
-    back: "When a query names a part or accessory that isn't in the table, such as \"bathroom vanity knobs\", the tagger extracts only the known word (`VANITY`) and boosts full vanities above actual knobs."
-  - front: Why is maintaining an attribute table an ongoing product task rather than a one-time setup?
-    back: "New brands appear every week, sellers use new phrasing, and ambiguous words like \"marble\" need clear definitions. Without an owner and a list of tricky queries, a new alias can quietly break an existing search."
-  - front: Why should you never check attribute rules by scanning every listing at query time?
-    back: A linear scan over the catalog makes queries dramatically slower and fails to scale to millions of listings. Extracting attributes at index time into a concept inverted index keeps lookup to fast list intersections.
-  - front: After adding attribute matching, why inspect per-query wins and losses instead of stopping at a higher mean NDCG@10?
-    back: A higher mean shows the layer helps overall, while the regressions point straight at missing product types and accessory queries where a flat alias table pulls the wrong items to the top.
+  - front: "Why should a query tagger check multi-word phrases before single words?"
+    back: "Checking single words first tears phrases apart: \"lamp shade\" gets tagged as a lamp. Checking the longer phrase first recognizes the whole concept."
+  - front: "Why take the union of word matches and attribute matches instead of using the attribute table to remove listings?"
+    back: "An attribute table is never complete and sellers leave fields blank. Removing by the table drops good listings whenever a word is missing in it, while the union only adds listings."
+  - front: "Why does a form field match get a larger bonus than a word in the text?"
+    back: "A seller who picks a value in the listing form gives stronger evidence of what the product is than a word that shows up somewhere in a description."
+  - front: "How can a word-based tagger assign the wrong product type to a listing?"
+    back: "It can't tell the product for sale from a product that is only mentioned. A throw pillow that \"fits any blue sofa\" gets the same `SOFA` tag as a real sofa."
+  - front: "Why can't a higher boost for sofas push a throw pillow below the sofas?"
+    back: "The pillow mentions the sofa and carries the same product type tag, so it gets every boost the sofa gets. The search first has to know that a pillow is a different product."
+  - front: "What is the difference between an attribute tag and a product family?"
+    back: "Tags say what a listing mentions, and a listing can have many. A family says what is for sale, and every listing has exactly one."
+  - front: "Why does a listing get the family `UNKNOWN` when no phrase matches?"
+    back: "It is an honest \"I don't know\". The filter keeps these listings, because missing knowledge is no reason to remove something a buyer might want."
+  - front: "Why does a query get a confidence next to its family?"
+    back: "Queries are short and easy to misread. The confidence says how sure we are about what the buyer wants, and it decides how strong an action the search may take."
+  - front: "How do you get a query confidence you can defend?"
+    back: "From click logs. Count the family of the listings buyers clicked and bought after a query. The largest share gives you the family and a measured confidence."
+  - front: "Why does a click count need a minimum number of clicks?"
+    back: "A share only means something when enough buyers stand behind it. Nine of ten clicks on sofas is not a confidence of 0.9, so a query below the minimum counts as not measured."
+  - front: "Where do the family and the confidence come from for a query that is too rare to count clicks?"
+    back: "From a small model. The frequent queries with a clear click count are its training data, and it predicts a family with a probability for queries it has never seen."
+  - front: "What do you check before you use a model's probability as the query confidence?"
+    back: "That it means what it says. On a hand-labelled sample, about 90% of the queries with a score near 0.9 should be read correctly."
+  - front: "What are the three actions of the search policy?"
+    back: "Filter removes listings with a different family. Boost keeps all listings and gives the right family a bonus. Do nothing leaves the ranking as it is."
+  - front: "Why does a filter need more evidence than a boost?"
+    back: "A wrong boost costs a listing a few positions. A wrong filter removes it, the buyer can't scroll to it and no ranking formula can bring it back."
+  - front: "What does the listing precision tell you?"
+    back: "How often an assigned family is right. A filter compares the query family with the listing family, so it needs a high listing precision next to a high query confidence."
+  - front: "Why did the sofa filter remove real sofas?"
+    back: "Their descriptions mention the throw pillows or chairs that come with them. Those phrases are checked first, so these sofas got another family and no longer matched a query for sofas."
+  - front: "Why is checking the first result page not enough to approve a filter?"
+    back: "It only shows the listings that survived. The damage is in the removed listings, so you have to read a sample of what the filter removes."
+  - front: "How do you measure the precision of a listing family?"
+    back: "Take a random sample of listings with that family and judge each one, yourself or with an LLM you check. The share of right labels is the precision. A sample of 100 is enough to start."
+  - front: "Why read the family from the title and not from the description?"
+    back: "The title names what is for sale. The description also talks about what the product goes with, and those mentions produce wrong families."
+  - front: "What is the cost of reading the family only from the title?"
+    back: "Some titles don't name a product. Those listings stay `UNKNOWN` and are never filtered, so the search errs on the side of keeping them."
+  - front: "Why extract attributes and families at index time?"
+    back: "They don't depend on the query. Stored in an inverted index from concept to listing IDs, a query is an intersection of sorted lists and not a scan over the whole catalog."
+  - front: "Why must a filter run after all candidate paths are combined?"
+    back: "A listing removed from one path can come back through another, for example through the attribute match. A rule about what must not appear has to hold wherever candidates come from."
+  - front: "Why can a rising average metric miss a broken filter?"
+    back: "If none of the judged queries triggers the filter, the average only measures the other actions. The test set must contain the cases the change touches."
+  - front: "What do you want to see before you ship a filter?"
+    back: "Judged queries for every action of the policy, a labelled sample of the removed listings, and the candidate count before and after."
