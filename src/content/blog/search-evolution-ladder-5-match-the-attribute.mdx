@@ -1,7 +1,7 @@
 ---
 title: "The Search Evolution Ladder, Part 5: What the Buyer Means, and When It Is Safe to Filter"
 pubDate: "2026-11-22"
-description: "How to read colors, product types and product families from a query, how to measure how sure you are, and why a filter that looks right on the first result can remove hundreds of good listings."
+description: "How to read colors, product types and product families from a query, how to measure how sure you are, and why a filter that looks right on the first result can remove the sofas a buyer asked for."
 category: "tech"
 slug: "search-evolution-ladder-5-match-the-attribute"
 readingTimeInMinutes: 16
@@ -110,27 +110,23 @@ Sellers skip optional fields, so many teams fill the gaps by running the same ta
 
 Our table can't tell that "fits any blue sofa" says what the pillow goes with, while "blue throw pillow" names what is for sale.
 
-As long as we only add a bonus, this mistake costs a few positions. It gets worse with accessories that carry the name of their main product. A buyer searches for "area rug":
+As long as we only add a bonus, this mistake costs a few positions. We can see it in the [companion app](https://search-evolution-explorer.sebastiansigl.com/search?q=blue+sofa&level=level-1-entities), which runs on a catalog of roughly 43,000 home listings. For "blue sofa", four of the first ten results are throw pillows and pillow covers.
 
-- **Hand-woven wool area rug**: "Hand-woven wool area rug with a classic pattern, 5 x 8 feet."
-- **Non-slip area rug pad**: "Non-slip area rug pad. Keeps any area rug in place on wood floors."
-
-Both get the tag `productType: RUG` and the same bonus. The pad repeats "area rug" in a short text, so its text fit is excellent, and it lands at the top of the page. A buyer who wanted a rug looks at a piece of grey foam.
-
-A higher boost for rugs doesn't help, because the pad gets every boost the rug gets. To put the rug first, we need to know that a rug pad is a different product. And once we know that, the tempting next step is to remove the pad.
+A higher boost for sofas doesn't help, because the pillow gets every boost the sofa gets. To put the sofas first, we need to know that a throw pillow is a different product. And once we know that, the tempting next step is to remove the pillows.
 
 ## One family per listing
 
-A listing can carry many tags, and they answer "what is mentioned here?" A **product family** answers "what is for sale here?", so every listing gets exactly one. A rug is a `RUG`. A rug pad is a `RUG_PAD`, a family of its own, although its name contains the word "rug".
+A listing can carry many tags, and they answer "what is mentioned here?" A **product family** answers "what is for sale here?", so every listing gets exactly one. A sofa is a `SOFA`. A throw pillow is a `THROW_PILLOW`, even when its text talks about sofas.
 
-The first version is again a hand-written table, and again the longer phrase is checked first. "Rug pad" contains "rug", so if we looked for "rug" first, every pad would become a rug. When no phrase matches, the listing gets the family `UNKNOWN`.
+The first version is again a hand-written table. We go through it from top to bottom, and the first phrase we find decides the family. So the order matters, and we put the accessory first: a pillow listing nearly always names the sofa it is made for, so if we looked for "sofa" first, every pillow would become a sofa. When no phrase matches, the listing gets the family `UNKNOWN`.
 
 ```python
-# Accessory phrases first, then the main product.
+# The first match wins. Accessories come first.
 FAMILIES = [
-    ("RUG_PAD", ["rug pad", "rug grip"]),
-    ("RUG", ["rug", "carpet"]),
+    ("THROW_PILLOW", ["throw pillow", "accent pillow"]),
     ("LAMP_SHADE", ["lamp shade"]),
+    ("CHAIR", ["chair"]),
+    ("SOFA", ["sofa", "couch", "loveseat"]),
     ("LAMP", ["lamp"]),
 ]
 
@@ -141,26 +137,26 @@ def family_of(text):
             return family
     return "UNKNOWN"
 
-print(family_of("Hand-woven wool area rug"))  # RUG
-print(family_of("Non-slip area rug pad"))     # RUG_PAD
-print(family_of("Oak wall clock"))            # UNKNOWN
+print(family_of("Blue velvet sofa"))                         # SOFA
+print(family_of("Blue throw pillow, fits any blue sofa"))    # THROW_PILLOW
+print(family_of("Oak wall clock"))                           # UNKNOWN
 ```
 
-![Three listings get one product family each. The wool area rug becomes RUG, the non-slip area rug pad becomes RUG_PAD because the accessory phrase is checked first, and the oak wall clock stays UNKNOWN.](../../images/blog/posts/search-evolution/06-canonical/product-families.jpg)
+![Three listings get one product family each. The blue velvet sofa becomes SOFA, the blue throw pillow becomes THROW_PILLOW because the accessory phrase is checked first, and the oak wall clock stays UNKNOWN.](../../images/blog/posts/search-evolution/05-entities/product-families.jpg)
 
-The same function reads the query. "Area rug" becomes `RUG`, and a buyer who searches "rug pad" gets `RUG_PAD`. Now both sides have a family, and we can compare them.
+The same function reads the query. "Blue sofa" becomes `SOFA`, and a buyer who searches "throw pillow" gets `THROW_PILLOW`. Now both sides have a family, and we can compare them.
 
 ## How sure are we about the query?
 
 Before we act on a family, we should ask how sure we are that we read the buyer correctly. A query is short, and short texts are easy to misread.
 
-"Area rug" is about as clear as a query gets. "Rug" alone is probably a rug, yet the buyer might be happy to see a doormat or a runner. And "queen" could be a mattress size, a bed size or a poster of a rock band.
+"Blue sofa" is about as clear as a query gets. "Sofa bed" is probably a sofa, yet the buyer might be happy to see a daybed or a futon mattress. And "queen" could be a mattress size, a bed size or a poster of a rock band.
 
 So every query gets a **confidence** between 0 and 1 next to its family. In our example, we set it with three simple rules:
 
 ```text
-0.95  a frequent query we checked by hand: "area rug", "rug pad"
-0.85  the family table found a phrase in the query: "rug", "small table lamp"
+0.95  a frequent query we checked by hand: "blue sofa", "throw pillow"
+0.85  the family table found a phrase in the query: "velvet couch", "small table lamp"
 0.75  we found only a brand or a size, but no family: "queen"
 0     we found nothing
 ```
@@ -172,18 +168,18 @@ I chose these numbers. They put the cases in a sensible order, but they are not 
 On a real marketplace, you can measure them, because buyers show you every day what they meant. Take all searches for one query from the last weeks, and count the family of the listings that buyers clicked and bought afterwards. The result could look like this:
 
 ```text
-"area rug"   RUG 97%        RUG_PAD 2%      other 1%
-"rug"        RUG 81%        DOORMAT 9%      RUG_PAD 6%    other 4%
-"queen"      MATTRESS 44%   BED_FRAME 31%   BEDDING 20%   other 5%
+"blue sofa"   SOFA 96%       THROW_PILLOW 2%   other 2%
+"sofa bed"    SOFA 78%       DAYBED 12%        MATTRESS 6%   other 4%
+"queen"       MATTRESS 44%   BED_FRAME 31%     BEDDING 20%   other 5%
 ```
 
-The largest share gives us the family and the confidence in one step. "Area rug" is a `RUG` with 0.97, and that is a confidence you can defend. "Rug" is a `RUG` with 0.81, because some of these buyers were happy with a doormat. And for "queen", the buyers themselves don't agree, so 0.44 is the honest answer.
+The largest share gives us the family and the confidence in one step. "Blue sofa" is a `SOFA` with 0.96, and that is a confidence you can defend. "Sofa bed" is a `SOFA` with 0.78, because some of these buyers were happy with a daybed. And for "queen", the buyers themselves don't agree, so 0.44 is the honest answer.
 
-A share only means something when enough buyers stand behind it. If a query has ten clicks and nine of them went to rugs, that is not a confidence of 0.9. So set a minimum, for example a few hundred clicks, and treat every query below it as not measured.
+A share only means something when enough buyers stand behind it. If a query has ten clicks and nine of them went to sofas, that is not a confidence of 0.9. So set a minimum, for example a few hundred clicks, and treat every query below it as not measured.
 
 ### What about a query nobody has clicked yet?
 
-Most queries are rare. "Hand woven wool area rug 5x8" may come in once a month, and we will never have enough clicks to count. A table also ignores the order of the words: in "blue throw pillow for velvet sofa" the buyer wants a pillow, and our table still reads `SOFA`.
+Most queries are rare. "Dark blue linen loveseat for a small apartment" may come in once a month, and we will never have enough clicks to count. A table also ignores the order of the words: in "blue throw pillow for velvet sofa" the buyer wants a pillow, and our table still reads `SOFA`.
 
 Larger search teams train a small model for these queries. A **sequence tagger** reads the whole query and gives every word its role, so it learns that "for" introduces what the product goes with[^1]. A **query classifier** predicts the family of the whole query[^2].
 
@@ -211,11 +207,11 @@ confidence ≥ 0.7   →  BOOST
 below 0.7          →  do nothing
 ```
 
-![The policy as three steps. With confidence of at least 0.9 the search filters listings with a different family, from 0.7 it only boosts matching listings, and below 0.7 it changes nothing. Listings with an unknown family are always kept.](../../images/blog/posts/search-evolution/06-canonical/policy.jpg)
+![The policy as three steps. With confidence of at least 0.9 the search filters listings with a different family, from 0.7 it only boosts matching listings, and below 0.7 it changes nothing. Listings with an unknown family are always kept.](../../images/blog/posts/search-evolution/05-entities/policy.jpg)
 
 With our confidence rules, only the queries we checked by hand reach 0.95 and can filter. A query that the table merely recognized stops at 0.85 and only boosts.
 
-There is a second condition in the first line. A filter compares the query family with the **listing family**, so the listing families must be right too. We describe that with one number, the **listing precision**: when we say a listing is a `RUG_PAD`, how often is it really a rug pad?[^3]
+There is a second condition in the first line. A filter compares the query family with the **listing family**, so the listing families must be right too. We describe that with one number, the **listing precision**: when we say a listing is a `THROW_PILLOW`, how often is it really a throw pillow?[^3]
 
 In code, the policy is a function with two inputs:
 
@@ -236,7 +232,7 @@ In the last call, the query is clear, but four in ten listing families are wrong
 
 For our first version, we do what many teams do under time pressure. We look at a handful of listings, the families look right, and we **assume** a listing precision of 0.98. Remember that we assumed this number. We never measured it.
 
-The boost is one more line in our formula, `+ 0.1 * familyMatch`. That is as much as the full freshness bonus, so a real rug from last week beats a rug pad from this morning.
+The boost is one more line in our formula, `+ 0.1 * familyMatch`. That is as much as the full freshness bonus, so a real sofa from last week beats a throw pillow from this morning.
 
 The filter needs one more decision: what happens to a listing with the family `UNKNOWN`? We keep it. `UNKNOWN` means our table has no opinion, and missing knowledge is no reason to remove a listing. Only a **known, different** family removes it:
 
@@ -247,47 +243,51 @@ def keep(query_family, listing_text):
         return True  # we don't know, so we don't remove
     return listing_family == query_family
 
-print(keep("RUG", "Hand-woven wool area rug"))  # True
-print(keep("RUG", "Non-slip area rug pad"))     # False
-print(keep("RUG", "Oak wall clock"))            # True
+print(keep("SOFA", "Blue velvet sofa"))                       # True
+print(keep("SOFA", "Blue throw pillow, fits any blue sofa"))  # False
+print(keep("SOFA", "Oak wall clock"))                         # True
 ```
 
-## Let's filter "area rug"
+## Let's filter "blue sofa"
 
-"Area rug" is one of the queries we checked by hand, so its query confidence is 0.95. We assumed a listing precision of 0.98. Both are above 0.9, so the policy says `FILTER`.
+"Blue sofa" is one of the queries we checked by hand, so its query confidence is 0.95. We assumed a listing precision of 0.98. Both are above 0.9, so the policy says `FILTER`.
 
-In the [companion app](https://search-evolution-explorer.sebastiansigl.com/search?q=area+rug&level=level-1-canonical), which runs on a catalog of roughly 43,000 home listings, the result looks like a success. Before the filter, a non-slip rug pad is on position two, right between two rugs. After the filter, the pad is gone and the top of the page shows only rugs. If we only check the top of the result page, we ship this and feel good about it.
+In the [companion app](https://search-evolution-explorer.sebastiansigl.com/search?q=blue+sofa&level=level-1-canonical), the result looks like a success. Before the filter, four of the first ten results were pillows and pillow covers. After the filter, none of them is left in the first ten. If we only check the top of the result page, we ship this and feel good about it.
 
-Let's look at what else happened. The number of candidates for "area rug" fell from **1,893 to 1,686**. The filter removed 207 listings, and our catalog doesn't have 207 rug pads.
+Let's look at what else happened. The number of candidates for "blue sofa" fell from **219 to 116**. The filter removed 103 listings, almost half of everything a buyer could find.
 
 So I read the titles of the removed listings:
 
-- **4** are rug pads.
-- **201** are rugs.
-- 2 are other products.
+- **44** are pillows and pillow covers.
+- **20** are other products that aren't sofas: 12 chairs, and a few tables, cushions, a lamp and a rug.
+- **39** are sofas, sectionals and seating sets with a sofa.
 
-How does a rug end up in the family `RUG_PAD`? Here is one of them, shortened:
+How does a sofa end up with the wrong family? Here are two of them, shortened:
 
-> **Braided cotton area rug.** This cheerful braided rug will highlight any room in your house. A rug pad is recommended, as this rug does not have a non-slip backing.
+> **Linen sofa & chaise with ottoman.** This design's solid wood frame is wrapped in linen upholstery and accented by a pair of polyester throw pillows.
 
-The seller did something helpful and told the buyer to put a pad under the rug. Our table checks the accessory phrase first, finds "rug pad" in the description and assigns `RUG_PAD`. Then the filter does exactly what we told it to do:
+> **4 piece sofa seating group.** 2 rocking chairs, 1 loveseat and 1 table.
+
+The first seller did something helpful and told the buyer that two pillows come with the sofa. Our table checks the accessory phrase first, finds "throw pillows" and assigns `THROW_PILLOW`. In the second listing, "chairs" comes before "sofa" in our table, so the whole set becomes a `CHAIR`. Then the filter does exactly what we told it to do:
 
 ```python
-print(keep("RUG", "Braided cotton area rug. A rug pad is recommended, "
-                  "as this rug has no non-slip backing."))  # False
+print(keep("SOFA", "Linen sofa & chaise. Accented by a pair of throw pillows."))
+# False
+print(keep("SOFA", "4 piece sofa seating group. 2 rocking chairs, 1 loveseat."))
+# False
 ```
 
-![A braided cotton area rug whose description recommends a rug pad gets the family RUG_PAD, because the accessory phrase is checked first. The filter for the query "area rug" then removes this real rug.](../../images/blog/posts/search-evolution/06-canonical/real-rug-removed.jpg)
+![A linen sofa whose description mentions a pair of throw pillows gets the family THROW_PILLOW, because the accessory phrase is checked first. The filter for the query "blue sofa" then removes this real sofa.](../../images/blog/posts/search-evolution/05-entities/real-sofa-removed.jpg)
 
-**To remove four rug pads, we removed 201 rugs.** About one in ten listings a buyer could find for "area rug" is gone, and the buyer will never know, because a result page doesn't show what is missing.
+**To remove 44 pillows, we removed 39 sofas.** The buyer will never know, because a result page doesn't show what is missing.
 
-It is the mistake of the throw pillow again, in the other direction. There, a pillow that mentions a sofa got the sofa tag. Here, a rug that mentions a rug pad gets the pad family. When we only boosted, that cost a few positions. With a filter, it costs the listing.
+It is the mistake of the throw pillow from the start of this post, in the other direction. There, a pillow that mentions a sofa got the sofa tag. Here, a sofa that mentions a pillow gets the pillow family. When we only boosted, that cost a few positions. With a filter, it costs the listing.
 
 ## We were sure about the wrong side
 
-Nothing was wrong with the query. "Area rug" asks for a rug, and 0.95 is a fair confidence for that. The mistake is in the number we assumed for the listings.
+Nothing was wrong with the query. "Blue sofa" asks for a sofa, and 0.95 is a fair confidence for that. The mistake is in the number we assumed for the listings.
 
-We assumed that 98% of our family labels are right. Now we can measure it for this family: of the 207 listings we labelled `RUG_PAD`, 4 are rug pads. **That is a listing precision of about 2%, where we assumed 98%.**
+We assumed that 98% of our family labels are right. Now we can measure it on the listings the filter removed. All 103 had a family other than `SOFA`, and for 22 of them the family is right: the pillows we labelled `THROW_PILLOW`, the chairs we labelled `CHAIR`, the lamp and the rug. **That is a listing precision of about 21%, where we assumed 98%.**
 
 Let's go back to our policy. `decide_policy` takes two inputs, the query confidence and the listing precision, and it returns `FILTER` only when both are at least 0.9. Here is the call we made when we turned the filter on, and the same call with the measured listing precision:
 
@@ -296,17 +296,17 @@ Let's go back to our policy. `decide_policy` takes two inputs, the query confide
 print(decide_policy(query_confidence=0.95, listing_precision=0.98))  # FILTER
 
 # what we measured
-print(decide_policy(query_confidence=0.95, listing_precision=0.02))  # BOOST
+print(decide_policy(query_confidence=0.95, listing_precision=0.21))  # BOOST
 ```
 
-With 0.02, the first condition fails, the policy falls back to the boost, and no rug is removed. **Confidence in the query and confidence in the listing families are two separate numbers, and a filter needs both.** The policy asked for both from the start. We only fed it a guess for the second one.
+With 0.21, the first condition fails, the policy falls back to the boost, and no sofa is removed. **Confidence in the query and confidence in the listing families are two separate numbers, and a filter needs both.** The policy asked for both from the start. We only fed it a guess for the second one.
 
 Measuring the listing precision is not much work, and you can do it this week:
 
 1. For each family, take a random sample of the listings that carry it. 100 are enough to start.
 2. Read each one and judge whether the family is right. You can do that yourself, or let an LLM judge and check a part of its answers.
 3. The share of right labels is the listing precision of that family. If 93 of 100 are right, it is 0.93.
-4. Allow filtering only for the families that pass your threshold. A rug filter can be safe long before a lamp filter is.
+4. Allow filtering only for the families that pass your threshold. A lamp filter can be safe long before a sofa filter is.
 
 And before any filter goes live, read a sample of what it **removes**. Looking at the first result page shows you the listings that survived. The damage is in the ones that didn't.
 
@@ -321,18 +321,18 @@ def family_of_listing(title, description):
     return family_of(title)  # the description is not used
 
 print(family_of_listing(
-    "Braided cotton area rug",
-    "A rug pad is recommended, as this rug has no non-slip backing.",
-))  # RUG
-print(family_of_listing("Non-slip area rug pad", "Keeps any area rug in place."))
-# RUG_PAD
+    "Linen sofa & chaise with ottoman",
+    "Accented by a pair of polyester throw pillows.",
+))  # SOFA
+print(family_of_listing("Blue throw pillow", "Fits any blue sofa or armchair."))
+# THROW_PILLOW
 ```
 
-![A listing card where the title "Braided cotton area rug" is marked as what is for sale and gives the family RUG, while the description sentence "a rug pad is recommended" is marked as what it goes with and is ignored for the family.](../../images/blog/posts/search-evolution/06-canonical/title-vs-description.jpg)
+![A listing card where the title "Linen sofa & chaise" is marked as what is for sale and gives the family SOFA, while the description sentence "with a pair of throw pillows" is marked as what it goes with and is ignored for the family.](../../images/blog/posts/search-evolution/05-entities/title-vs-description.jpg)
 
-On the app's catalog, this one change turns all 201 rugs back into `RUG`, and the 4 listings that keep the family `RUG_PAD` are the 4 real pads.
+On the same 219 candidates, this one change brings all 39 sofas back. The filter now removes 33 listings: 19 pillows, 12 chairs, a lamp and a rug.
 
-We pay for it with more `UNKNOWN` listings. A listing whose title is only a brand and a model name has no family now, and it is never filtered. For a filter, that is the right direction to be wrong in: **we'd rather keep a pad we are unsure about than remove a rug.**
+We pay for it with more `UNKNOWN` listings. A "square pillow cover & insert" has no phrase from our table in its title, so it has no family now, and 25 of the 44 pillows stay in the results. For a filter, that is the right direction to be wrong in: **we'd rather keep a pillow we are unsure about than remove a sofa.**
 
 There is a lot more you can do for the listing families. The category the seller picked is a second source, and larger search teams train a product type classifier on the title, the description and the photo[^4]. For this part, two things are enough: a listing family can be wrong, and we measure how often before we filter on it.
 
@@ -347,7 +347,7 @@ productType:SOFA  →  [12, 88]
 
 At query time, "blue sofa" is an intersection of two sorted lists. If we check every listing on every search instead, the median query time in the companion app goes from about 3 ms to roughly 260 ms.
 
-**Filter after the union.** We have two ways into the candidate set, the word match and the attribute match. If we only filtered the word matches, the rug pad would walk back in through the attribute path, because it carries the `RUG` tag too. A rule about what must not appear has to hold in every place where candidates come from.
+**Filter after the union.** We have two ways into the candidate set, the word match and the attribute match. If we only filtered the word matches, the throw pillow would walk back in through the attribute path, because it carries the `SOFA` tag too. A rule about what must not appear has to hold in every place where candidates come from.
 
 ## Does it make search better?
 
@@ -355,17 +355,17 @@ In the companion app, [matching attributes](https://search-evolution-explorer.se
 
 The sharpest drop is "bathroom vanity knobs". Our table knows "vanity" and doesn't know "knobs", so it reads a vanity, and full bathroom vanities climb above the knobs. A query that names a part we don't know pulls the wrong product to the top.
 
-The [policy](https://search-evolution-explorer.sebastiansigl.com/search?level=level-1-canonical) on top raises the mean from **0.571 to 0.574**. Only 11 queries change at all, six improve and five get worse.
+The [policy](https://search-evolution-explorer.sebastiansigl.com/search?level=level-1-canonical) on top raises the mean from **0.571 to 0.572**. Only 18 queries change at all, nine improve and nine get worse.
 
-And here is what this number can't tell us. **None of the queries that trigger the filter is in the judged set.** "Area rug", the query we just took apart, has no judgments. Every change in the average comes from the boost.
+And here is what this number can't tell us. **None of the queries that trigger the filter is in the judged set.** "Blue sofa", the query we just took apart, has no judgments. Every change in the average comes from the boost.
 
-So the scorecard says "slightly better", and it is blind to 201 removed rugs. This is the most important lesson of this part for me. [Measure before you rank](/blog/search-evolution-ladder-0-measure-before-you-rank) only works when your test set contains the cases your change touches.
+So the scorecard says "slightly better", and it is blind to 39 removed sofas. This is the most important lesson of this part for me. [Measure before you rank](/blog/search-evolution-ladder-0-measure-before-you-rank) only works when your test set contains the cases your change touches.
 
 Before I ship a filter, I want three things:
 
 - judged queries for **every action** of the policy: some that filter, some that boost and some where it should do nothing
 - a labelled sample of the **removed** listings for each filtering query, with the share of good listings among them
-- the **candidate count** before and after, because a filter that removes one listing in ten deserves a second look
+- the **candidate count** before and after, because a filter that removes almost half of the candidates deserves a second look
 
 ## What's next
 
@@ -375,7 +375,7 @@ Still, a buyer tells us more than a product. Take "blue sofa under 500". Our sea
 
 In Part 6, we read the category and the budget from the query and add them as boosts. With that many hand-chosen weights in one formula, we will also see how they start to get in each other's way.
 
-Try the two chapters in the companion app. In [entity-tagged matching](https://search-evolution-explorer.sebastiansigl.com/search?level=level-1-entities), search for ["blue couch"](https://search-evolution-explorer.sebastiansigl.com/search?q=blue+couch&level=level-1-entities) and ["bathroom vanity knobs"](https://search-evolution-explorer.sebastiansigl.com/search?q=bathroom+vanity+knobs&level=level-1-entities). In the [canonical policy](https://search-evolution-explorer.sebastiansigl.com/search?level=level-1-canonical), search for ["area rug"](https://search-evolution-explorer.sebastiansigl.com/search?q=area+rug&level=level-1-canonical) and ["rug"](https://search-evolution-explorer.sebastiansigl.com/search?q=rug&level=level-1-canonical), and compare which one filters and which one only boosts.
+Try the two chapters in the companion app. In [entity-tagged matching](https://search-evolution-explorer.sebastiansigl.com/search?level=level-1-entities), search for ["blue couch"](https://search-evolution-explorer.sebastiansigl.com/search?q=blue+couch&level=level-1-entities) and ["bathroom vanity knobs"](https://search-evolution-explorer.sebastiansigl.com/search?q=bathroom+vanity+knobs&level=level-1-entities). In the [canonical policy](https://search-evolution-explorer.sebastiansigl.com/search?level=level-1-canonical), search for ["blue sofa"](https://search-evolution-explorer.sebastiansigl.com/search?q=blue+sofa&level=level-1-canonical) and ["velvet couch"](https://search-evolution-explorer.sebastiansigl.com/search?q=velvet+couch&level=level-1-canonical), and compare which one filters and which one only boosts.
 
 Happy searching :)
 

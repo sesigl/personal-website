@@ -61,10 +61,10 @@
 			<li><strong>Score on one scale.</strong> Add attribute bonuses on the same 0-to-1 scale as text fit and freshness: +0.05 for a form field match and +0.025 for a word in the text.</li>
 			<li><strong>Mentions fool taggers.</strong> A word-based tagger reading "fits any blue sofa" assigns <code>productType: SOFA</code> to a throw pillow. Missing words cause partial tagging, such as reading "bathroom vanity knobs" as only <code>VANITY</code>.</li>
 			<li><strong>Index attributes.</strong> Extract attributes and families at index time into an inverted index, and intersect sorted lists at query time.</li>
-			<li><strong>One family per listing.</strong> A family says what is for sale: a rug is a <code>RUG</code>, a rug pad is a <code>RUG_PAD</code>. The accessory phrase is checked before the main product, and a listing without a match stays <code>UNKNOWN</code>.</li>
+			<li><strong>One family per listing.</strong> A family says what is for sale: a sofa is a <code>SOFA</code>, a throw pillow is a <code>THROW_PILLOW</code>. The accessory phrase is checked before the main product, and a listing without a match stays <code>UNKNOWN</code>.</li>
 			<li><strong>Filter, boost or nothing.</strong> With a query confidence of 0.9 or more, listings with a different family are removed. From 0.7, listings with the right family only get a bonus. Below that, nothing changes.</li>
 			<li><strong>A wrong filter costs the listing.</strong> A wrong boost costs a few positions. A wrong filter removes the listing, and no ranking can bring it back, so a filter needs more evidence.</li>
-			<li><strong>Two confidences.</strong> The query "area rug" is clear, with a confidence of 0.95. The listing families were assumed to be 98% right. Measured for the rug pad family, about 2% are right, because rugs that recommend a rug pad get the pad family.</li>
+			<li><strong>Two confidences.</strong> The query "blue sofa" is clear, with a confidence of 0.95. The listing families were assumed to be 98% right. Measured on the removed listings, about 21% are right, because sofas that come with throw pillows or chairs get the wrong family.</li>
 			<li><strong>Read the title first.</strong> The title names what is for sale. The description also names what it goes with, so it is not used to assign a family.</li>
 		</ol>
 		<p>Read what the filter removes before you ship it.</p>
