@@ -49,6 +49,22 @@ questions:
       - Filter, but only on the first result page
     answer: Boost, because the listing side is too noisy to filter
     explanation: A filter compares the query family with the listing family, so both must be trustworthy. With noisy listing labels, the policy falls back to the boost.
+  - question: "Buyers who search \"queen\" click mattresses in 44% of the cases, bed frames in 31% and bedding in 20%. What should the policy do?"
+    options:
+      - Nothing, because no family is clear enough
+      - Filter to mattresses, the largest share
+      - Boost mattresses, because they lead
+      - Filter out everything except these three
+    answer: Nothing, because no family is clear enough
+    explanation: The largest share is the query confidence, here 0.44. That is below 0.7, so the policy changes nothing. The buyers themselves don't agree on what "queen" means.
+  - question: A query comes in once a month and has almost no clicks. Where do its family and confidence come from?
+    options:
+      - A query classifier trained on frequent queries
+      - The click share of the few clicks it has
+      - The family of the first listing in the results
+      - The confidence of the most similar listing
+    answer: A query classifier trained on frequent queries
+    explanation: A share from a handful of clicks means nothing. Frequent queries with a clear click count are training data, and the classifier predicts a family with a probability for rare queries.
   - question: "For \"queen mattress\", the filter is active. A mattress listing names no size. What happens?"
     options:
       - It stays, because a missing value is not a conflict
@@ -80,31 +96,15 @@ questions:
       - Count how many listings have a family at all
       - Ask the sellers to confirm their listings
     answer: Read a random sample of listings per family and count
-    explanation: Precision is the share of correct labels among the assigned ones. A hand-checked sample of about 100 listings per family is enough to start. The count of listings with a family is coverage.
+    explanation: Precision is the share of correct labels among the assigned ones. A hand-checked sample of about 100 listings per family is enough to start.
   - question: You now read the family only from the listing title. What do you give up?
     options:
-      - Coverage, because some titles name no product
-      - Precision, because titles mention accessories
+      - A family for listings with a vague title
+      - Right labels, because titles name accessories
       - Speed, because titles are checked at query time
       - The UNKNOWN family, because every title matches
-    answer: Coverage, because some titles name no product
+    answer: A family for listings with a vague title
     explanation: Listings with a vague title stay UNKNOWN and are never filtered. For a filter, keeping a listing you are unsure about is the safer mistake.
-  - question: The listing title says one family, and the category the seller picked says another. What do you do?
-    options:
-      - Label the listing UNKNOWN and review it
-      - Trust the title, because it is the shorter text
-      - Trust the category, because a person chose it
-      - Remove the listing from all searches
-    answer: Label the listing UNKNOWN and review it
-    explanation: Two sources that disagree are a sign that you don't know. UNKNOWN keeps the listing in the results, and the review tells you which source to fix.
-  - question: What does a product type classifier with calibrated probabilities change in the policy?
-    options:
-      - It gives the policy a confidence per listing
-      - It replaces the three actions with one score
-      - It makes the query confidence unnecessary
-      - It lets the policy filter UNKNOWN listings
-    answer: It gives the policy a confidence per listing
-    explanation: The policy still asks how sure we are about the query and about the listing. The classifier replaces one assumed precision with a number per listing.
   - question: "Your search takes the union of word matches and attribute matches. You filter rug pads only from the word matches. What happens for \"area rug\"?"
     options:
       - The pad comes back through the attribute matches

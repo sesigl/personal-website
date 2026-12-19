@@ -96,7 +96,29 @@ So every query gets a **confidence** between 0 and 1 next to its family. In our 
 
 I want to be clear about these numbers: I chose them. They put the cases in a sensible order, but they are not measured probabilities.
 
-On a real marketplace, you can measure them. Your click logs tell you what buyers who searched "area rug" clicked and bought. If 97% of those clicks went to listings in the rug category, then 0.97 is a confidence you can defend. Learning the category of a query from clicks is a well-studied problem[^1], and for your most frequent queries a simple count per query already gets you far.
+### Measure the confidence from clicks
+
+On a real marketplace, you can measure them, because buyers show you every day what they meant. Take all searches for one query from the last weeks, and count the family of the listings that buyers clicked and bought afterwards. The result could look like this:
+
+```text
+"area rug"   RUG 97%        RUG_PAD 2%      other 1%
+"rug"        RUG 81%        DOORMAT 9%      RUG_PAD 6%    other 4%
+"queen"      MATTRESS 44%   BED_FRAME 31%   BEDDING 20%   other 5%
+```
+
+The largest share gives us the family and the confidence in one step. "Area rug" is a `RUG` with 0.97, and that is a confidence you can defend. "Rug" is a `RUG` with 0.81, because some of these buyers were happy with a doormat. And for "queen", the buyers themselves don't agree, so 0.44 is the honest answer.
+
+A share only means something when enough buyers stand behind it. If a query has ten clicks and nine of them went to rugs, that is not a confidence of 0.9. So set a minimum, for example a few hundred clicks, and treat every query below it as not measured.
+
+### What about a query nobody has clicked yet?
+
+Most queries are rare. "Hand woven wool area rug 5x8" may come in once a month, and we will never have enough clicks to count.
+
+Here, the frequent queries become training data. Every query with a clear click count is an example of the form "this query means this family". A **query classifier** trained on these examples learns that a query with "rug" and a size asks for a `RUG`, and it predicts a family for a query it has never seen[^1].
+
+As with the query tagger in Part 5, keep the probability the model gives you. Check on a sample you labelled by hand that it means what it says: of all queries with a score near 0.9, about 90% should be read correctly. Then the score is the query confidence.
+
+So there are three sources, and you can add them one after the other: a hand-checked list for your top queries, click counts for the frequent ones, and a classifier for the rest. All three produce the same two things, a family and a confidence, and the next step only needs those two.
 
 ## Filter, boost or do nothing?
 
@@ -120,29 +142,26 @@ below 0.7          →  do nothing
 
 With our confidence rules, only the queries we checked by hand reach 0.95 and can filter. A query that the table merely recognized stops at 0.85 and only boosts. That is on purpose: a filter should start with the few queries you know best.
 
-There is a second condition in the first line, and it will become the main character of this post. Being sure about the query is only half of the evidence. A filter compares the query family with the **listing family**, so the listing side must be right too. Two numbers describe it:
+There is a second condition in the first line. A filter compares the query family with the **listing family**, so the listing families must be right too. We describe that with one number, the **listing precision**: when we say a listing is a `RUG_PAD`, how often is it really a rug pad?[^2]
 
-- **Precision:** when we say a listing is a `RUG_PAD`, how often is it really a rug pad?
-- **Coverage:** for how many listings do we know a family at all?
-
-If you have used precision and recall before, this is the same idea applied to our family labels[^2]. In code, the policy is three `if`s:
+In code, the policy is a function with two inputs:
 
 ```python
-def decide_policy(query_confidence, listing_precision, listing_coverage):
-    if (query_confidence >= 0.9
-            and listing_precision >= 0.9
-            and listing_coverage >= 0.7):
+def decide_policy(query_confidence, listing_precision):
+    if query_confidence >= 0.9 and listing_precision >= 0.9:
         return "FILTER"
     if query_confidence >= 0.7:
         return "BOOST"
     return "NOTHING"
 
-print(decide_policy(0.95, 0.98, 0.9))  # FILTER
-print(decide_policy(0.85, 0.98, 0.9))  # BOOST
-print(decide_policy(0.95, 0.60, 0.9))  # BOOST, the listing side is too noisy
+print(decide_policy(query_confidence=0.95, listing_precision=0.98))  # FILTER
+print(decide_policy(query_confidence=0.85, listing_precision=0.98))  # BOOST
+print(decide_policy(query_confidence=0.95, listing_precision=0.60))  # BOOST
 ```
 
-For our first version, we do what many teams do under time pressure. We look at a handful of listings, the families look right, and we **assume** a precision of 0.98 and a coverage of 0.9. Remember that we assumed these two numbers. We never measured them.
+In the last call, the query is clear, but four in ten listing families are wrong, so the policy only boosts.
+
+For our first version, we do what many teams do under time pressure. We look at a handful of listings, the families look right, and we **assume** a listing precision of 0.98. Remember that we assumed this number. We never measured it.
 
 ### What the filter does
 
@@ -183,7 +202,11 @@ The boost runs in both active modes. When we filter, the listings that survive s
 
 ## Let's filter "area rug"
 
-"Area rug" is one of the queries we checked by hand, so its confidence is 0.95. We assumed good listing families, so the policy says `FILTER`.
+"Area rug" is one of the queries we checked by hand, so its query confidence is 0.95. We assumed a listing precision of 0.98. Both are above 0.9, so the policy says `FILTER`:
+
+```python
+print(decide_policy(query_confidence=0.95, listing_precision=0.98))  # FILTER
+```
 
 In the [companion app](https://search-evolution-explorer.sebastiansigl.com/search?q=area+rug&level=level-1-canonical), which runs on a catalog of roughly 43,000 home listings, the result looks like a success. Before the filter, a non-slip rug pad is on position two, right between two rugs. After the filter, the pad is gone and the top of the page shows only rugs. If we only check the top of the result page, we ship this and feel good about it.
 
@@ -231,24 +254,28 @@ It is the same mistake as the throw pillow in Part 5, just in the other directio
 
 ## We were sure about the wrong side
 
-Nothing was wrong with the query. "Area rug" asks for a rug, and 0.95 is a fair confidence for that. The mistake is on the listing side, in the two numbers we assumed.
+Nothing was wrong with the query. "Area rug" asks for a rug, and 0.95 is a fair confidence for that. The mistake is in the number we assumed for the listings.
 
-We assumed that 98% of our family labels are right. Now we can measure it for this family: of the 207 listings we labelled `RUG_PAD`, 4 are rug pads. **That is a precision of about 2%, where we assumed 98%.**
+We assumed that 98% of our family labels are right. Now we can measure it for this family: of the 207 listings we labelled `RUG_PAD`, 4 are rug pads. **That is a listing precision of about 2%, where we assumed 98%.**
 
-With the real number, our own policy would have said the right thing all along:
+Let's go back to our policy. `decide_policy` takes two inputs, the query confidence and the listing precision, and it returns `FILTER` only when both are at least 0.9. Here is the call we made when we turned the filter on, and the same call with the measured listing precision:
 
 ```python
-print(decide_policy(0.95, 0.02, 0.9))  # BOOST
+# what we assumed
+print(decide_policy(query_confidence=0.95, listing_precision=0.98))  # FILTER
+
+# what we measured
+print(decide_policy(query_confidence=0.95, listing_precision=0.02))  # BOOST
 ```
 
-**Confidence in the query and confidence in the listing are two separate things, and a filter needs both.** The policy already asked for both. We only fed it a guess.
+With 0.02, the first condition fails, the policy falls back to the boost, and no rug is removed. **Confidence in the query and confidence in the listing families are two separate numbers, and a filter needs both.** The policy asked for both from the start. We only fed it a guess for the second one.
 
-Measuring the listing side is not much work, and you can do it this week:
+Measuring the listing precision is not much work, and you can do it this week:
 
-1. Take a random sample of listings per family, 100 are enough to start.
-2. Read each one and decide whether the family is right. That gives you the precision per family.
-3. Count how many listings in the category have a family other than `UNKNOWN`. That gives you the coverage.
-4. Allow filtering only for the families that pass your thresholds. A rug filter can be safe long before a lamp filter is.
+1. For each family, take a random sample of the listings that carry it. 100 are enough to start.
+2. Read each one and judge whether the family is right. You can do that yourself, or let an LLM judge and check a part of its answers.
+3. The share of right labels is the listing precision of that family. If 93 of 100 are right, it is 0.93.
+4. Allow filtering only for the families that pass your threshold. A rug filter can be safe long before a lamp filter is.
 
 And before any filter goes live, read a sample of what it **removes**. Looking at the first result page shows you the listings that survived. The damage is in the ones that didn't.
 
@@ -277,33 +304,11 @@ On the app's catalog, this one change turns all 201 rugs back into `RUG`, and th
 
 A title is not perfect either. A "chair mat for carpeted floors" has the word "carpet" in its title and still becomes a `RUG`. But a title is wrong far less often than a description.
 
-We also pay with coverage. A listing whose title is only a brand and a model name now stays `UNKNOWN`, and `UNKNOWN` listings are never filtered. For a filter, that is the right direction to be wrong in: **we'd rather keep a pad we are unsure about than remove a rug.**
+We also pay for it. A listing whose title is only a brand and a model name now stays `UNKNOWN`, and `UNKNOWN` listings are never filtered. For a filter, that is the right direction to be wrong in: **we'd rather keep a pad we are unsure about than remove a rug.**
 
 ![A listing card where the title "Braided cotton area rug" is marked as what is for sale and gives the family RUG, while the description sentence "a rug pad is recommended" is marked as what it goes with and is ignored for the family.](../../images/blog/posts/search-evolution/06-canonical/title-vs-description.jpg)
 
-Two more sources are worth more than any phrase list:
-
-- **The category the seller picked.** On a marketplace, the seller chooses a category in the listing form. If there is a separate category for rug pads, that choice is strong evidence. Sadly, categories are often too coarse: in our catalog, rugs and rug pads share the category "Rugs", which is exactly why we needed families.
-- **Abstaining on conflict.** When the title says one family and the category or the description says another, don't pick a winner. Label the listing `UNKNOWN`, keep it, and put it on a list for review.
-
-Some listings don't fit one family at all. A rug that ships together with a pad is a fine result for "area rug" and for "rug pad". Decide what a bundle is before you tune any threshold.
-
-## When you outgrow the phrase list: a product type classifier
-
-A phrase list is a good start for a handful of families. A marketplace has thousands of product types, and sellers invent new ways to describe them every week. At some point, nobody can keep the list up to date.
-
-Larger search teams train a **product type classifier**: a model that reads the listing's title, its description and often its photo, and predicts the family[^3]. It learns the difference we wrote by hand, that "area rug" in a title means something else than "rug pad is recommended" in a description.
-
-It follows the same four steps as the query tagger in Part 5:
-
-1. **Collect labels you already have.** The category the seller picked, product IDs matched against a catalog, and the families your moderators corrected are free training data. Add LLM labels for the product types where seller categories are too coarse, and review a slice by hand.
-2. **Train on the listing, and weigh the title.** A small text encoder on title and description is a strong baseline. Give the model the title and the description as separate inputs, so it can learn that they deserve different trust.
-3. **Keep the probability.** A classifier doesn't only say `RUG`. It says `RUG` with 0.97, or `RUG` with 0.55. Check on your hand-labelled sample that these numbers mean what they say: of all listings with a score near 0.9, about 90% should be right. Then the score is the per-listing precision our policy asked for.
-4. **Classify at index time.** A listing's family doesn't depend on the query, so we compute it once when the listing is created or changed, and store it with the listing. At query time, the filter is a lookup.
-
-The policy doesn't change at all. It still asks "how sure are we about the query?" and "how sure are we about the listing?". The classifier only replaces our guess of 0.98 with a number per listing, and a listing below the threshold becomes `UNKNOWN`.
-
-Running such a model has the same costs as in Part 5: new product types need retraining, a wrong prediction can't be fixed by editing one line, and you need a small override table for urgent cases. Start with the phrase list on titles, measure it, and move to a classifier when the families you can't cover cost you enough relevance.
+There is a lot more you can do for the listing families. The category the seller picked is a second source, and larger search teams train a product type classifier on the title, the description and the photo[^3]. For this part, two things are enough: a listing family can be wrong, and we measure how often before we filter on it.
 
 ## Filter in every path, or it isn't a filter
 
