@@ -231,6 +231,18 @@ const talks = [
 					{content.projects.items.map((project) => <ProjectCard {...project} />)}
 				</div>
 			</section>
+
+			<section class="ss-section" aria-labelledby="hobby-projects">
+				<div class="ss-section-head">
+					<span class="ss-section-head__n">04</span>
+					<h2 id="hobby-projects" class="ss-section-title">{content.hobby.title}</h2>
+					<span class="ss-section-head__end">{content.hobby.meta}</span>
+				</div>
+				<p class="ss-section-intro">{content.hobby.intro}</p>
+				<div class="ss-grid-2">
+					{content.hobby.items.map((project) => <ProjectCard {...project} />)}
+				</div>
+			</section>
 		</div>
 
 		<aside class="ss-page__aside" aria-label={t.sidebar}>

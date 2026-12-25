@@ -1,33 +1,38 @@
 ---
 import { useTranslations } from '../i18n/ui';
 
-interface Props {
-	title: string;
-	description?: string;
-	logo?: string;
-	href: string;
-}
+import type { Project } from '../lib/content/home/homeContent';
 
-const { title, description, logo, href } = Astro.props;
+type Props = Project;
+
+const { title, description, note, logo, image, href } = Astro.props;
 const t = useTranslations(Astro.currentLocale);
 
-let host = '';
-try {
-	host = new URL(href).host.replace(/^www\./, '');
-} catch {
-	host = '';
-}
+const host = new URL(href).host.replace(/^www\./, '');
 ---
 
 <a class="ss-card" href={href} target="_blank" rel="noopener noreferrer">
 	<div class="ss-project">
-		<div class="ss-project__head">
-			<div class="ss-project__logo">{logo ? <img src={logo} alt="" /> : null}</div>
+		{
+			image ? (
+				<div class="ss-project__media">
+					<img src={image} alt="" width="960" height="540" loading="lazy" />
+				</div>
+			) : null
+		}
+		{
+			logo ? (
+				<div class="ss-project__logo">
+					<img src={logo} alt="" />
+				</div>
+			) : null
+		}
+		<h3 class="ss-project__title">
+			{title}
 			<span class="ss-project__arrow" aria-hidden="true">↗</span>
-		</div>
-		<div class="ss-project__title">{title}</div>
-		{description ? <p class="ss-project__desc">{description}</p> : null}
-		{host ? <div class="ss-project__foot"><span>{host}</span></div> : null}
+		</h3>
+		<p class="ss-project__desc">{description}</p>
+		<div class="ss-project__foot"><span>{host}</span><span>{note}</span></div>
 	</div>
 	<span class="ss-sr-only">{t.newTab}</span>
 </a>
