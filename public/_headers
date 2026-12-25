@@ -1,3 +1,16 @@
+# Security rules for every file. Other sites may not show this site in a frame, and a browser that
+# was here once uses HTTPS only. Pages of the server do not read this file, see src/middleware.ts.
+/*
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Some infographics load scripts from other companies. The sandbox gives these pages an origin of
+# their own, so such a script can never use the admin login of this site.
+/infographics/*
+  Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation
+
 # The Cloudflare address shows the same pages as www.sebastiansigl.com. Keep it out of search engines.
 https://sebastiansigl-com.pages.dev/*
   X-Robots-Tag: noindex
