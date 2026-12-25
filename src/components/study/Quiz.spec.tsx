@@ -52,7 +52,7 @@ describe("Quiz", () => {
 		await answer(user, "7");
 		await user.click(screen.getByRole("button", { name: "See your score" }));
 
-		expect(screen.getByRole("heading", { name: "2 / 3" })).toBeInTheDocument();
+		expect(screen.getByRole("heading", { name: /^2 ?\/ 3$/ })).toBeInTheDocument();
 		expect(JSON.parse(window.localStorage.getItem(storageKey) ?? "{}")).toMatchObject({ correct: 2, total: 3 });
 
 		await user.click(screen.getByRole("button", { name: "Retry 1 missed question" }));

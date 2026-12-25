@@ -10,11 +10,7 @@ export default getViteConfig({
     hookTimeout: 120000,
     testTimeout: 120000,
     pool: 'threads',
-    poolOptions: {
-      threads: {
-        singleThread: true,
-      }
-    },
+    maxWorkers: 1,
     maxConcurrency: 1,
     fileParallelism: false,
   },
