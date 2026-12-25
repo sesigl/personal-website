@@ -16,6 +16,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Tests use Testcontainers for integration testing with PostgreSQL
 - Tests run sequentially (threads: false) to avoid testcontainer conflicts
 - Test setup includes database initialization via `src/test/setup/setupTestDatabase.ts`
+- `npm run test:worker` - Run after a build: starts it in the Cloudflare runtime and requests a few pages. Both workflows run it before they deploy.
+
+### Dependency Updates
+- Dependabot opens the updates (`.github/dependabot.yml`). Minor and patch updates are merged and published on their own once all checks passed (job `Merge-Dependabot` in `.github/workflows/preview.yml`). Major updates and the database packages wait for a person.
+- `dependabot.yml` lists the major updates that cannot be installed today, with the reason. Remove an entry when its reason is gone.
 
 ### Database
 - `npx drizzle-kit generate` - Generate migrations

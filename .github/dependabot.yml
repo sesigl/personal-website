@@ -1,3 +1,5 @@
+# Small updates are merged and published on their own once every check passed:
+# job "Merge-Dependabot" in workflows/preview.yml. Everything else waits for a person.
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -5,15 +7,61 @@ updates:
     versioning-strategy: increase
     schedule:
       interval: "weekly"
+    # Malicious releases are usually found within a few days, so no release is taken in its
+    # first week. Security updates do not wait: a cooldown never applies to them.
+    cooldown:
+      default-days: 7
+    # A package belongs to the first group that matches. A major update is in no group, so it
+    # gets a pull request of its own and one that fails does not block the others.
     groups:
+      # Not merged on its own: the tests do not run against the real Neon database.
+      database:
+        patterns:
+          - "drizzle-*"
+          - "@neondatabase/*"
+        update-types:
+          - "minor"
+          - "patch"
       non-major-dependencies:
         patterns:
           - "*"
         update-types:
           - "minor"
           - "patch"
-      major-dependencies:
+      security-fixes:
+        applies-to: security-updates
         patterns:
           - "*"
+        exclude-patterns:
+          - "drizzle-*"
+          - "@neondatabase/*"
         update-types:
-          - "major"
+          - "minor"
+          - "patch"
+    # Updates that cannot be installed today. Without these entries Dependabot only offers the
+    # newest major version and never the fixes for the version in use.
+    ignore:
+      # Astro 6 and later need Cloudflare Workers instead of Pages, and have no @astrojs/tailwind.
+      - dependency-name: "astro"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@astrojs/*"
+        update-types: ["version-update:semver-major"]
+      # The newsletter editor (@yoopta/email-builder) needs React 18 and slate 0.102.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "slate"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "slate-react"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # astro-mermaid supports mermaid up to version 12.
+      - dependency-name: "mermaid"
+        update-types: ["version-update:semver-major"]
+      # Has to match the rollup version that vite brings.
+      - dependency-name: "@rollup/*"
+        update-types: ["version-update:semver-major"]
