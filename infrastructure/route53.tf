@@ -136,6 +136,15 @@ resource "aws_route53_record" "cname_search_evolution_explorer" {
   records = ["6ec390d811e1c341.vercel-dns-017.com."]
 }
 
+# chess learning games subdomain (Cloudflare Pages project: free-chess-learning-games)
+resource "aws_route53_record" "cname_chess" {
+  zone_id = aws_route53_zone.primary.zone_id
+  name    = "chess"
+  type    = "CNAME"
+  ttl     = 300
+  records = ["free-chess-learning-games.pages.dev"]
+}
+
 resource "aws_route53_record" "dev_drill_a" {
   zone_id = aws_route53_zone.dev_drill.zone_id
   name    = ""
