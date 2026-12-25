@@ -101,7 +101,7 @@ export const homeContent: Record<Locale, HomeContent> = {
 					title: "Room planner",
 					description:
 						"A real family flat on two floors, true to scale and in 3D. Compare several ways to furnish it, see what fits, and walk through the rooms.",
-					note: "In German",
+					note: "English · German",
 					image: "/images/projects/room-planner.webp",
 					href: "https://room-planner.sebastiansigl.com/",
 				},
@@ -177,7 +177,7 @@ export const homeContent: Record<Locale, HomeContent> = {
 					title: "Wohnungsplaner",
 					description:
 						"Eine echte Familienwohnung über zwei Etagen, maßstäblich und in 3D. Vergleiche mehrere Arten, sie einzurichten, sieh, was passt, und geh durch die Räume.",
-					note: "Auf Deutsch",
+					note: "Deutsch · Englisch",
 					image: "/images/projects/room-planner.webp",
 					href: "https://room-planner.sebastiansigl.com/",
 				},
