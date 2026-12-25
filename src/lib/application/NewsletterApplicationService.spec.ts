@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import NewsletterApplicationService from './NewsletterApplicationService';
+import NewsletterApplicationService, { InvalidSubscriberEmailError, TooManySignupsError } from './NewsletterApplicationService';
 import NewsletterFakeSender from '../../test/fake/newsletterClient/NewsletterFakeSender';
 import PostgresNewsletterRepository from '../infrastructure/newsletter/PostgresNewsletterRepository';
 import PostgresContactsRepository from '../infrastructure/newsletter/PostgresContactsRepository';
@@ -35,6 +35,51 @@ describe('NewsletterApplicationService', () => {
     await newsletterClient.createContact('user1@example.com');
     await newsletterClient.createContact('user2@example.com');
     await newsletterClient.createContact('akrillo89@gmail.com'); // Test user
+  });
+
+  describe('Signing up', () => {
+    const subscribers = async () => (await newsletterClient.findAllContacts()).map((contact) => contact.email);
+
+    it('should store a new subscriber in one spelling', async () => {
+      await service.addToNewsletter('  New.Reader@Example.com ');
+
+      expect(await subscribers()).toContain('new.reader@example.com');
+    });
+
+    it.each([
+      ['no address', 'hello'],
+      ['nothing', '   '],
+      ['a list of addresses', 'a@example.com, b@example.com'],
+      ['a display name', 'Somebody <a@example.com>'],
+      ['a line break', 'a@example.com\nBcc: b@example.com'],
+      ['markup', '<script>@example.com'],
+      ['a text that is too long', `${'a'.repeat(320)}@example.com`],
+    ])('should refuse %s', async (_label, email) => {
+      const before = await subscribers();
+
+      await expect(service.addToNewsletter(email)).rejects.toThrow(InvalidSubscriberEmailError);
+
+      expect(await subscribers()).toEqual(before);
+    });
+
+    it('should stop a flood of sign-ups for the rest of the day', async () => {
+      // The three contacts of the setup count as well.
+      const limited = new NewsletterApplicationService(newsletterClient, fakeSender, newsletterRepository, 4);
+
+      await limited.addToNewsletter('user4@example.com');
+      await expect(limited.addToNewsletter('user5@example.com')).rejects.toThrow(TooManySignupsError);
+
+      expect(await subscribers()).not.toContain('user5@example.com');
+    });
+
+    it('should not count the subscribers of earlier days', async () => {
+      await db.update(usersTable).set({ creationDate: '2026-01-01' });
+      const limited = new NewsletterApplicationService(newsletterClient, fakeSender, newsletterRepository, 1);
+
+      await limited.addToNewsletter('user4@example.com');
+
+      expect(await subscribers()).toContain('user4@example.com');
+    });
   });
 
   describe('Transparent Resume Logic', () => {

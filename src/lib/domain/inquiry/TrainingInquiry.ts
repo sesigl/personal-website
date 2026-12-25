@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { EMAIL_MAX_LENGTH, parseEmailAddress } from "../emailAddress";
 
 export const INQUIRY_AUDIENCES = ["individual", "company"] as const;
 export type InquiryAudience = (typeof INQUIRY_AUDIENCES)[number];
@@ -18,7 +19,7 @@ export type InquiryLocale = (typeof INQUIRY_LOCALES)[number];
 
 export const INQUIRY_LIMITS = {
   nameMaxLength: 200,
-  emailMaxLength: 320,
+  emailMaxLength: EMAIL_MAX_LENGTH,
   organizationMaxLength: 200,
   messageMinLength: 10,
   messageMaxLength: 5000,
@@ -77,11 +78,6 @@ interface TrainingInquiryState {
   notifiedAt: Date | null;
 }
 
-// One plain ASCII address with a dot in the domain. This is stricter than the
-// RFC on purpose: the address becomes the reply-to of the notification email,
-// and a list of addresses or an exotic form would make that email fail.
-const EMAIL_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
-
 // Control characters have no place in a form field, and PostgreSQL cannot store a NUL byte.
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 // A message has lines, so line breaks and tabs are fine there.
@@ -97,7 +93,7 @@ export default class TrainingInquiry {
 
   static submit(draft: TrainingInquiryDraft, now: Date): TrainingInquiry {
     const name = draft.name.trim();
-    const email = draft.email.trim().toLowerCase();
+    const email = parseEmailAddress(draft.email);
     const organization = draft.organization?.trim() || null;
     const message = draft.message.trim();
 
@@ -105,7 +101,7 @@ export default class TrainingInquiry {
       throw new InvalidTrainingInquiryError("name", "Name is missing, too long or contains control characters");
     }
 
-    if (email.length > INQUIRY_LIMITS.emailMaxLength || !EMAIL_PATTERN.test(email)) {
+    if (!email) {
       throw new InvalidTrainingInquiryError("email", "Email address is not valid");
     }
 

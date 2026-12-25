@@ -5,6 +5,8 @@ import { sendNewsletter } from './admin/sendNewsletter';
 import { getNewsletterProgress } from './admin/getNewsletterProgress';
 import { HumanCheckFailedError, submitTrainingInquiry } from './submitTrainingInquiry';
 import { INQUIRY_LIMITS, InvalidTrainingInquiryError, TooManyInquiriesError } from '../lib/domain/inquiry/TrainingInquiry';
+import { EMAIL_MAX_LENGTH } from '../lib/domain/emailAddress';
+import { InvalidSubscriberEmailError, TooManySignupsError } from '../lib/application/NewsletterApplicationService';
 import { hasAdminCredentials } from '../lib/infrastructure/http/adminAccess';
 import { ADMIN_PASSWORD } from 'astro:env/server';
 
@@ -53,7 +55,8 @@ function clientAddressOf(context: { clientAddress: string }): string | undefined
 export const server = {
     subscribeToNewsletter: defineAction({
         input: z.object({
-            email: z.string(),
+            // The domain validates the address. The schema only bounds the size of the request.
+            email: z.string().max(2 * EMAIL_MAX_LENGTH),
         }),
         handler: async (input) => {
             try {
@@ -64,7 +67,18 @@ export const server = {
                 // return a plain object instead.
                 return { success: true };
             } catch (error) {
+                if (error instanceof InvalidSubscriberEmailError) {
+                    throw new ActionError({ code: 'BAD_REQUEST', message: 'The email address is not valid.' });
+                }
+
                 console.error(error);
+
+                if (error instanceof TooManySignupsError) {
+                    throw new ActionError({
+                        code: 'TOO_MANY_REQUESTS',
+                        message: 'Too many sign-ups right now. Please try again tomorrow.',
+                    });
+                }
 
                 if (isDuplicateKeyError(error)) {
                     throw new ActionError({

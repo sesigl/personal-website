@@ -68,34 +68,6 @@ resource "aws_route53_record" "cname_icloud" {
   records = ["sig1.dkim.sebastiansigl.com.at.icloudmailadmin.com."]
 }
 
-resource "aws_route53_record" "cname_gumroad" {
-  zone_id = aws_route53_zone.primary.zone_id
-  name    = "store"
-  type    = "CNAME"
-  ttl     = 300
-  records = ["domains.gumroad.com"]
-}
-
-resource "aws_route53_record" "cname_learn" {
-  zone_id = aws_route53_zone.primary.zone_id
-  name    = "learn"
-  type    = "CNAME"
-  ttl     = 300
-  records = ["cname.vercel-dns.com."]
-}
-
-resource "aws_route53_record" "prod_learn_api" {
-  zone_id = aws_route53_zone.primary.zone_id
-  name    = "api.learn.sebastiansigl.com"
-  type    = "A"
-
-  alias {
-    name                   = "d1q6r79usmskkd.cloudfront.net"
-    zone_id                = "Z2FDTNDATAQYW2" # CloudFront's hosted zone ID
-    evaluate_target_health = false
-  }
-}
-
 # AWS SES MAIL FROM domain records
 resource "aws_route53_record" "ses_mail_from_mx" {
   zone_id = aws_route53_zone.primary.zone_id

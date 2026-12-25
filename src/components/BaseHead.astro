@@ -53,9 +53,11 @@ const showCanonical = !noindex || Boolean(canonicalLink);
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/images/**/*.{jpeg,jpg,png,gif,webp}')
 const heroImagePath = image
 if (!heroImagePath || !images[heroImagePath]) throw new Error(`"${heroImagePath}" does not exist in glob: "src/images/**/*.{jpeg,jpg,png,gif}"`);
-const heroImagePathResolved = (images[heroImagePath]())
+const { default: heroImage } = await images[heroImagePath]();
 
-const socialImage = (await getImage({src: heroImagePathResolved, width: 1024})).src
+// Only the build can resize an image. A page that is rendered on request, like the
+// search, links the original file: the server does not answer the image endpoint.
+const socialImage = Astro.isPrerendered ? (await getImage({ src: heroImage, width: 1024 })).src : heroImage.src;
 const socialImageFullPath = new URL(socialImage, Astro.site);
 
 const jsonLd = article ? buildArticleStructuredData(article, socialImageFullPath.href) : structuredData;
