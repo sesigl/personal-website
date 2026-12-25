@@ -52,6 +52,9 @@ export default defineConfig({
         // Optimize images during the build with Sharp. The result is content-hashed
         // static files, so no image is transformed (or billed) at request time.
         imageService: 'compile',
+        // So nothing needs Astro's runtime image endpoint. Keep it off the server: version 12.4.1
+        // of the adapter answered "/_image?href=<any URL>" with the content of a foreign site.
+        routes: { extend: { exclude: [{ pattern: '/_image' }] } },
     }),
     vite: {
         resolve: {

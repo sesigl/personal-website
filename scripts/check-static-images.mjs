@@ -7,6 +7,8 @@ import { join } from 'node:path';
 // service and "/_vercel/image" is the one of the former host.
 const root = 'dist';
 const runtimeImageUrl = /\/(_image\?|cdn-cgi\/image\/|_vercel\/image)/;
+const { exclude } = JSON.parse(readFileSync(join(root, '_routes.json'), 'utf8'));
+assert(exclude.includes('/_image'), 'The server must not answer the image endpoint: exclude "/_image" in astro.config.mjs.');
 const pages = readdirSync(root, { recursive: true })
   .filter((path) => path.endsWith('.html') && !path.startsWith('_worker.js'));
 assert(pages.length > 0, 'No static pages were built.');

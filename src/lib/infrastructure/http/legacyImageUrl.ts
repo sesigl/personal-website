@@ -22,5 +22,11 @@ export function legacyImageTarget(requestUrl: URL): string | null {
     return null;
   }
 
+  // "/.//evil.example" is a path on this site with the pathname "//evil.example".
+  // As a Location header, a browser reads that as another host.
+  if (resolved.pathname.startsWith("//")) {
+    return null;
+  }
+
   return resolved.pathname + resolved.search;
 }

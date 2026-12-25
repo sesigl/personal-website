@@ -18,6 +18,9 @@ describe("legacyImageTarget", () => {
     ["a protocol-relative url", "?url=%2F%2Fevil.example%2Fa.png"],
     ["a backslash url", "?url=%2F%5Cevil.example%2Fa.png"],
     ["a url with a tab", "?url=%2F%09%2Fevil.example"],
+    // The browser reads a Location that starts with "//" as another host.
+    ["a path that becomes protocol-relative", "?url=%2F.%2F%2Fevil.example%2Fa.png"],
+    ["a path that becomes protocol-relative after ..", "?url=%2Fimages%2F..%2F%2Fevil.example%2Fa.png"],
     ["a script url", "?url=javascript%3Aalert(1)"],
     ["the legacy endpoint itself", "?url=%2F_vercel%2Fimage%3Furl%3D%2Fa.png"],
   ])("rejects %s", (_name, query) => {

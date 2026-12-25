@@ -8,12 +8,15 @@ import { fileURLToPath } from 'node:url';
 
 const checker = fileURLToPath(new URL('./check-static-images.mjs', import.meta.url));
 
-function checkPage(t, html, files) {
+const withoutImageEndpoint = { version: 1, include: ['/admin'], exclude: ['/_image'] };
+
+function checkPage(t, html, files, routes = withoutImageEndpoint) {
   const directory = mkdtempSync(join(tmpdir(), 'static-images-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const root = join(directory, 'dist');
   mkdirSync(join(root, '_astro'), { recursive: true });
   writeFileSync(join(root, 'index.html'), html);
+  writeFileSync(join(root, '_routes.json'), JSON.stringify(routes));
   for (const file of files) writeFileSync(join(root, '_astro', file), 'image fixture');
   return spawnSync(process.execPath, [checker], { cwd: directory, encoding: 'utf8' });
 }
@@ -49,5 +52,16 @@ test('rejects images that Astro or Cloudflare would transform at request time', 
     const result = checkPage(t, `<img src="${url}"><img src="/_astro/fallback.webp">`, ['fallback.webp']);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Runtime image URL/);
+  }
+});
+
+test('rejects a build that serves the image endpoint', (t) => {
+  for (const routes of [
+    { version: 1, include: ['/_image', '/admin'], exclude: [] },
+    { version: 1, include: ['/*'], exclude: ['/_astro/*'] },
+  ]) {
+    const result = checkPage(t, '<img src="/_astro/fallback.webp">', ['fallback.webp'], routes);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /image endpoint/);
   }
 });
