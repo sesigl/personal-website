@@ -43,6 +43,22 @@ describe("createSitemapSerializer", () => {
     expect(serialize({ url: `${site}/de/tech/` })?.lastmod).toBe("2025-01-10T00:00:00.000Z");
   });
 
+  it("treats a later page of an article list like its first page", () => {
+    expect(serialize({ url: `${site}/de/page/2/` })).toEqual({
+      url: `${site}/de/page/2/`,
+      lastmod: "2026-03-20T00:00:00.000Z",
+      links: [
+        { lang: "en", url: `${site}/page/2/` },
+        { lang: "de", url: `${site}/de/page/2/` },
+        { lang: "x-default", url: `${site}/page/2/` },
+      ],
+    });
+    expect(serialize({ url: `${site}/tech/page/3/` })).toMatchObject({
+      lastmod: "2025-01-10T00:00:00.000Z",
+      links: [{ url: `${site}/tech/page/3/` }, { url: `${site}/de/tech/page/3/` }, { url: `${site}/tech/page/3/` }],
+    });
+  });
+
   it("leaves out the second URL of an article", () => {
     expect(serialize({ url: `${site}/blog/second-url/` })).toBeUndefined();
   });

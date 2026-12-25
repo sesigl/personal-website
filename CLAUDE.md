@@ -52,7 +52,7 @@ src/lib/
 
 ### Key Components
 - **Newsletter System**: Full-featured newsletter with AWS SES integration, contact management, and unsubscribe functionality
-- **Blog**: MDX-based blog posts with search via Fuse.js
+- **Blog**: MDX-based blog posts with search via Fuse.js. The article lists (home page and categories) are split into static pages (`/page/2`, `/de/tech/page/2`); the page size is `POSTS_PER_PAGE` in `src/lib/domain/article/postPagination.ts`.
 - **AI Training & Coaching**: Offer page in English (`/ai-training`) and German (`/de/ki-training`). The copy for both languages is in `src/lib/content/training/trainingContent.ts`. The inquiry form stores each inquiry in `training_inquiries` and notifies the site owner via AWS SES. Cloudflare Turnstile checks on the server that a person sent it, before anything is stored. Keep the wording to teaching (training, workshops, coaching, talks): the offer must stay a freelance teaching activity, so no "consulting" and no done-for-you delivery.
 - **Admin Interface**: Protected admin panel for newsletter management (password: ADMIN_PASSWORD env var)
 

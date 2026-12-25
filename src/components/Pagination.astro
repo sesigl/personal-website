@@ -1,0 +1,44 @@
+---
+import { toLocale } from '../i18n/locales';
+import { categoryPath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+	category: string;
+	page: number;
+	pageCount: number;
+	/** Id of the list. Every page opens there, not at the top above the hero. */
+	anchor: string;
+}
+
+const { category, page, pageCount, anchor } = Astro.props;
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale).pagination;
+
+const href = (target: number) => `${categoryPath(category, locale, target)}#${anchor}`;
+const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+---
+
+{pageCount > 1 ? (
+	<nav class="ss-pagination" aria-label={t.label}>
+		<ul class="ss-tabs">
+			{page > 1 ? (
+				<li><a class="ss-tab" href={href(page - 1)} rel="prev" aria-label={t.previous}><span aria-hidden="true">←</span></a></li>
+			) : null}
+			{pages.map((target) => (
+				<li>
+					<a
+						class="ss-tab"
+						href={href(target)}
+						aria-label={`${t.page} ${target}`}
+						aria-current={target === page ? 'page' : undefined}
+					>{target}</a>
+				</li>
+			))}
+			{page < pageCount ? (
+				<li><a class="ss-tab" href={href(page + 1)} rel="next" aria-label={t.next}><span aria-hidden="true">→</span></a></li>
+			) : null}
+		</ul>
+	</nav>
+) : null}

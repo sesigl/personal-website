@@ -1,6 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
 import Hero from "../components/Hero.astro";
+import Pagination from "../components/Pagination.astro";
 import PostItem from "../components/PostItem.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import TalkCard from "../components/TalkCard.astro";
@@ -8,6 +9,7 @@ import WidgetBook from "../components/WidgetBook.astro";
 import WidgetNewsletter from "../components/WidgetNewsletter.astro";
 import WidgetTraining from "../components/WidgetTraining.astro";
 import PostRepository from "../lib/domain/article/PostRepository";
+import { paginatePosts } from "../lib/domain/article/postPagination";
 import StudyRepository from "../lib/domain/study/StudyRepository";
 import { toLocale } from "../i18n/locales";
 import { ALL_CATEGORY, articlePath, categoryPath, categoryPaths } from "../i18n/routes";
@@ -42,7 +44,7 @@ export function getUniqueCategories(
 	}, new Set());
 }
 
-const { category } = Astro.props;
+const { category, page = 1 } = Astro.props;
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
@@ -60,6 +62,7 @@ const filteredPosts =
 	category !== ALL_CATEGORY
 		? posts.filter((post) => post.data.category === category)
 		: posts;
+const { posts: pagePosts, pageCount } = paginatePosts(filteredPosts, page);
 
 const counts: Record<string, number> = { all: posts.length };
 categories.forEach((currentCategory) => {
@@ -97,11 +100,13 @@ const tabLabel = (value: string) =>
 const isCategoryPage = category !== undefined && category !== ALL_CATEGORY;
 const articleCount = (count: number) => `${count} ${plural(count, t.articleCount)}`;
 
+const seoTitle = isCategoryPage ? content.seo.category.title(tabLabel(category)) : content.seo.title;
+
 // "All articles" is the home page. /all shows the same list, so it names the
 // home page as its canonical URL.
 const canonicalLink =
 	category === ALL_CATEGORY
-		? new URL(`${categoryPath(ALL_CATEGORY, locale).replace(/\/$/, "")}/`, Astro.site).href
+		? new URL(`${categoryPath(ALL_CATEGORY, locale, page).replace(/\/$/, "")}/`, Astro.site).href
 		: undefined;
 
 const talks = [
@@ -120,11 +125,11 @@ const talks = [
 
 <Layout
 	active="home"
-	title={isCategoryPage ? content.seo.category.title(tabLabel(category)) : content.seo.title}
+	title={page > 1 ? `${seoTitle}, ${t.pagination.page} ${page}` : seoTitle}
 	description={isCategoryPage ? content.seo.category.description(tabLabel(category)) : content.seo.description}
-	paths={categoryPaths(category)}
+	paths={categoryPaths(category, page)}
 	canonicalLink={canonicalLink}
-	structuredData={isCategoryPage ? undefined : buildHomeStructuredData(locale, content.seo.description)}
+	structuredData={isCategoryPage || page > 1 ? undefined : buildHomeStructuredData(locale, content.seo.description)}
 >
 	<Hero
 		signal
@@ -180,7 +185,7 @@ const talks = [
 				</div>
 				<ol class="ss-post-list">
 					{
-						filteredPosts.map((post) => (
+						pagePosts.map((post) => (
 							<li>
 								<PostItem
 									title={post.data.title}
@@ -208,6 +213,7 @@ const talks = [
 						))
 					}
 				</ol>
+				<Pagination category={category} page={page} pageCount={pageCount} anchor="latest" />
 			</section>
 
 			<section class="ss-section" aria-labelledby="talks">

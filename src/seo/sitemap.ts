@@ -52,6 +52,7 @@ const withoutTrailingSlash = (path: string) => (path.length > 1 ? path.replace(/
  * - a page in two languages names both versions (hreflang), like its HTML head does,
  * - an article carries the date of its last change,
  * - pages that list articles carry the date of the newest article,
+ * - later pages of an article list (/tech/page/2) are treated like the first one,
  * - the second URL of an article is left out.
  */
 export function createSitemapSerializer({ bilingualPaths, articles }: SerializerOptions) {
@@ -76,21 +77,24 @@ export function createSitemapSerializer({ bilingualPaths, articles }: Serializer
       return article ? { ...item, lastmod: article.lastmod } : item;
     }
 
-    const paths = bilingualPaths.find((candidate) => candidate.en === path || candidate.de === path);
+    const pageSuffix = path.match(/\/page\/\d+$/)?.[0] ?? "";
+    const firstPage = path.slice(0, path.length - pageSuffix.length) || "/";
+    const paths = bilingualPaths.find((candidate) => candidate.en === firstPage || candidate.de === firstPage);
     if (!paths) {
       return item;
     }
 
     const category = paths.en.slice(1);
     const lastmod = paths.en === "/" ? newest : newestIn(category);
+    const toPageUrl = (target: string) => toUrl(pageSuffix ? `${target.replace(/\/$/, "")}${pageSuffix}` : target);
 
     return {
       ...item,
       ...(lastmod ? { lastmod } : {}),
       links: [
-        { lang: "en", url: toUrl(paths.en) },
-        { lang: "de", url: toUrl(paths.de) },
-        { lang: "x-default", url: toUrl(paths.en) },
+        { lang: "en", url: toPageUrl(paths.en) },
+        { lang: "de", url: toPageUrl(paths.de) },
+        { lang: "x-default", url: toPageUrl(paths.en) },
       ],
     };
   };

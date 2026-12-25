@@ -1,0 +1,17 @@
+---
+import Startpage from "../../layouts/Startpage.astro";
+import { ALL_CATEGORY } from "../../i18n/routes";
+import PostRepository from "../../lib/domain/article/PostRepository";
+import { laterPages } from "../../lib/domain/article/postPagination";
+
+// The first page is the home page itself.
+export async function getStaticPaths() {
+	const posts = await new PostRepository().findPosts();
+
+	return laterPages(posts).map((page) => ({ params: { page: String(page) }, props: { page } }));
+}
+
+const { page } = Astro.props;
+---
+
+<Startpage category={ALL_CATEGORY} page={page} />

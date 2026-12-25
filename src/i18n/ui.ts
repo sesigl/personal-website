@@ -96,6 +96,7 @@ const en = {
 		},
 	},
 	articleCount: { one: "article", other: "articles" },
+	pagination: { label: "Article pages", page: "Page", previous: "Previous page", next: "Next page" },
 	talk: { watch: "Watch" },
 	notFound: {
 		kicker: "Error 404",
@@ -200,6 +201,7 @@ const de: UiCopy = {
 		},
 	},
 	articleCount: { one: "Artikel", other: "Artikel" },
+	pagination: { label: "Artikelseiten", page: "Seite", previous: "Vorherige Seite", next: "Nächste Seite" },
 	talk: { watch: "Ansehen" },
 	notFound: {
 		kicker: "Fehler 404",

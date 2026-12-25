@@ -34,17 +34,22 @@ export function localizedPath(route: RouteId, locale: Locale): string {
 	return ROUTES[route][locale];
 }
 
-/** Paths of an article category page, for example /tech and /de/tech. */
-export function categoryPaths(category: string): LocalizedPaths {
-	if (category === ALL_CATEGORY) {
-		return ROUTES.home;
+/**
+ * Paths of an article category page, for example /tech and /de/tech. The list of
+ * a category is split into pages; later pages add their number: /tech/page/2.
+ */
+export function categoryPaths(category: string, page = 1): LocalizedPaths {
+	const firstPage = category === ALL_CATEGORY ? ROUTES.home : { en: `/${category}`, de: `/de/${category}` };
+	if (page === 1) {
+		return firstPage;
 	}
 
-	return { en: `/${category}`, de: `/de/${category}` };
+	const laterPage = (path: string) => `${path.replace(/\/$/, "")}/page/${page}`;
+	return { en: laterPage(firstPage.en), de: laterPage(firstPage.de) };
 }
 
-export function categoryPath(category: string, locale: Locale): string {
-	return categoryPaths(category)[locale];
+export function categoryPath(category: string, locale: Locale, page = 1): string {
+	return categoryPaths(category, page)[locale];
 }
 
 /** Articles exist in English only, so their path is the same in every locale. */

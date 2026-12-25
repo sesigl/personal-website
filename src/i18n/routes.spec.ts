@@ -39,6 +39,17 @@ describe('localized routes', () => {
     expect(categoryPath('tech', 'de')).toBe('/de/tech');
   });
 
+  it('should give the first page of an article list no page number', () => {
+    expect(categoryPaths('all', 1)).toEqual(routePaths('home'));
+    expect(categoryPaths('tech', 1)).toEqual(categoryPaths('tech'));
+  });
+
+  it('should number the later pages of an article list', () => {
+    expect(categoryPaths('all', 2)).toEqual({ en: '/page/2', de: '/de/page/2' });
+    expect(categoryPath('tech', 'en', 3)).toBe('/tech/page/3');
+    expect(categoryPath('tech', 'de', 3)).toBe('/de/tech/page/3');
+  });
+
   it('should list both languages and English as x-default in hreflang links', () => {
     expect(alternateLinks(routePaths('about'))).toEqual([
       { hreflang: 'en', href: '/about' },
