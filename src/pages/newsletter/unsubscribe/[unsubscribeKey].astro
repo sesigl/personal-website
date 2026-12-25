@@ -11,7 +11,8 @@ const newsletterApplicationService = new NewsletterApplicationService();
 try {
 	await newsletterApplicationService.removeFromNewsletter(unsubscribeKey);
 } catch (error) {
-	console.error("Error while unsubscribing: \n", error);
+	// Drizzle only says which query failed. Why it failed is in the cause.
+	console.error("Error while unsubscribing: \n", error, "\nCause:", error instanceof Error ? error.cause : undefined);
 }
 ---
 
