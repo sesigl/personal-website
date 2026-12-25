@@ -1,5 +1,5 @@
 import { usersTable } from "../db/schema";
-import { eq } from "drizzle-orm";
+import { count, eq, sql } from "drizzle-orm";
 import type NewsletterClient from "../../domain/newsletter/NewsletterClient";
 import { type Database, getDb } from "../db";
 import Contact from "../../domain/newsletter/Contact";
@@ -28,5 +28,15 @@ export default class PostgresContactsRepository implements NewsletterClient {
   async createContact(email: string): Promise<Contact> {
     const createdContacts = await this.db.insert(usersTable).values([{ email }]).returning();
     return new Contact(createdContacts[0].email, createdContacts[0].unsubscribeKey);
+  }
+
+  async countContactsCreatedToday(): Promise<number> {
+    // The database also sets the creation date, so both sides use the same calendar day.
+    const rows = await this.db
+      .select({ value: count() })
+      .from(usersTable)
+      .where(eq(usersTable.creationDate, sql`CURRENT_DATE`));
+
+    return rows[0]?.value ?? 0;
   }
 }

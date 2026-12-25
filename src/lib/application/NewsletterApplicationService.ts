@@ -5,6 +5,27 @@ import type NewsletterSender from "../domain/newsletter/NewsletterSender";
 import AwsSesNewsletterClient from "../infrastructure/newsletter/AwsSesNewsletterClient";
 import type NewsletterRepository from "../domain/newsletter/NewsletterRepository";
 import PostgresNewsletterRepository from "../infrastructure/newsletter/PostgresNewsletterRepository";
+import { parseEmailAddress } from "../domain/emailAddress";
+
+/**
+ * The sign-up form is public and has no human check. The limit keeps a bot from filling the
+ * list with the addresses of strangers, who would all get the next newsletter.
+ */
+const DEFAULT_MAX_SIGNUPS_PER_DAY = 500;
+
+export class InvalidSubscriberEmailError extends Error {
+  constructor() {
+    super("The email address is not valid");
+    this.name = "InvalidSubscriberEmailError";
+  }
+}
+
+export class TooManySignupsError extends Error {
+  constructor() {
+    super("The daily limit of newsletter sign-ups is reached");
+    this.name = "TooManySignupsError";
+  }
+}
 
 export interface NewsletterSendResult {
   isNewCampaign: boolean;
@@ -24,11 +45,26 @@ export default class NewsletterApplicationService {
       sourceEmail: "Sebastian Sigl <newsletter@sebastiansigl.com>",
       maxBatchSize: 50
     }),
-    private readonly newsletterRepository: NewsletterRepository = new PostgresNewsletterRepository()
+    private readonly newsletterRepository: NewsletterRepository = new PostgresNewsletterRepository(),
+    private readonly maxSignupsPerDay: number = DEFAULT_MAX_SIGNUPS_PER_DAY
   ) {}
 
+  /**
+   * @throws InvalidSubscriberEmailError when the text is not one plain email address
+   * @throws TooManySignupsError when the daily limit is reached
+   */
   async addToNewsletter(email: string) {
-    return await this.newsletterClient.createContact(email);
+    const address = parseEmailAddress(email);
+
+    if (!address) {
+      throw new InvalidSubscriberEmailError();
+    }
+
+    if ((await this.newsletterClient.countContactsCreatedToday()) >= this.maxSignupsPerDay) {
+      throw new TooManySignupsError();
+    }
+
+    return await this.newsletterClient.createContact(address);
   }
 
   async removeFromNewsletter(unsubscribeKey: string) {
