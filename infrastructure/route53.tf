@@ -145,6 +145,16 @@ resource "aws_route53_record" "cname_chess" {
   records = ["free-chess-learning-games.pages.dev"]
 }
 
+# room planner subdomain (Cloudflare Pages project: sebastiansigl-room-planner).
+# Keep the project as long as this record exists: anyone could claim a free pages.dev name.
+resource "aws_route53_record" "cname_room_planner" {
+  zone_id = aws_route53_zone.primary.zone_id
+  name    = "room-planner"
+  type    = "CNAME"
+  ttl     = 300
+  records = ["sebastiansigl-room-planner.pages.dev"]
+}
+
 resource "aws_route53_record" "dev_drill_a" {
   zone_id = aws_route53_zone.dev_drill.zone_id
   name    = ""
