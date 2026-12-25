@@ -1,5 +1,17 @@
 import type { Locale } from "../../../i18n/locales";
 
+export interface Project {
+	title: string;
+	description: string;
+	href: string;
+	/** What kind of project it is, or which languages it speaks. */
+	note: string;
+	/** A small mark above the title ... */
+	logo?: string;
+	/** ... or a picture across the card, 16:9. */
+	image?: string;
+}
+
 export interface HomeContent {
 	seo: {
 		title: string;
@@ -15,11 +27,8 @@ export interface HomeContent {
 	/** Display names of article categories. A category without an entry shows its capitalized id. */
 	categories: Record<string, string>;
 	talks: { title: string; meta: string };
-	projects: {
-		title: string;
-		meta: string;
-		items: { title: string; description: string; logo: string; href: string }[];
-	};
+	projects: { title: string; meta: string; items: Project[] };
+	hobby: { title: string; meta: string; intro: string; items: Project[] };
 }
 
 export const homeContent: Record<Locale, HomeContent> = {
@@ -58,17 +67,43 @@ export const homeContent: Record<Locale, HomeContent> = {
 			meta: "Open source · Products",
 			items: [
 				{
-					title: "Skill Match",
-					description: "Find and book experts, coaches and trainers based on their skills.",
+					title: "SkillMatch",
+					description:
+						"A startup I contributed to. It brings companies, experts and training providers together based on skills.",
+					note: "Startup",
 					logo: "/images/logos/skillmatch.svg",
-					href: "https://skillmatch.de/",
+					href: "https://www.skillmatch.de/",
 				},
 				{
-					title: "DDD Template for GoLang projects",
+					title: "DDD template for Go projects",
 					description:
-						"Domain Driven Design (DDD) template for Golang to properly organize a project with many useful tools set up.",
+						"A Domain-Driven Design (DDD) template for Go that gives a project a clear structure and comes with many useful tools set up.",
+					note: "Open source",
 					logo: "/images/logos/ddd_template_go_v2.png",
 					href: "https://github.com/sesigl/go-project-ddd-template",
+				},
+			],
+		},
+		hobby: {
+			title: "Hobby projects",
+			meta: "Built with AI agents",
+			intro: "What comes out when I build for fun: I say what an app should do and judge the result, AI agents write the code. Both are online for you to explore.",
+			items: [
+				{
+					title: "Free chess learning games",
+					description:
+						"Learn chess by playing: a castle adventure for children from age 4 and a training camp for the London System for club players. No ads, no sign-up.",
+					note: "English · German",
+					image: "/images/projects/chess-games.webp",
+					href: "https://chess.sebastiansigl.com/",
+				},
+				{
+					title: "Room planner",
+					description:
+						"A real family flat on two floors, true to scale and in 3D. Compare several ways to furnish it, see what fits, and walk through the rooms.",
+					note: "In German",
+					image: "/images/projects/room-planner.webp",
+					href: "https://room-planner.sebastiansigl.com/",
 				},
 			],
 		},
@@ -108,17 +143,43 @@ export const homeContent: Record<Locale, HomeContent> = {
 			meta: "Open Source · Produkte",
 			items: [
 				{
-					title: "Skill Match",
-					description: "Finde und buche Expertinnen und Experten, Coaches sowie Trainerinnen und Trainer nach ihren Skills.",
+					title: "SkillMatch",
+					description:
+						"Ein Startup, an dem ich mitgearbeitet habe. Es bringt Unternehmen, Fachleute und Bildungsanbieter anhand von Skills zusammen.",
+					note: "Startup",
 					logo: "/images/logos/skillmatch.svg",
-					href: "https://skillmatch.de/",
+					href: "https://www.skillmatch.de/",
 				},
 				{
 					title: "DDD-Template für Go-Projekte",
 					description:
 						"Ein Template für Domain-Driven Design (DDD) in Go, das ein Projekt sauber strukturiert und viele nützliche Tools mitbringt.",
+					note: "Open Source",
 					logo: "/images/logos/ddd_template_go_v2.png",
 					href: "https://github.com/sesigl/go-project-ddd-template",
+				},
+			],
+		},
+		hobby: {
+			title: "Hobbyprojekte",
+			meta: "Mit KI-Agenten gebaut",
+			intro: "Was entsteht, wenn ich zum Spaß baue: Ich sage, was eine App können soll, und beurteile das Ergebnis, KI-Agenten schreiben den Code. Beide sind online, schau dich um.",
+			items: [
+				{
+					title: "Kostenlose Schach-Lernspiele",
+					description:
+						"Schach spielend lernen: ein Burg-Abenteuer für Kinder ab 4 und ein Trainingscamp zum London-System für Vereinsspieler. Ohne Werbung, ohne Anmeldung.",
+					note: "Deutsch · Englisch",
+					image: "/images/projects/chess-games.webp",
+					href: "https://chess.sebastiansigl.com/de/",
+				},
+				{
+					title: "Wohnungsplaner",
+					description:
+						"Eine echte Familienwohnung über zwei Etagen, maßstäblich und in 3D. Vergleiche mehrere Arten, sie einzurichten, sieh, was passt, und geh durch die Räume.",
+					note: "Auf Deutsch",
+					image: "/images/projects/room-planner.webp",
+					href: "https://room-planner.sebastiansigl.com/",
 				},
 			],
 		},
