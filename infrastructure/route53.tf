@@ -68,14 +68,6 @@ resource "aws_route53_record" "cname_icloud" {
   records = ["sig1.dkim.sebastiansigl.com.at.icloudmailadmin.com."]
 }
 
-resource "aws_route53_record" "cname_gumroad" {
-  zone_id = aws_route53_zone.primary.zone_id
-  name    = "store"
-  type    = "CNAME"
-  ttl     = 300
-  records = ["domains.gumroad.com"]
-}
-
 resource "aws_route53_record" "cname_learn" {
   zone_id = aws_route53_zone.primary.zone_id
   name    = "learn"
