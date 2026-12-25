@@ -42,6 +42,8 @@ jobs:
           AWS_REGION: eu-central-1
           TURNSTILE_SECRET_KEY: build-placeholder
         run: npm run build
+      - name: Check the Build in the Cloudflare Runtime
+        run: npm run test:worker
       - name: Deploy Project Artifacts to Cloudflare Pages
         id: deploy
         # Dependabot runs get no secrets, so a deployment cannot work for them. The tests and the
@@ -86,3 +88,43 @@ jobs:
                 await github.rest.issues.createComment({ owner, repo, issue_number: pull.number, body });
               }
             }
+
+  # Merges the small updates of Dependabot and publishes them. It runs in a job of its own, because
+  # it may write to the repository and the job above runs the code of the updated packages.
+  Merge-Dependabot:
+    needs: Deploy-Preview
+    if: >-
+      github.event_name == 'push' && github.actor == 'dependabot[bot]' &&
+      (startsWith(github.ref_name, 'dependabot/npm_and_yarn/non-major-dependencies-') ||
+      startsWith(github.ref_name, 'dependabot/npm_and_yarn/security-fixes-'))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the update and start the deployment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const branch = context.ref.replace("refs/heads/", "");
+            const bot = "dependabot[bot]";
+
+            const { data: pulls } = await github.rest.pulls.list({ owner, repo, state: "open", base: "main", head: `${owner}:${branch}` });
+            // Only the commit that was tested. After a newer push, the run of that push decides.
+            const pull = pulls.find(({ user, head }) => user.login === bot && head.sha === context.sha);
+            if (!pull) return core.notice("There is no open pull request for this commit.");
+
+            const { data: commits } = await github.rest.pulls.listCommits({ owner, repo, pull_number: pull.number, per_page: 100 });
+            const { data: files } = await github.rest.pulls.listFiles({ owner, repo, pull_number: pull.number, per_page: 100 });
+            const problems = [
+              ...commits.filter(({ author, commit }) => author?.login !== bot || !commit.verification?.verified).map(({ sha }) => `${sha} is not a signed commit of Dependabot`),
+              ...commits.filter(({ commit }) => commit.message.includes("version-update:semver-major")).map(({ sha }) => `${sha} contains a major update`),
+              ...files.filter(({ filename }) => !["package.json", "package-lock.json"].includes(filename)).map(({ filename }) => `${filename} is changed`),
+            ];
+            if (problems.length > 0) return core.setFailed(`Not merged on its own: ${problems.join("; ")}.`);
+
+            await github.rest.pulls.merge({ owner, repo, pull_number: pull.number, sha: context.sha, merge_method: "squash" });
+            // A merge by a workflow does not start other workflows, so the deployment is started here.
+            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: "production.yml", ref: "main" });
