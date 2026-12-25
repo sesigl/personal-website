@@ -502,3 +502,15 @@ select.ss-input {
     display: none;
   }
 }
+
+/* Page numbers below the article list. The links are design system tabs. */
+.ss-pagination {
+	padding-top: 24px;
+}
+.ss-pagination .ss-tabs {
+	justify-content: center;
+}
+.ss-pagination .ss-tab {
+	min-width: 32px;
+	justify-content: center;
+}
