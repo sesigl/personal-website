@@ -64,23 +64,23 @@ export const homeContent: Record<Locale, HomeContent> = {
 		talks: { title: "Talks", meta: "Video" },
 		projects: {
 			title: "Projects",
-			meta: "Open source · Products",
+			meta: "Products",
 			items: [
 				{
-					title: "SkillMatch",
+					title: "Weltenzelt",
 					description:
-						"A startup I contributed to. It brings companies, experts and training providers together based on skills.",
-					note: "Startup",
-					logo: "/images/logos/skillmatch.svg",
-					href: "https://www.skillmatch.de/",
+						"A safe place for curious children from 3 to 6 to explore together with their parents. The first world is about sounds and letters. No ads, no tracking.",
+					note: "German · Free pilot",
+					image: "/images/projects/weltenzelt.webp",
+					href: "https://weltenzelt.de/",
 				},
 				{
-					title: "DDD template for Go projects",
+					title: "Saywerk",
 					description:
-						"A Domain-Driven Design (DDD) template for Go that gives a project a clear structure and comes with many useful tools set up.",
-					note: "Open source",
-					logo: "/images/logos/ddd_template_go_v2.png",
-					href: "https://github.com/sesigl/go-project-ddd-template",
+						"The decision layer for agent-built software. It turns signals into clear problems, lets you decide in minutes, and hands your coding agents an approved plan.",
+					note: "English · Waitlist open",
+					image: "/images/projects/saywerk.webp",
+					href: "https://saywerk.io/",
 				},
 			],
 		},
@@ -140,23 +140,23 @@ export const homeContent: Record<Locale, HomeContent> = {
 		talks: { title: "Vorträge", meta: "Video" },
 		projects: {
 			title: "Projekte",
-			meta: "Open Source · Produkte",
+			meta: "Produkte",
 			items: [
 				{
-					title: "SkillMatch",
+					title: "Weltenzelt",
 					description:
-						"Ein Startup, an dem ich mitgearbeitet habe. Es bringt Unternehmen, Fachleute und Bildungsanbieter anhand von Skills zusammen.",
-					note: "Startup",
-					logo: "/images/logos/skillmatch.svg",
-					href: "https://www.skillmatch.de/",
+						"Ein geschützter Ort für neugierige Kinder von 3 bis 6 Jahren, zum Entdecken gemeinsam mit den Eltern. In der ersten Welt geht es um Laute und Buchstaben. Ohne Werbung, ohne Tracking.",
+					note: "Deutsch · Kostenloser Pilot",
+					image: "/images/projects/weltenzelt.webp",
+					href: "https://weltenzelt.de/",
 				},
 				{
-					title: "DDD-Template für Go-Projekte",
+					title: "Saywerk",
 					description:
-						"Ein Template für Domain-Driven Design (DDD) in Go, das ein Projekt sauber strukturiert und viele nützliche Tools mitbringt.",
-					note: "Open Source",
-					logo: "/images/logos/ddd_template_go_v2.png",
-					href: "https://github.com/sesigl/go-project-ddd-template",
+						"Die Entscheidungsebene für Software, die Agenten bauen. Saywerk macht aus Signalen klare Probleme, lässt dich in Minuten entscheiden und gibt deinen Coding-Agenten einen freigegebenen Plan.",
+					note: "Englisch · Warteliste offen",
+					image: "/images/projects/saywerk.webp",
+					href: "https://saywerk.io/",
 				},
 			],
 		},
